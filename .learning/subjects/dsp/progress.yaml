@@ -1,0 +1,22 @@
+updated_at: "2026-12-10T00:45:00+08:00"
+nodes:
+  dsp.intro:
+    status: 学习中
+    notes: 已读课件与伴读页；两道「离散时间信号 vs 数字信号」客观题判对，开放题草稿写到混叠不可逆，重建滤波器的镜像谱一半未写
+  dsp.signals:
+    status: 学习中
+    notes: 课件与伴读页已交付，练习待做
+  dsp.dtft:
+    status: 学习中
+    notes: 课件、伴读页与 8 题已交付，练习待做
+  dsp.sampling:
+    status: 学习中
+    notes: 课件、伴读页与 7 题已交付，练习待做
+  dsp.lti:
+    status: 学习中
+    notes: 课件、9 题与伴读页已交付，练习待做
+  dsp.review:
+    status: 学习中
+    notes: 已按学生要求先做（第 24 次课完整版），课件+7 题+伴读页已交付；待学生做限时套卷后回灌错题
+project:
+  current: 期末卷面冲刺（纸面推导与题型训练，不设代码实验）

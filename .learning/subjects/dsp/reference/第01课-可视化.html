@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 01 课伴读 · 采样、处理链与三个变换</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:.84rem; letter-spacing:.08em; color:var(--muted)}
+  h1{font-size:1.46rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.14rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:.94rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:.76rem; line-height:1.7; padding:.05em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  .cv-wrap{margin:.35em 0 0}
+  .legend{display:flex; flex-wrap:wrap; gap:.15em 1.15em; font-size:.85rem; color:var(--muted); margin:.15em 0 .55em}
+  .legend span{display:inline-flex; align-items:center; gap:.4em}
+  .legend i{display:inline-block; width:1.5em; border-top:2px solid currentColor}
+  .legend i.solid{color:var(--accent)}
+  .legend i.dash{color:var(--accent2); border-top-style:dashed}
+  .legend i.dot{width:.66em; height:.66em; border:0; border-radius:50%; background:var(--fg); align-self:center}
+  .cap{font-size:.85rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.6}
+  .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
+  .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.92rem}
+  .ctrl-head span{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ctrl input[type=range]{width:100%; margin:0; accent-color:var(--accent)}
+  .readout{display:flex; flex-wrap:wrap; gap:.3em 1.6em; margin:.75em 0 .1em; padding-top:.65em; border-top:1px dashed var(--line)}
+  .readout div{display:flex; gap:.45em; align-items:baseline; font-size:.92rem}
+  .readout .k{color:var(--muted)}
+  .readout .v{font-variant-numeric:tabular-nums; font-weight:600}
+  .verdict{margin:.6em 0 0; font-size:.93rem; line-height:1.65}
+  .verdict.warn{color:var(--warn)}
+  .verdict.ok{color:var(--ok)}
+  .chain{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.45em; margin:.9em 0 .2em}
+  .chain-node{font:inherit; font-size:.9rem; line-height:1.4; color:var(--fg); background:var(--chip); border:1px solid var(--line); border-radius:8px; padding:.55em .35em; cursor:pointer; text-align:center}
+  .chain-node small{display:block; font-size:.78em; color:var(--muted); font-weight:400; margin-top:.15em}
+  .chain-node[aria-pressed=true]{border-color:var(--accent); outline:2px solid var(--accent); outline-offset:1px}
+  .chain-node:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .flow{font-size:.85rem; color:var(--muted); margin:.3em 0 0}
+  .detail{margin-top:.75em; padding:.7em .9em; border-left:3px solid var(--accent); background:var(--chip); border-radius:0 8px 8px 0; font-size:.93rem; line-height:1.7}
+  .detail strong{display:block; margin-bottom:.2em; font-size:.98rem}
+  .tabs{display:flex; flex-wrap:wrap; gap:.4em; margin:.7em 0 .8em}
+  .tab{font:inherit; font-size:.92rem; padding:.34em .95em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .tab[aria-selected=true]{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .tab:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .tpanel.off{display:none}
+  .formula{margin:0 0 .7em; padding:.55em .8em; background:var(--chip); border-radius:6px; font-family:"STIX Two Math","Latin Modern Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.06rem; line-height:1.9; overflow-x:auto; white-space:nowrap}
+  sup,sub{font-size:.7em; line-height:0}
+  .spec{display:grid; grid-template-columns:6.2em minmax(0,1fr); gap:.4em 1em; margin:.2em 0 .5em; font-size:.94rem; line-height:1.65}
+  .spec dt{color:var(--muted)}
+  .spec dd{margin:0}
+  .oneline{margin:.5em 0 0; font-size:.92rem; color:var(--muted)}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:.93rem; line-height:1.7}
+  .bars{display:flex; flex-direction:column; gap:.15em; margin:.7em 0 .2em}
+  .bar{display:grid; grid-template-columns:5.2em minmax(0,1fr) 2.6em; gap:.7em; align-items:center; width:100%; font:inherit; font-size:.93rem; color:var(--fg); background:none; border:0; border-radius:6px; padding:.3em .25em; cursor:pointer; text-align:left}
+  .bar:hover{background:var(--chip)}
+  .bar[aria-pressed=true]{background:var(--chip); outline:1px solid var(--accent)}
+  .bar:focus-visible{outline:2px solid var(--accent2); outline-offset:1px}
+  .track{height:1em; background:var(--chip); border-radius:4px; overflow:hidden}
+  .bar[aria-pressed=true] .track{background:var(--panel)}
+  .fill{display:block; height:100%; background:var(--accent); border-radius:4px}
+  .bar .num{text-align:right; font-variant-numeric:tabular-nums; font-size:.88rem; color:var(--muted)}
+  ol.steps{margin:.5em 0; padding-left:1.4em}
+  ol.steps li{margin:.45em 0}
+  ul.check{margin:.5em 0; padding-left:1.3em}
+  ul.check li{margin:.4em 0}
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:.87rem; color:var(--muted); line-height:1.75}
+  a{color:var(--accent2)}
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    .chain{grid-template-columns:1fr}
+    .chain-node{padding:.6em .5em; display:flex; align-items:baseline; justify-content:space-between; gap:.6em; text-align:left}
+    .chain-node small{margin-top:0; flex:0 0 auto}
+    .spec{grid-template-columns:5.2em minmax(0,1fr)}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    body{font-size:10.5pt; line-height:1.6}
+    main{max-width:none; padding:0}
+    .tabs{display:none}
+    .tpanel.off{display:block}
+    .card{box-shadow:none; border-color:#888}
+    section{break-inside:auto}
+    h2{break-after:avoid}
+    .card,.detail{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 01 课伴读</p>
+  <h1>采样、处理链与三个变换</h1>
+  <p class="sub">对应课件：第 01 课 · 绪论：一段录音里的问题</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span></p>
+  <p>这一页把绪论里那几张静态的图变成能自己拨的：五个区块，可以拖、可以点。课件里的定义与数字都在，只是换了个拿法——先看见现象，再回头对定义。</p>
+  <p>建议的顺序：先在 ① 里把两个滑块拨到「样本把它记成了另一个频率」，明白混叠到底改了什么；再点开 ② 的处理链，看为什么要在采样之前拦一道；③④⑤ 收的是这门课的记法与卷面结构，三分钟内扫一遍就够。</p>
+</header>
+
+<section id="s-alias">
+  <h2>① 采样与混叠：样本只认 0 到 f<sub>s</sub>/2 这一段</h2>
+  <p>采样按间隔 <i>T</i> 等间隔取点。取完之后，凡是高于 <i>f</i><sub>s</sub>/2 的成分都会折回 0 到 <i>f</i><sub>s</sub>/2 这一段——这条界线叫<strong>折叠频率</strong>，折回来的现象叫<strong>混叠</strong>。下面这条实线是真实信号，黑点是采样得到的样本，虚线是<strong>由这些样本点重建出来的那条正弦</strong>。把信号频率推过折叠频率，虚线会换成一条完全不同的低频正弦，而它照样穿过每一个黑点。</p>
+
+  <div class="card">
+    <div class="legend">
+      <span><i class="solid"></i>真实信号</span>
+      <span><i class="dash"></i>由样本重建出的正弦</span>
+      <span><i class="dot"></i>样本点</span>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-alias" role="img" aria-label="真实正弦、等间隔的采样点，以及由这些样本点重建出来的正弦；信号频率越过折叠频率时，重建出来的正弦变成另一条低频正弦"></canvas></div>
+    <p class="cap" id="alias-cap">横轴 t，单位 ms；竖线是采样时刻。</p>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-f">信号频率 f（1–12 kHz）</label><span id="v-f">5.0 kHz</span></div>
+      <input id="in-f" type="range" min="1" max="12" step="0.1" value="5">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-fs">采样率 f<sub>s</sub>（8–48 kHz）</label><span id="v-fs">8 kHz</span></div>
+      <input id="in-fs" type="range" min="8" max="48" step="1" value="8">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">采样率 f<sub>s</sub></span><span class="v" id="ro-fs">8 kHz</span></div>
+      <div><span class="k">折叠频率 f<sub>s</sub>/2</span><span class="v" id="ro-nyq">4.00 kHz</span></div>
+      <div><span class="k">样本记成了</span><span class="v" id="ro-fa">5.00 kHz</span></div>
+    </div>
+    <p class="verdict" id="alias-verdict"></p>
+  </div>
+
+  <h3>两个不同的频率，落在同一组样本上</h3>
+  <p>以 <i>f</i><sub>s</sub> = 8 kHz 采样时，5 kHz 的余弦与 3 kHz 的余弦（5 = 8 − 3）落在同一串采样点上。下面两行的黑点在同一时刻、同一高度，采样之后没有任何办法分辨记录的是哪一个。</p>
+  <div class="card">
+    <div class="legend">
+      <span><i class="solid"></i>上面一行：f = 5 kHz 的真实信号</span>
+      <span><i class="solid" style="color:var(--accent2)"></i>下面一行：f = 3 kHz 的真实信号</span>
+      <span><i class="dot"></i>两行共用的那组样本</span>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-cmp" role="img" aria-label="8 kHz 采样下，5 kHz 与 3 kHz 两条正弦画在上下两行，黑点落在完全相同的位置上"></canvas></div>
+    <p class="cap" id="cmp-cap"></p>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-cmp">基带频率 f₀（1–3.5 kHz）</label><span id="v-cmp">3.0 kHz</span></div>
+      <input id="in-cmp" type="range" min="1" max="3.5" step="0.1" value="3">
+    </div>
+    <p class="cap" id="cmp-note"></p>
+  </div>
+</section>
+
+<section id="s-chain">
+  <h2>② 处理链：五个框，各自拦掉什么</h2>
+  <p>现实里的信号几乎都来自模拟世界。要交给数字系统处理，中间要经过一条固定的链：抗混叠低通 → A/D 转换 → 数字处理 → D/A 转换 → 重建低通。链上只有第一道和最后一道是模拟滤波器，中间三步处理的是数。点任意一个框，看它拦掉什么、不做会怎样。</p>
+
+  <div class="card">
+    <div class="chain" role="group" aria-label="处理链的五个环节">
+      <button type="button" class="chain-node" data-k="anti" aria-pressed="true">① 抗混叠滤波器<small>模拟低通</small></button>
+      <button type="button" class="chain-node" data-k="adc" aria-pressed="false">② A/D 转换<small>采样＋量化</small></button>
+      <button type="button" class="chain-node" data-k="dsp" aria-pressed="false">③ 数字处理<small>改变频谱</small></button>
+      <button type="button" class="chain-node" data-k="dac" aria-pressed="false">④ D/A 转换<small>还原成模拟量</small></button>
+      <button type="button" class="chain-node" data-k="rec" aria-pressed="false">⑤ 重建滤波器<small>模拟低通</small></button>
+    </div>
+    <p class="flow">x(t) → 抗混叠滤波器 → A/D 转换 → 数字处理 → D/A 转换 → 重建滤波器 → y(t)</p>
+    <div class="detail" id="chain-detail" aria-live="polite"></div>
+    <p class="cap">一个例子：以 f<sub>s</sub> = 8 kHz 采样时，5 kHz 的余弦与 3 kHz 的余弦（5 = 8 − 3）落在同一串采样点上。抗混叠滤波器的活就是在采样之前把 5 kHz 这一路压下去——不然记录里只剩下一串分不清是 5 还是 3 的点。为了以 8 kHz 采样，这道滤波器的截止频率取 4 kHz。</p>
+  </div>
+</section>
+
+<section id="s-stem">
+  <h2>③ 离散时间信号：一串只在整数下标上有值的点</h2>
+  <p>采样之后，信号只剩下一串按编号排好的值：x[0]、x[1]、x[2]，一直到 x[n]。这样的信号叫<strong>离散时间信号</strong>，只在等间隔的离散时刻 nT 上有定义；本课把时刻归一化成 n，T 只在讨论采样与重建时露面。方括号里的 n 是下标，不是乘方。</p>
+  <p>把 x(t) = cos(2π·1000t) 以 <i>f</i><sub>s</sub> = 8000 Hz 采样，代入 t = nT = n/8000，得</p>
+  <div class="formula">x[n] = cos( 2π·1000·n/8000 ) = cos( nπ/4 )</div>
+  <p>拖动下面的滑块把 n 的区间拉长，看点怎么重复：x[n] 的周期是 8，也就是每 8 个点回到同一个值。</p>
+
+  <div class="card">
+    <div class="cv-wrap"><canvas id="cv-stem" role="img" aria-label="x[n] 等于 cos(nπ/4) 的茎叶图，每 8 个点重复一次，标出 n 等于 0、8、16 的点"></canvas></div>
+    <p class="cap" id="stem-cap">横轴是整数下标 n，竖轴是 x[n]；实心高亮的点是 n = 0、8、16……，它们都落在 x[n] = 1 上。</p>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-stem">显示到 n = </label><span id="v-stem">16</span></div>
+      <input id="in-stem" type="range" min="8" max="48" step="8" value="16">
+    </div>
+    <p class="cap" id="stem-note"></p>
+  </div>
+  <div class="note">顺带把两个词分清楚：采样只动时间轴，量化只动幅度轴。只把时间离散掉、幅度仍按实数处理的，叫采样数据信号（本课大部分章节研究的都是它）；时间与振幅都离散了，才叫<strong>数字信号（量化矩形信号）</strong>。</div>
+</section>
+
+<section id="s-transforms">
+  <h2>④ 三个变换各自管什么</h2>
+  <p>处理链中间那一步「数字处理」，做的是对序列的运算。同一件事换三种表示来看，就是三把工具。点按钮切换，对照着看它们各自问什么、本课在哪一章讲、卷面怎么考。</p>
+
+  <div class="tabs" role="tablist" aria-label="三个变换">
+    <button type="button" class="tab" id="tab-dtft" data-k="dtft" role="tab" aria-selected="true" aria-controls="tp-dtft">DTFT</button>
+    <button type="button" class="tab" id="tab-z" data-k="z" role="tab" aria-selected="false" aria-controls="tp-z">z 变换</button>
+    <button type="button" class="tab" id="tab-dft" data-k="dft" role="tab" aria-selected="false" aria-controls="tp-dft">DFT</button>
+  </div>
+
+  <div class="card">
+    <div class="tpanel" id="tp-dtft" role="tabpanel" aria-labelledby="tab-dtft">
+      <div class="formula">X(e<sup>jω</sup>) = Σ<sub>n=−∞</sub><sup>+∞</sup> x[n] e<sup>−jωn</sup></div>
+      <dl class="spec">
+        <dt>时域</dt><dd>离散：x[n] 只在整数 n 上有值</dd>
+        <dt>频域</dt><dd>连续：ω 是连续变量，且以 2π 为周期</dd>
+        <dt>本课位置</dt><dd>第 3 章（DTFT 与采样）——和采样、混叠同一章讲</dd>
+        <dt>卷面常考</dt><dd>填空里的「DTFT 的三个特殊值」；由 x[n] 写频谱；由系统函数求频率响应</dd>
+      </dl>
+      <p class="oneline">一句话：它回答「这个序列里有哪些频率成分」，是频谱的连续版本。</p>
+    </div>
+
+    <div class="tpanel off" id="tp-z" role="tabpanel" aria-labelledby="tab-z">
+      <div class="formula">X(z) = Σ<sub>n=−∞</sub><sup>+∞</sup> x[n] z<sup>−n</sup></div>
+      <dl class="spec">
+        <dt>时域</dt><dd>离散：x[n] 只在整数 n 上有值</dd>
+        <dt>频域</dt><dd>复平面：z 是连续复变量（z = r·e<sup>jω</sup>，ω 只是它的角度）</dd>
+        <dt>本课位置</dt><dd>第 6 章（z 变换与系统函数）</dd>
+        <dt>卷面常考</dt><dd>收敛域（ROC）与因果性、稳定性（看 ROC 是否包含单位圆）；逆 z 变换；由<strong>系统函数</strong> H(z) 画直接型框图、判滤波器类型</dd>
+      </dl>
+      <p class="oneline">一句话：差分方程在这一侧变成代数方程；系统函数 H(·) 就是同一个系统在复平面上的写法。</p>
+    </div>
+
+    <div class="tpanel off" id="tp-dft" role="tabpanel" aria-labelledby="tab-dft">
+      <div class="formula">X[k] = Σ<sub>n=0</sub><sup>N−1</sup> x[n] e<sup>−j2πkn/N</sup>，&nbsp;k = 0, 1, …, N−1</div>
+      <dl class="spec">
+        <dt>时域</dt><dd>离散且有限长：只取 N 个点</dd>
+        <dt>频域</dt><dd>离散：在 N 个等间隔频点上取 DTFT 的样本</dd>
+        <dt>本课位置</dt><dd>第 5 章（DFT 与圆周卷积）；加速算法在第 11 章</dd>
+        <dt>卷面常考</dt><dd>矩阵式算 DFT 并画基 2 FFT 流图；用对称性补全 DFT 的样本；圆周卷积与线性卷积的关系</dd>
+      </dl>
+      <p class="oneline">一句话：计算机能算的那一个——时域、频域两头都离散。</p>
+    </div>
+  </div>
+
+  <div class="note"><strong>FFT 不是第四种变换</strong>：它是算 DFT 的快速算法族，把 N 点 DFT 分解成小点 DFT 的组合，基 2 时的运算量是 (N/2)log₂N 次复乘，远小于直接算的 N² 次（第 11 章）。卷面上关于它的判断题、运算量填空，都从这一句话来。</div>
+</section>
+
+<section id="s-exam">
+  <h2>⑤ 卷面结构：分值摆在哪里</h2>
+  <p>一份卷子的结构可以直接量出来。以 2021/2022 学年第二学期 A 卷为例，六类题的分值如下，点一条看这类题考什么。</p>
+
+  <div class="card">
+    <div class="bars" id="bars"></div>
+    <div class="detail" id="score-detail" aria-live="polite"></div>
+    <p class="cap">画图计算与综合计算合计 50 分；填空、选择、判断里另有 40 分散在各章，简答占 10 分。卷子要的是「给条件、写步骤、算结果」，定义与概念只占简答那 10 分。期末成绩占总评的 60%，另外 40% 是平时成绩。</p>
+  </div>
+</section>
+
+<section id="s-doit">
+  <h2>动手试</h2>
+  <ol class="steps">
+    <li>把 <i>f</i><sub>s</sub> 拉到 8 kHz，再把「信号频率 f」从 1 kHz 慢慢推到 12 kHz。盯住「样本记成了」那一行：从哪个频率开始，它不再等于你自己拨的那个数？（那个位置就是折叠频率 4 kHz。）</li>
+    <li>停在 f = 5 kHz、<i>f</i><sub>s</sub> = 8 kHz，看那条虚线：它穿过每一个黑点，频率却是 3 kHz。然后把 <i>f</i><sub>s</sub> 拉回 48 kHz——虚线消失，样本重新对得上原信号。</li>
+    <li>在「两个不同的频率，落在同一组样本上」里把 f₀ 从 1 kHz 拖到 3.5 kHz：两条曲线越靠越近，黑点却始终一模一样（因为两个频率之和永远是 8 kHz）。</li>
+    <li>点 ② 的五个框，从①点到⑤，每点一次问自己一句「这一步不做会怎样」；最后回到①，想一想为什么抗混叠滤波器必须是模拟的、必须放在 A/D 之前。</li>
+    <li>把 ③ 的滑块从 16 拉到 48，看高亮的点（n = 0、8、16……）怎么排成一条水平线。</li>
+  </ol>
+
+  <h3>自查清单</h3>
+  <ul class="check">
+    <li>不换采样率，只把信号频率从 3 kHz 提到 5 kHz：样本会变吗？重建出来的频率会变吗？先说出结论，再拨滑块对一遍。</li>
+    <li><i>f</i><sub>s</sub> = 8 kHz 时，14 kHz 的余弦落在 0 到 4 kHz 之间的哪一个频率上？</li>
+    <li>为什么抗混叠滤波器得放在 A/D 之前？放到「数字处理」那一步之后行不行，为什么？</li>
+    <li>x[n] = cos(nπ/4) 的周期为什么是 8？如果换成 x[n] = cos(n/4)（弧度不带 π），它还有周期吗？</li>
+  </ul>
+</section>
+
+<footer>
+  <p>对应课件：第 01 课 · 绪论：一段录音里的问题</p>
+  <p>本页是伴读可视化，正式课件在阅读端；这里只做「拖一拖、看一眼」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
+</footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var META = {
+    '--fg': '#1b1b1b', '--bg': '#fbfaf7', '--muted': '#5f5f5f', '--line': '#d8d4cc',
+    '--accent': '#b8451f', '--accent2': '#1f6f8b', '--warn': '#b3261e',
+    '--ok': '#2e7d32', '--chip': '#f1ede5'
+  };
+  var PRINT_META = {
+    '--fg': '#000000', '--bg': '#ffffff', '--muted': '#333333', '--line': '#a8a8a8',
+    '--accent': '#8c2f12', '--accent2': '#14506a', '--warn': '#8a1f19',
+    '--ok': '#215c26', '--chip': '#efefef'
+  };
+  var PRINT = false;
+  var C = {};
+
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel) { return document.querySelectorAll(sel); }
+  function col(name) { return C[name] || META[name]; }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function refreshColors() {
+    for (var k in META) {
+      var v = '';
+      if (!PRINT) {
+        try {
+          v = getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+        } catch (e) {
+          v = '';
+        }
+      }
+      C[k] = v || (PRINT ? PRINT_META[k] : META[k]);
+    }
+  }
+
+  function prep(cv, height) {
+    var w = cv.clientWidth || 640;
+    if (w < 260) { w = 260; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    cv.style.height = height + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height, dpr: dpr };
+  }
+
+  /* ---------- ① 采样与混叠 ---------- */
+
+  var aliasState = { f: 5, fs: 8 };
+
+  function aliasInfo() {
+    var f = aliasState.f, fs = aliasState.fs;
+    var k = Math.round(f / fs);
+    var fa = Math.abs(f - k * fs);
+    if (fa < 1e-9) { fa = 0; }
+    return { f: f, fs: fs, k: k, fa: fa, nyq: fs / 2, folded: Math.abs(fa - f) > 1e-9 };
+  }
+
+  function aliasWindow(info) {
+    var fLow = (info.fa > 0.05 && info.fa < info.f) ? info.fa : info.f;
+    var n = Math.round(2.6 * info.fs / fLow);
+    n = clamp(n, 12, 48);
+    return { n: n, tw: n / info.fs };
+  }
+
+  function fmtKhz(v) { return (v < 0.005 ? '0.00' : v.toFixed(2)); }
+
+  function drawAlias() {
+    var cv = $('cv-alias');
+    if (!cv) { return; }
+    var info = aliasInfo();
+    var win = aliasWindow(info);
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 210 : 292);
+    var ctx = p.ctx;
+
+    var b = { x0: 48, x1: p.w - 14, y0: 14, y1: p.h - 26 };
+    b.w = b.x1 - b.x0;
+    b.h = b.y1 - b.y0;
+    var yMax = 1.22;
+    var X = function (t) { return b.x0 + (t / win.tw) * b.w; };
+    var Y = function (v) { return b.y0 + ((yMax - v) / (2 * yMax)) * b.h; };
+
+    // 采样时刻的竖线
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    for (var i = 0; i <= win.n; i++) {
+      var xs = Math.round(X(i / info.fs)) + 0.5;
+      ctx.moveTo(xs, b.y0);
+      ctx.lineTo(xs, b.y1);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // 水平参考线
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    var levels = [1, 0, -1];
+    for (var li = 0; li < levels.length; li++) {
+      var v0 = levels[li];
+      var py = Math.round(Y(v0)) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.globalAlpha = v0 === 0 ? 0.95 : 0.5;
+      ctx.beginPath();
+      ctx.moveTo(b.x0, py);
+      ctx.lineTo(b.x1, py);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col('--muted');
+      ctx.fillText(v0 > 0 ? '1' : (v0 < 0 ? '\u22121' : '0'), b.x0 - 8, py);
+    }
+
+    function curve(freq, stroke, width, dash) {
+      var cycles = Math.max(0.2, win.tw * freq);
+      var steps = Math.round(clamp(cycles * 26, 320, 4200));
+      ctx.beginPath();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash || []);
+      for (var j = 0; j <= steps; j++) {
+        var t = win.tw * j / steps;
+        var v = Math.cos(2 * Math.PI * freq * t);
+        var px = X(t), py = Y(v);
+        if (j === 0) { ctx.moveTo(px, py); } else { ctx.lineTo(px, py); }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    curve(info.f, col('--accent'), 2, []);
+    if (info.folded) { curve(info.fa, col('--accent2'), 2, [6, 5]); }
+
+    // 样本点
+    for (var s = 0; s <= win.n; s++) {
+      var ts = s / info.fs;
+      var vs = Math.cos(2 * Math.PI * info.f * ts);
+      ctx.beginPath();
+      ctx.arc(X(ts), Y(vs), narrow ? 3.1 : 3.6, 0, 6.2832);
+      ctx.fillStyle = col('--fg');
+      ctx.fill();
+    }
+
+    // 横轴刻度
+    ctx.fillStyle = col('--muted');
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    var tickT = [0, win.tw / 2, win.tw];
+    var tickA = ['left', 'center', 'right'];
+    for (var t2 = 0; t2 < 3; t2++) {
+      ctx.textAlign = tickA[t2];
+      ctx.fillText(tickT[t2].toFixed(2), X(tickT[t2]), b.y1 + 6);
+    }
+
+    updateAliasText(info, win);
+  }
+
+  function updateAliasText(info, win) {
+    if (!info) { info = aliasInfo(); }
+    if (!win) { win = aliasWindow(info); }
+    var fTxt = info.f.toFixed(1);
+    if ($('v-f')) { $('v-f').textContent = fTxt + ' kHz'; }
+    if ($('v-fs')) { $('v-fs').textContent = info.fs.toFixed(0) + ' kHz'; }
+    if ($('ro-fs')) { $('ro-fs').textContent = info.fs.toFixed(0) + ' kHz'; }
+    if ($('ro-nyq')) { $('ro-nyq').textContent = info.nyq.toFixed(2) + ' kHz'; }
+    if ($('ro-fa')) { $('ro-fa').textContent = fmtKhz(info.fa) + ' kHz'; }
+    if ($('alias-cap')) {
+      $('alias-cap').textContent = '横轴 t，单位 ms；竖线是采样时刻。这一窗是 ' + win.n +
+        ' 个采样间隔（' + win.tw.toFixed(3) + ' ms）。';
+    }
+    var verdict = $('alias-verdict');
+    if (verdict) {
+      if (info.folded) {
+        verdict.className = 'verdict warn';
+        verdict.innerHTML = 'f = ' + fTxt + ' kHz 越过了折叠频率 f<sub>s</sub>/2 = ' +
+          info.nyq.toFixed(2) + ' kHz：这一串样本在 0 到 ' + info.nyq.toFixed(2) +
+          ' kHz 之间对应的那条正弦是 <strong>' + fmtKhz(info.fa) + ' kHz</strong>（' +
+          Math.round(info.fa * 1000) + ' Hz），所以它被记成了 ' + fmtKhz(info.fa) +
+          ' kHz，原来那个 ' + fTxt + ' kHz 事后分不出来——混叠不可逆。' +
+          (info.k > 1 ? '这里已经折了不止一次（k = round(f / f_s) = ' + info.k + '）。' : '');
+      } else {
+        verdict.className = 'verdict ok';
+        verdict.innerHTML = 'f = ' + fTxt + ' kHz 在 f<sub>s</sub>/2 = ' + info.nyq.toFixed(2) +
+          ' kHz 以内，样本与信号一一对应：重建出来的仍是同一条正弦，记成了 ' +
+          fmtKhz(info.fa) + ' kHz。';
+      }
+    }
+  }
+
+  /* ---------- ① 之二 两个频率，同一组样本 ---------- */
+
+  var cmpState = { f0: 3, fs: 8 };
+
+  function drawCompare() {
+    var cv = $('cv-cmp');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 250 : 330);
+    var ctx = p.ctx;
+    var b = { x0: 50, x1: p.w - 14, y0: 12, y1: p.h - 30 };
+    b.w = b.x1 - b.x0;
+    b.h = b.y1 - b.y0;
+
+    var nS = 16;
+    var tw = nS / cmpState.fs;
+    var fLo = cmpState.f0;
+    var fHi = cmpState.fs - fLo;
+    var freqs = [fHi, fLo];
+    var colors = [col('--accent'), col('--accent2')];
+    var rowH = b.h / freqs.length;
+    var amp = 0.75;
+
+    var X = function (t) { return b.x0 + (t / tw) * b.w; };
+    function Yc(row, v) {
+      var cy = b.y0 + row * rowH + rowH / 2;
+      return cy - v * (rowH / 2) * amp;
+    }
+
+    for (var row = 0; row < freqs.length; row++) {
+      var f = freqs[row];
+      var top = b.y0 + row * rowH;
+
+      // 采样时刻竖线
+      ctx.strokeStyle = col('--line');
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      for (var i = 0; i <= nS; i++) {
+        var xs = Math.round(X(i / cmpState.fs)) + 0.5;
+        ctx.moveTo(xs, top + 2);
+        ctx.lineTo(xs, top + rowH - 2);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // 零线
+      var yz = Math.round(Yc(row, 0)) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.beginPath();
+      ctx.moveTo(b.x0, yz);
+      ctx.lineTo(b.x1, yz);
+      ctx.stroke();
+
+      // 曲线
+      var cycles = tw * f;
+      var steps = Math.round(clamp(cycles * 26, 420, 2400));
+      ctx.beginPath();
+      ctx.strokeStyle = colors[row];
+      ctx.lineWidth = 2;
+      for (var j = 0; j <= steps; j++) {
+        var t = tw * j / steps;
+        var v = Math.cos(2 * Math.PI * f * t);
+        if (j === 0) { ctx.moveTo(X(t), Yc(row, v)); } else { ctx.lineTo(X(t), Yc(row, v)); }
+      }
+      ctx.stroke();
+
+      // 样本点
+      for (var s = 0; s <= nS; s++) {
+        var ts = s / cmpState.fs;
+        ctx.beginPath();
+        ctx.arc(X(ts), Yc(row, Math.cos(2 * Math.PI * f * ts)), narrow ? 2.9 : 3.4, 0, 6.2832);
+        ctx.fillStyle = col('--fg');
+        ctx.fill();
+      }
+
+      // 行标签（带底衬，避免压住曲线）
+      var label = 'f = ' + f.toFixed(1) + ' kHz';
+      ctx.font = '12px ' + FONT;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      var tw0 = ctx.measureText(label).width;
+      ctx.fillStyle = col('--bg');
+      ctx.globalAlpha = 0.92;
+      ctx.fillRect(b.x0 + 3, top + 3, tw0 + 10, 18);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colors[row];
+      ctx.fillText(label, b.x0 + 8, top + 5);
+    }
+
+    // 第 1 个样本：两行共用
+    var t1 = 1 / cmpState.fs;
+    var x1 = X(t1);
+    ctx.strokeStyle = col('--fg');
+    ctx.globalAlpha = 0.55;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, b.y0);
+    ctx.lineTo(x1, b.y1);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    for (var r2 = 0; r2 < freqs.length; r2++) {
+      var v1 = Math.cos(2 * Math.PI * freqs[r2] * t1);
+      ctx.beginPath();
+      ctx.arc(x1, Yc(r2, v1), 5.2, 0, 6.2832);
+      ctx.strokeStyle = col('--fg');
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    // n = 1 的标注：放画布右上角，带底衬，避开两行的行标
+    ctx.font = '11px ' + FONT;
+    var note = 'n = 1：两条曲线上的点重合';
+    var noteW = ctx.measureText(note).width;
+    ctx.fillStyle = col('--bg');
+    ctx.globalAlpha = 0.92;
+    ctx.fillRect(b.x1 - noteW - 14, b.y0 + 1, noteW + 10, 17);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText(note, b.x1 - 8, b.y0 + 3);
+
+    // 横轴刻度
+    ctx.fillStyle = col('--muted');
+    ctx.textBaseline = 'top';
+    var tickA = ['left', 'center', 'right'];
+    var tickT = [0, tw / 2, tw];
+    for (var k2 = 0; k2 < 3; k2++) {
+      ctx.textAlign = tickA[k2];
+      ctx.fillText(tickT[k2].toFixed(2), X(tickT[k2]), b.y1 + 6);
+    }
+
+    if ($('v-cmp')) { $('v-cmp').textContent = fLo.toFixed(1) + ' kHz'; }
+    if ($('cmp-cap')) {
+      $('cmp-cap').textContent = '横轴 t，单位 ms。两行画的是两个不同的频率，黑点是同一组样本（f_s = 8 kHz，n = 0…16）。';
+    }
+    if ($('cmp-note')) {
+      $('cmp-note').textContent = 'f = ' + fHi.toFixed(1) + ' kHz 与 f = ' + fLo.toFixed(1) +
+        ' kHz：' + fHi.toFixed(1) + ' = 8 − ' + fLo.toFixed(1) +
+        '，两个频率关于 f_s/2 = 4 kHz 对称。采样之后落在 0–4 kHz 里的那一条是 ' +
+        fLo.toFixed(1) + ' kHz，所以两个频率被记成了同一串数。';
+    }
+  }
+
+  /* ---------- ③ 离散时间信号 ---------- */
+
+  var stemState = { nMax: 16 };
+
+  function drawStem() {
+    var cv = $('cv-stem');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 210 : 258);
+    var ctx = p.ctx;
+    var b = { x0: 52, x1: p.w - 16, y0: 18, y1: p.h - 28 };
+    b.w = b.x1 - b.x0;
+    b.h = b.y1 - b.y0;
+
+    var nMax = stemState.nMax;
+    var yMax = 1.38;
+    var X = function (n) { return b.x0 + (n / nMax) * b.w; };
+    var Y = function (v) { return b.y0 + ((yMax - v) / (2 * yMax)) * b.h; };
+
+    // 周期条带
+    for (var k = 0; k * 8 < nMax; k++) {
+      if (k % 2 === 1) {
+        var xa = X(k * 8);
+        var xb = X(Math.min(nMax, (k + 1) * 8));
+        ctx.fillStyle = col('--chip');
+        ctx.fillRect(xa, b.y0, xb - xa, b.h);
+      }
+    }
+
+    // 网格线
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    var yl = [1, 0.7071, 0, -0.7071, -1];
+    for (var yi = 0; yi < yl.length; yi++) {
+      var v = yl[yi];
+      var py = Math.round(Y(v)) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.globalAlpha = (v === 0 || Math.abs(v) === 1) ? 0.85 : 0.4;
+      ctx.setLineDash(Math.abs(v) === 0.7071 ? [3, 4] : []);
+      ctx.beginPath();
+      ctx.moveTo(b.x0, py);
+      ctx.lineTo(b.x1, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col('--muted');
+      var lab = v === 0 ? '0' : (v === 1 ? '1' : (v === -1 ? '\u22121' : (v > 0 ? '0.707' : '\u22120.707')));
+      ctx.fillText(lab, b.x0 - 8, py);
+    }
+
+    // 茎
+    for (var n = 0; n <= nMax; n++) {
+      var val = Math.cos(n * Math.PI / 4);
+      var px = X(n);
+      var accentPoint = (n % 8 === 0);
+      ctx.strokeStyle = accentPoint ? col('--accent') : col('--fg');
+      ctx.lineWidth = accentPoint ? 2.2 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px, Y(0));
+      ctx.lineTo(px, Y(val));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px, Y(val), accentPoint ? 4 : 3.2, 0, 6.2832);
+      ctx.fillStyle = accentPoint ? col('--accent') : col('--fg');
+      ctx.fill();
+    }
+
+    // “周期 8” 标注
+    ctx.fillStyle = col('--accent');
+    ctx.font = '12px ' + FONT;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('一个周期 = 8 个点', X(0) + 6, b.y0 + 2);
+
+    // 横轴刻度
+    ctx.fillStyle = col('--muted');
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    var stepN = nMax <= 24 ? 4 : 8;
+    ctx.textAlign = 'center';
+    for (var m = 0; m <= nMax; m += stepN) {
+      ctx.fillText(String(m), clamp(X(m), b.x0 + 8, b.x1 - 8), b.y1 + 6);
+    }
+    if ($('v-stem')) { $('v-stem').textContent = String(nMax); }
+    if ($('stem-note')) {
+      $('stem-note').textContent = '显示 n = 0 … ' + nMax + '，其中周期 8 出现了 ' +
+        (nMax / 8) + ' 次：x[0] = x[8] = x[16] … = 1，整串点每 8 个重复一次。' +
+        '（ω₀ = π/4，周期 N = 2π/ω₀ = 8。）';
+    }
+  }
+
+  /* ---------- ② 处理链 ---------- */
+
+  var chainData = {
+    anti: {
+      title: '① 抗混叠滤波器（模拟低通）',
+      body: '它拦掉的是 f<sub>s</sub>/2 以上的频率成分：截止频率取在折叠频率以下。以 8 kHz 采样为例，这道滤波器的截止频率取 4 kHz，采样之前先把 4 kHz 以上的一切压掉。<br><strong>不做会怎样：</strong>越界的成分在采样的那一刻折回 0 到 f<sub>s</sub>/2，与本就在这一段的成分叠在一起，事后分不清谁是谁。混叠不可逆，采样之前是唯一的机会。'
+    },
+    adc: {
+      title: '② A/D 转换（采样＋量化）',
+      body: '它做两件事：按间隔 T 等间隔取点，把连续的时刻变成整数下标 n；再把幅度分成有限个电平，把连续的电压变成有限个数。它拦掉的是「无限的时间点」和「无限的幅度值」。<br><strong>不做会怎样：</strong>不采样就没有离散时间信号，后面几步无从谈起；只采样不量化，序列的幅度还是实数（本课大部分分析用的采样数据信号），量化误差要等到<strong>数字信号（量化矩形信号）</strong>这一层才出现。'
+    },
+    dsp: {
+      title: '③ 数字处理',
+      body: '它拦掉的是「不该留的频率成分」：乘系数、延迟、相加，等价于在频域上乘一个函数，把某些频段压低、某些频段留住——降噪、陷波、滤波都在这一步。<br><strong>不做会怎样：</strong>噪声和干扰原样跟着信号走到输出，整条链等于一根直通的线。'
+    },
+    dac: {
+      title: '④ D/A 转换',
+      body: '它把数字还原成模拟量：把每个样本保持成一个电平，输出阶梯状的波形。它拦掉的是「数字量本身不能直接驱动模拟器件」这一层。<br><strong>不做会怎样：</strong>数字量驱动不了听筒和显示器；而且阶梯本身就带着 f<sub>s</sub> 及其倍数附近的副本（镜像谱），还原的任务还没完。'
+    },
+    rec: {
+      title: '⑤ 重建滤波器（模拟低通）',
+      body: '它拦掉的是 f<sub>s</sub> 及其倍数附近的镜像谱：阶梯的频谱里除了原来的基带，还在 f<sub>s</sub>、2f<sub>s</sub>…… 附近各有一份副本，这道模拟低通把它们滤掉，阶梯就平滑回连续波形。<br><strong>不做会怎样：</strong>输出里留着这些高频副本，波形上是毛刺，声音里是多余的高频噪声。'
+    }
+  };
+
+  function showChain(key) {
+    var nodes = qsa('.chain-node');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute('aria-pressed', nodes[i].getAttribute('data-k') === key ? 'true' : 'false');
+    }
+    var d = chainData[key] || chainData.anti;
+    var box = $('chain-detail');
+    if (box) {
+      box.innerHTML = '<strong>' + d.title + '</strong>' + d.body;
+    }
+  }
+
+  /* ---------- ④ 三个变换 ---------- */
+
+  function showTab(key) {
+    var tabs = qsa('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-k') === key ? 'true' : 'false');
+    }
+    var panels = qsa('.tpanel');
+    for (var j = 0; j < panels.length; j++) {
+      var id = panels[j].id || '';
+      var on = id === 'tp-' + key;
+      if (on) {
+        panels[j].className = 'tpanel';
+      } else {
+        panels[j].className = 'tpanel off';
+      }
+    }
+  }
+
+  /* ---------- ⑤ 卷面结构 ---------- */
+
+  var scoreData = [
+    {
+      key: 'fill', name: '填空', score: 20,
+      body: '单题分小、覆盖面最广的一类，一空一个知识点，横跨全课：序列的翻转与圆周移位、正弦序列的周期、z 变换的收敛域、线性相位 FIR 的零点、长序列线性卷积的两种算法、双线性变换的映射、陷波频率、DFT 的运算量、DTFT 的三个特殊值。属于「看过就写得出、没看过写不出」的那一类。'
+    },
+    {
+      key: 'choice', name: '选择', score: 10,
+      body: '考辨析：用对称性补全 DFT 的样本、判断是不是线性系统、混叠之后变成了哪个频率、共轭对称序列的运算、双线性变换把 s 平面映射到哪里。上面 ① 那一块练的就是「混叠之后是哪个频率」。'
+    },
+    {
+      key: 'judge', name: '判断', score: 10,
+      body: '专挑容易记混的边界：FIR 能不能都做成线性相位、FFT 与 DFT 是什么关系、由系统函数怎么判滤波器类型、稳定因果滤波器的极点落在哪儿、窗长对波纹的影响。判断一条错在哪儿，往往比会算更值钱。'
+    },
+    {
+      key: 'short', name: '简答', score: 10,
+      body: '两道文字题：三个变换的定义与相互关系；处理链上两个滤波器的类型与作用。本页 ② 与 ④ 正对着这两题——能不看页面各说上两分钟，这 10 分就稳了。'
+    },
+    {
+      key: 'draw', name: '画图计算', score: 20,
+      body: '按分值排第二的大块：矩阵式算 DFT 并画基 2 FFT 流图；由系统函数求逆 z 变换并画直接型 II 框图。要的是「给条件、写步骤、算结果」，过程分占大头。'
+    },
+    {
+      key: 'mix', name: '综合计算', score: 30,
+      body: '全卷分值最重的一块：线性卷积与圆周卷积、窗函数法设计 FIR、双线性变换加 Butterworth 原型设计 IIR。与画图计算合计 50 分，冲刺的力气主要压在这里。'
+    }
+  ];
+
+  function buildBars() {
+    var host = $('bars');
+    if (!host) { return; }
+    var html = '';
+    for (var i = 0; i < scoreData.length; i++) {
+      var d = scoreData[i];
+      var pct = (d.score / 30) * 100;
+      html += '<button type="button" class="bar" data-k="' + d.key + '" aria-pressed="' +
+        (i === 3 ? 'true' : 'false') + '">' +
+        '<span>' + d.name + '</span>' +
+        '<span class="track"><span class="fill" style="width:' + pct.toFixed(1) + '%"></span></span>' +
+        '<span class="num">' + d.score + '</span></button>';
+    }
+    host.innerHTML = html;
+  }
+
+  function showScore(key) {
+    var bars = qsa('.bar');
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].setAttribute('aria-pressed', bars[i].getAttribute('data-k') === key ? 'true' : 'false');
+    }
+    var d = null;
+    for (var j = 0; j < scoreData.length; j++) {
+      if (scoreData[j].key === key) { d = scoreData[j]; }
+    }
+    if (!d) { d = scoreData[3]; }
+    var box = $('score-detail');
+    if (box) {
+      box.innerHTML = '<strong>' + d.name + ' · ' + d.score + ' 分</strong>' + d.body;
+    }
+  }
+
+  /* ---------- 汇总 ---------- */
+
+  function drawAll() {
+    refreshColors();
+    drawAlias();
+    drawCompare();
+    drawStem();
+  }
+
+  function boot() {
+    var fEl = $('in-f');
+    var fsEl = $('in-fs');
+    var cEl = $('in-cmp');
+    var sEl = $('in-stem');
+
+    if (fEl) {
+      aliasState.f = parseFloat(fEl.value) || aliasState.f;
+      fEl.addEventListener('input', function () {
+        aliasState.f = parseFloat(fEl.value);
+        drawAlias();
+      });
+    }
+    if (fsEl) {
+      aliasState.fs = parseFloat(fsEl.value) || aliasState.fs;
+      fsEl.addEventListener('input', function () {
+        aliasState.fs = parseFloat(fsEl.value);
+        drawAlias();
+      });
+    }
+    if (cEl) {
+      cmpState.f0 = parseFloat(cEl.value) || cmpState.f0;
+      cEl.addEventListener('input', function () {
+        cmpState.f0 = parseFloat(cEl.value);
+        drawCompare();
+      });
+    }
+    if (sEl) {
+      stemState.nMax = parseInt(sEl.value, 10) || stemState.nMax;
+      sEl.addEventListener('input', function () {
+        stemState.nMax = parseInt(sEl.value, 10);
+        drawStem();
+      });
+    }
+
+    var nodes = qsa('.chain-node');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].addEventListener('click', function () {
+        showChain(this.getAttribute('data-k'));
+      });
+    }
+    showChain('anti');
+
+    var tabs = qsa('.tab');
+    for (var j = 0; j < tabs.length; j++) {
+      tabs[j].addEventListener('click', function () {
+        showTab(this.getAttribute('data-k'));
+      });
+    }
+    showTab('dtft');
+
+    buildBars();
+    var bars = qsa('.bar');
+    for (var k = 0; k < bars.length; k++) {
+      bars[k].addEventListener('click', function () {
+        showScore(this.getAttribute('data-k'));
+      });
+    }
+    showScore('short');
+
+    drawAll();
+
+    if (typeof window !== 'undefined') {
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) { clearTimeout(rt); }
+        rt = setTimeout(function () { drawAll(); }, 140);
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { drawAll(); };
+        if (mq.addEventListener) {
+          mq.addEventListener('change', onChange);
+        } else if (mq.addListener) {
+          mq.addListener(onChange);
+        }
+      }
+      window.addEventListener('beforeprint', function () {
+        PRINT = true;
+        drawAll();
+      });
+      window.addEventListener('afterprint', function () {
+        PRINT = false;
+        drawAll();
+      });
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

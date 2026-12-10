@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 19 课伴读 · 复习课：按题型串讲</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:1rem; letter-spacing:.08em; color:var(--muted)}
+  h1{font-size:1.46rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.14rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:1rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:1rem; line-height:1.55; padding:.02em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  .cv-wrap{margin:.35em 0 0}
+  .legend{display:flex; flex-wrap:wrap; gap:.15em 1.15em; font-size:1rem; color:var(--muted); margin:.15em 0 .55em}
+  .cap{font-size:1rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.6}
+  .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
+  .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:1rem; flex-wrap:wrap}
+  .ctrl-head span{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ctrl input[type=range]{width:100%; margin:0; accent-color:var(--accent)}
+  .readout{display:flex; flex-wrap:wrap; gap:.3em 1.6em; margin:.75em 0 .1em; padding-top:.65em; border-top:1px dashed var(--line)}
+  .readout div{display:flex; gap:.45em; align-items:baseline; font-size:1rem; flex-wrap:wrap}
+  .readout .k{color:var(--muted)}
+  .readout .v{font-variant-numeric:tabular-nums; font-weight:600; word-break:break-word}
+  .verdict{margin:.6em 0 0; font-size:1rem; line-height:1.65}
+  .verdict.warn{color:var(--warn)}
+  .verdict.ok{color:var(--ok)}
+  .detail{margin-top:.75em; padding:.7em .9em; border-left:3px solid var(--accent); background:var(--chip); border-radius:0 8px 8px 0; font-size:1rem; line-height:1.75}
+  .detail strong{display:block; margin-bottom:.2em; font-size:1rem}
+  .detail p{margin:.35em 0}
+  .detail b{color:var(--muted); font-weight:600}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:1rem; line-height:1.75}
+  .trap{margin:.7em 0; padding:.6em .9em; border-left:3px solid var(--warn); background:var(--chip); border-radius:0 8px 8px 0; font-size:1rem; line-height:1.75}
+  .trap strong{display:block; margin-bottom:.15em; color:var(--warn)}
+  .presets{display:flex; flex-wrap:wrap; gap:.4em; margin:.55em 0 .2em}
+  .preset{font:inherit; font-size:1rem; padding:.26em .8em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .preset:hover{border-color:var(--accent2)}
+  .preset[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .preset:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .toggle{display:flex; align-items:flex-start; gap:.55em; font-size:1rem; margin:.5em 0}
+  .toggle input{accent-color:var(--accent); width:1.15em; height:1.15em; margin-top:.3em; flex:0 0 auto}
+  table{width:100%; border-collapse:collapse; font-size:1rem; margin:.5em 0 .2em}
+  th,td{padding:.34em .45em; text-align:center; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  th{color:var(--muted); font-weight:600; font-size:1rem}
+  th:first-child,td:first-child{white-space:nowrap}
+  td.l,th.l{text-align:left}
+  ol.steps{margin:.5em 0; padding-left:1.4em}
+  ol.steps li{margin:.45em 0}
+  ul.check{margin:.5em 0; padding-left:1.3em}
+  ul.check li{margin:.4em 0}
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:1rem; color:var(--muted); line-height:1.75}
+  a{color:var(--accent2)}
+
+  /* 题块选择条 */
+  .chips{display:flex; flex-wrap:wrap; gap:.4em; margin:.55em 0 .1em}
+  .chip{font:inherit; font-size:1rem; line-height:1.6; padding:.22em .7em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); cursor:pointer; font-variant-numeric:tabular-nums}
+  .chip:hover{border-color:var(--accent2); color:var(--fg)}
+  .chip[aria-pressed=true]{background:var(--chip); border-color:var(--accent); color:var(--fg); font-weight:600}
+  .chip:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+
+  /* 六类题地图 */
+  .mapgrid{display:grid; gap:.6em; margin:.75em 0 .2em}
+  .mapcard{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; border-left-width:4px}
+  .mapcard[data-lv=part]{border-left-color:var(--accent2)}
+  .mapcard[data-lv=skip]{border-left-color:var(--line)}
+  .maphead{display:grid; grid-template-columns:auto 1fr; gap:.1em .65em; width:100%; text-align:left; font:inherit; color:var(--fg); background:none; border:0; padding:.68em .9em .62em; cursor:pointer; align-items:baseline}
+  .maphead:hover{background:var(--chip)}
+  .maphead:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+  .mtitle{font-size:1rem; font-weight:600; white-space:nowrap}
+  .mhint{font-size:1rem; color:var(--muted); line-height:1.55; grid-column:1 / -1}
+  .lv{display:inline-block; font-size:1rem; line-height:1.45; padding:0 .5em; border:1px solid currentColor; border-radius:999px; white-space:nowrap; align-self:center; justify-self:start}
+  .lv-part{color:var(--accent2)}
+  .lv-skip{color:var(--muted)}
+  .mapbody{padding:.1em .95em .85em; border-top:1px dashed var(--line); margin-top:.55em; font-size:1rem; line-height:1.75}
+  .mapbody p{margin:.4em 0}
+  .mapbody b{color:var(--muted); font-weight:600}
+  .node{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:1em; padding:.02em .3em; border-radius:4px; background:var(--chip)}
+
+  /* 起手式速查 */
+  .startgrid{display:grid; gap:.6em; margin:.75em 0 .2em}
+  .startcard{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .starthead{display:grid; grid-template-columns:auto 1fr; gap:.1em .6em; width:100%; text-align:left; font:inherit; color:var(--fg); background:none; border:0; padding:.68em .9em .62em; cursor:pointer; align-items:baseline}
+  .starthead:hover{background:var(--chip)}
+  .starthead:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+  .snum{font-weight:600; color:var(--accent); white-space:nowrap}
+  .stitle{font-size:1rem; font-weight:600}
+  .strigger{font-size:1rem; color:var(--muted); line-height:1.55; grid-column:1 / -1}
+  .startbody{padding:.1em .95em .9em; border-top:1px dashed var(--line); margin-top:.55em; font-size:1rem; line-height:1.75}
+  .cue{font-size:1rem; color:var(--muted); margin:.45em 0 .1em}
+  .ans{margin:.55em 0 .2em; padding:.55em .8em; background:var(--chip); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; line-height:1.8}
+  .ans b{color:var(--accent)}
+  .reveal{font:inherit; font-size:1rem; padding:.3em .85em; border-radius:999px; border:1px solid var(--accent2); background:var(--panel); color:var(--accent2); cursor:pointer; margin:.55em 0 .1em}
+  .reveal:hover{background:var(--chip)}
+  .reveal:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+
+  /* 自查清单 */
+  .checks{list-style:none; margin:.5em 0; padding:0}
+  .checks li{margin:.28em 0; padding:.25em .4em; border-radius:6px}
+  .checks li:hover{background:var(--chip)}
+  .checks label{display:flex; gap:.6em; align-items:flex-start; cursor:pointer; font-size:1rem; line-height:1.65}
+  .checks input{margin-top:.35em; width:1.15em; height:1.15em; accent-color:var(--accent); flex:0 0 auto}
+  .pbar{height:.72em; background:var(--chip); border:1px solid var(--line); border-radius:999px; overflow:hidden; margin:.75em 0 .4em}
+  .pbar span{display:block; height:100%; width:0; background:var(--accent)}
+  .pmeta{font-size:1rem; color:var(--muted); margin:.15em 0; font-variant-numeric:tabular-nums}
+  .todo{margin:.5em 0 0; font-size:1rem; line-height:1.7}
+
+  /* 闪卡 */
+  .flashgrid{display:grid; gap:.6em; margin:.75em 0 .2em}
+  .flash{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .flash.open{border-color:var(--accent)}
+  .flashbtn{display:grid; grid-template-columns:auto 1fr auto; gap:.1em .65em; width:100%; text-align:left; font:inherit; color:var(--fg); background:none; border:0; padding:.68em .9em .62em; cursor:pointer; align-items:baseline}
+  .flashbtn:hover{background:var(--chip)}
+  .flashbtn:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+  .fnum{color:var(--accent); font-weight:600; white-space:nowrap}
+  .ftitle{font-weight:600; font-size:1rem}
+  .fmark{font-size:1rem; color:var(--muted); white-space:nowrap}
+  .flashback{padding:.15em .95em .9em; border-top:1px dashed var(--line); font-size:1rem; line-height:1.75}
+  .flashback p{margin:.4em 0}
+  .flashback b{color:var(--muted); font-weight:600}
+
+  .print-only{display:none}
+
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    table{font-size:1rem}
+    th,td{padding:.3em .25em}
+    .chip{font-size:1rem}
+    .mhint,.strigger{font-size:1rem}
+    .flashbtn{grid-template-columns:auto 1fr}
+    .fmark{grid-column:1 / -1; justify-self:start}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    html{font-size:10.5pt}
+    body{font-size:1rem; line-height:1.62}
+    main{max-width:none; padding:0}
+    .card{box-shadow:none; border-color:#888}
+    h2{break-after:avoid}
+    .cv-wrap,.detail,.trap,table,.mapcard,.startcard,.flash,.checks li,.note{break-inside:avoid}
+    .presets{display:none}
+    .ctrl input[type=range]{display:none}
+    .toggle{display:none}
+    .chip{border-color:#999}
+    .reveal,.fmark{display:none!important}
+    .mapbody[hidden],.startbody[hidden],.flashback[hidden],.ans[hidden]{display:block!important}
+    .print-only{display:block; font-size:9.5pt; color:#333; margin:.4em 0}
+    .pbar{border-color:#666}
+    .pbar span{background:#8c2f12; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    canvas{-webkit-print-color-adjust:exact; print-color-adjust:exact; max-width:100%}
+    a{color:#000}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 19 课伴读</p>
+  <h1>复习课：按题型串讲——量卷面、排时间、写第一行</h1>
+  <p class="sub">对应课件：第 19 课 · 复习课：按题型串讲</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
+  <p>这一课不按章节重讲，按卷面题型组织：先把两份真题的题块与分值摆开，再给每类题排时间、定第一行、列步骤分自查。这一页把六处做成能拖、能点、能对照的：① 卷面结构对照，② 时间分配器，③ 六类题地图，④ 起手式速查，⑤ 步骤分自查清单，⑥ 易错点闪卡。</p>
+  <p>建议的顺序：先在 ① 点「两卷并排」，看清卷二把分数挪到了计算画图；再去 ② 把总时长从 120 拨到 90，看复看那 8 分钟没被压；④ 开「遮住答案」，只看题型名，心里写第一行再对。</p>
+  <p class="cap">分值、题块、时间建议都照课件第 19 课；真题只取题型与分值，不抄整题。本页不出题，题目与答案在题库里。</p>
+  <p class="print-only">打印版：折叠的题型卡、起手式与闪卡会全部展开；时间分配器与自查清单按当前状态打印。</p>
+</header>
+
+<section id="s-paper">
+  <h2>① 卷面结构对照：两卷都是 100 分，分块不一样</h2>
+  <p>两份真题的行文是英文，考的都是这门课的计算与判断。2021/22 A 卷分六道大题，2024/25 A 卷并成四道；考点清单是同一批，分数往动手那一侧挪了。切到「两卷并排」看同一位置的长度差，再点任意一段（或下面任一题块按钮）读它考什么、步骤分摆在哪、该跳回哪一课。</p>
+
+  <div class="card">
+    <div class="presets" role="group" aria-label="看哪一卷">
+      <button type="button" class="preset pmode" data-mode="A" aria-pressed="false">2021/22 A 卷</button>
+      <button type="button" class="preset pmode" data-mode="B" aria-pressed="false">2024/25 A 卷</button>
+      <button type="button" class="preset pmode" data-mode="both" aria-pressed="true">两卷并排</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-paper" role="img" aria-label="卷面题块的堆叠条：横轴是分值，每一段是一道大题；可切换两份卷子或并排对照，点一段看这一类的考点、步骤分与对应课件"></canvas></div>
+    <p class="cap" id="cap-paper">横轴是分值，每一段是一道大题。两卷各 100 分：上条 2021/22 A 卷（六块），下条 2024/25 A 卷（四块）。</p>
+
+    <div class="chips" id="chips-A" role="group" aria-label="2021/22 A 卷题块">
+      <button type="button" class="chip" data-pk="A" data-bi="0" aria-pressed="true">填空 20</button>
+      <button type="button" class="chip" data-pk="A" data-bi="1" aria-pressed="false">选择 10</button>
+      <button type="button" class="chip" data-pk="A" data-bi="2" aria-pressed="false">判断 10</button>
+      <button type="button" class="chip" data-pk="A" data-bi="3" aria-pressed="false">简答 10</button>
+      <button type="button" class="chip" data-pk="A" data-bi="4" aria-pressed="false">画图计算 20</button>
+      <button type="button" class="chip" data-pk="A" data-bi="5" aria-pressed="false">综合计算 30</button>
+    </div>
+    <div class="chips" id="chips-B" role="group" aria-label="2024/25 A 卷题块">
+      <button type="button" class="chip" data-pk="B" data-bi="0" aria-pressed="false">选择 20</button>
+      <button type="button" class="chip" data-pk="B" data-bi="1" aria-pressed="false">填空 10</button>
+      <button type="button" class="chip" data-pk="B" data-bi="2" aria-pressed="false">计算画图 50</button>
+      <button type="button" class="chip" data-pk="B" data-bi="3" aria-pressed="false">设计分析 20</button>
+    </div>
+
+    <div class="detail" id="paper-detail" aria-live="polite"></div>
+  </div>
+
+  <p>按已学内容粗算，现在能直接动笔的：2021/22 约 16 分（填空 1、2、10，选择 3、4，判断 2，简答 2），2024/25 约 13 分（选择 3、5，填空 1 到 4，三.2 的第 2 小问）。剩下的大头集中在第 4 到 11 章，按 ③ 的地图走。</p>
+
+  <div class="note"><strong>卷二的变化读三句</strong>：填空从 20 分降到 10 分；判断与简答并进了选择；画图计算从 20 分涨到 50 分。按题型练，别按大题号背。设计题要用的窗函数表印在卷尾，动笔前先翻到它，把窗长 <i>N</i> = 2<i>M</i> + 1 那一列与阻带衰减那一列对上。</div>
+</section>
+
+<section id="s-time">
+  <h2>② 时间分配器：先扣复看，再分题块</h2>
+  <p>排时间的规矩三条：一分钟一分给计算与设计，填空一空约一分钟，选择一题约一分半；复看的 8 到 10 分钟先从总分里扣掉，再分给各题块；大题按小问计时，一小问到点就落结论。改总时长会按课件比例重排（复看那一块不压），拖单项滑块则是手动微调。</p>
+
+  <div class="card">
+    <div class="presets" role="group" aria-label="用哪一卷的题块">
+      <button type="button" class="preset tpaper" data-paper="A" aria-pressed="true">2021/22 A 卷（六块）</button>
+      <button type="button" class="preset tpaper" data-paper="B" aria-pressed="false">2024/25 A 卷（四块）</button>
+    </div>
+    <div class="presets" role="group" aria-label="考试总时长">
+      <button type="button" class="preset tpreset" data-total="120" aria-pressed="true">120 分钟</button>
+      <button type="button" class="preset tpreset" data-total="90" aria-pressed="false">90 分钟</button>
+      <button type="button" class="preset" id="t-reset">按建议重排</button>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-total">考试总时长（滑块自定义）</label><span id="v-total">120 分钟</span></div>
+      <input id="in-total" type="range" min="60" max="180" step="5" value="120">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-review">复看预留</label><span id="v-review">8 分钟</span></div>
+      <input id="in-review" type="range" min="0" max="30" step="1" value="8">
+    </div>
+
+    <div id="time-ctrl"></div>
+
+    <div class="cv-wrap"><canvas id="cv-time" role="img" aria-label="时间分配条：每一段是一道大题的分钟数，虚线段是复看预留，超出总时长的部分标红"></canvas></div>
+    <p class="cap" id="cap-time">条上的每一段是一个题块，灰色虚线段是复看预留；超过总时长的部分会涂红。</p>
+
+    <div class="readout">
+      <div><span class="k">总时长</span><span class="v" id="t-total">120 分钟</span></div>
+      <div><span class="k">题块已分配</span><span class="v" id="t-used">112 分钟</span></div>
+      <div><span class="k">剩余</span><span class="v" id="t-left">8 分钟</span></div>
+      <div><span class="k">复看预留</span><span class="v" id="t-review">8 分钟</span></div>
+      <div><span class="k">复看后余量</span><span class="v" id="t-after">0 分钟</span></div>
+    </div>
+    <p class="verdict" id="time-verdict"></p>
+  </div>
+
+  <div class="note"><strong>开卷两分钟先通卷</strong>：给每道大题标一个「会／半会／不会」，从「会」的题块开写。一道小问超过预算的一倍半还没成形，写到哪算哪、留三行空白、跳到下一题。复看只做两件事：把空的结论补上、把单位和范围标上。</div>
+
+  <div class="trap"><strong>前松后紧</strong>填空 20 空只值 20 分，第一题磨到五分钟，就从综合题里借走了五分；卷二 50 分的计算画图最容易在这里吃亏。</div>
+</section>
+
+<section id="s-map">
+  <h2>③ 六类题地图：每类问什么、分摆在哪、现在做不做得了</h2>
+  <p>六类题的分工不一样：填空与选择判断考判据记得准不准，简答考说不说得清，画图与计算考步骤全不全，综合与设计考流程走不走得完。左边那道色条是「现在能不能做」：蓝色是第 01–04 课学过的部分能做、其余先跳，灰色是整块没学。点开一张读四行——卷面问什么、步骤分摆在哪、常见扣分、对应哪几个节点。</p>
+
+  <div class="legend">
+    <span><i style="display:inline-block;width:1.4em;border-top:4px solid var(--accent2)"></i>部分可做：第 01–04 课学过的先拿</span>
+    <span><i style="display:inline-block;width:1.4em;border-top:4px solid var(--line)"></i>未学先跳：整块在第 4–11 章</span>
+  </div>
+
+  <div class="mapgrid">
+    <article class="mapcard" data-lv="part">
+      <button type="button" class="maphead" id="mh-fill" aria-expanded="false" aria-controls="mb-fill">
+        <span class="mtitle">填空</span><span class="lv lv-part">部分可做</span>
+        <span class="mhint">一空一分，一分钟一格：序列运算、周期、ROC、三格、混叠、截止与谱线间隔</span>
+      </button>
+      <div class="mapbody" id="mb-fill" hidden>
+        <p><b>卷面问什么：</b>序列运算（<i>x</i>[−<i>n</i>] 与圆周移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格、混叠后的分量、抗混叠截止与谱线间隔。</p>
+        <p><b>步骤分摆在哪：</b>一空一分，没有步骤分：公式、代数、结果都要在一分钟内落进格子。先抄等式再代数字，才守得住这一分钟。</p>
+        <p><b>常见扣分：</b>范围不跟着搬；(−1)<sup>n</sup> 在负下标丢符号；谱线间隔与频率分辨率互换；ROC 少写 <i>z</i> ≠ 0。</p>
+        <p><b>对应节点：</b><span class="node">dsp.signals</span> <span class="node">dsp.dtft</span> <span class="node">dsp.sampling</span>；未学部分在 <span class="node">dsp.linear-phase</span> <span class="node">dsp.fft</span> <span class="node">dsp.iir</span>。</p>
+        <p><b>现在能不能做：</b>能起手的是序列运算、正弦周期、三格、混叠与截止那几空；零点补齐、蝶形运算量要等第 7、11 章。</p>
+      </div>
+    </article>
+
+    <article class="mapcard" data-lv="part">
+      <button type="button" class="maphead" id="mh-judge" aria-expanded="false" aria-controls="mb-judge">
+        <span class="mtitle">选择与判断</span><span class="lv lv-part">部分可做</span>
+        <span class="mhint">先写判据再筛选项；理由行就是分</span>
+      </button>
+      <div class="mapbody" id="mb-judge" hidden>
+        <p><b>卷面问什么：</b>性质判据（线性、时不变、因果、稳定）、实序列谱四条对称关系里挑错、映射是一对一还是多对一、窗长对波纹的影响、FFT 与 DFT 的关系。</p>
+        <p><b>步骤分摆在哪：</b>卷面只看勾；换成要说明理由的判断题，一行判据就是分：结论 + 判据 + 一句代入。选择题在题边写这一行，判错时省下回头重算的时间。</p>
+        <p><b>常见扣分：</b>用 <i>h</i>[<i>n</i>] 去判非线性系统；把线性相位当零相位；把稳定与因果捆成一条；把 FFT 说成第四种变换。</p>
+        <p><b>对应节点：</b><span class="node">dsp.lti</span> <span class="node">dsp.freq-response</span> <span class="node">dsp.linear-phase</span>；FFT 与 DFT 的关系在 <span class="node">dsp.fft</span>。</p>
+        <p><b>现在能不能做：</b>混叠（第 04 课）、共轭对称、FFT 是 DFT 的快速实现、最小 DFT 点数这几题现在能判；线性相位与窗长要等第 7、10 章。</p>
+      </div>
+    </article>
+
+    <article class="mapcard" data-lv="part">
+      <button type="button" class="maphead" id="mh-short" aria-expanded="false" aria-controls="mb-short">
+        <span class="mtitle">简答</span><span class="lv lv-part">部分可做</span>
+        <span class="mhint">三行落笔：定义式、一句读法、与邻居的关系；处理链那题现在就能写</span>
+      </button>
+      <div class="mapbody" id="mb-short" hidden>
+        <p><b>卷面问什么：</b>三个变换（DTFT、z 变换、DFT）的定义与相互关系；处理链上两道滤波器的类型与作用；四类线性相位各适合哪种滤波器。</p>
+        <p><b>步骤分摆在哪：</b>定义式一行、读法一句、与邻居的关系一句；缺一条少一截。处理链那题：五格写全、两道都点明是模拟低通、两道作用各一句话。</p>
+        <p><b>常见扣分：</b>只写名称不写定义式；把 FFT 混进三种变换；说不清 DTFT 与 z 变换在单位圆上的关系。</p>
+        <p><b>对应节点：</b><span class="node">dsp.dtft</span> <span class="node">dsp.zt</span> <span class="node">dsp.dft</span> <span class="node">dsp.fft</span>；处理链在 <span class="node">dsp.intro</span>。</p>
+        <p><b>现在能不能做：</b>处理链那 4 分现在就能写（第 01 课的五格图）；三个变换那 6 分要等 <span class="node">dsp.zt</span>。</p>
+      </div>
+    </article>
+
+    <article class="mapcard" data-lv="part">
+      <button type="button" class="maphead" id="mh-draw" aria-expanded="false" aria-controls="mb-draw">
+        <span class="mtitle">画图</span><span class="lv lv-part">部分可做</span>
+        <span class="mhint">先定轴与单位，再标关键点，最后连线；频谱图现在能画</span>
+      </button>
+      <div class="mapbody" id="mb-draw" hidden>
+        <p><b>卷面问什么：</b>蝶形流图（DIT 与 DIF）、采样前后各点的频谱、零极点草图、直接 II 型框图。</p>
+        <p><b>步骤分摆在哪：</b>轴与单位一行、关键点一行、连线一行；图上标不出关键点就白画。</p>
+        <p><b>常见扣分：</b>旋转因子下标算错；DIT 输入倒序与 DIF 输出倒序搞反；频谱图不标复本中心；零极点图不画单位圆。</p>
+        <p><b>对应节点：</b><span class="node">dsp.sampling</span> <span class="node">dsp.fft</span> <span class="node">dsp.freq-response</span> <span class="node">dsp.block</span>。</p>
+        <p><b>现在能不能做：</b>采样前后频谱这张图能画（第 04 课的复本摆法）；蝶形流图、零极点图与框图要等第 4、8、11 章。</p>
+      </div>
+    </article>
+
+    <article class="mapcard" data-lv="part">
+      <button type="button" class="maphead" id="mh-calc" aria-expanded="false" aria-controls="mb-calc">
+        <span class="mtitle">计算</span><span class="lv lv-part">部分可做</span>
+        <span class="mhint">每小问一行结论；线性卷积的范围与逐点现在能写</span>
+      </button>
+      <div class="mapbody" id="mb-calc" hidden>
+        <p><b>卷面问什么：</b>由 <i>H</i>(<i>z</i>) 求零极点、ROC、差分方程、<i>h</i>[<i>n</i>]、频响；线性卷积与圆周卷积；由圆周卷积反求 <i>h</i>(<i>n</i>)；按流图算 DFT。</p>
+        <p><b>步骤分摆在哪：</b>每小问一行结论；逆变换先写「极点决定可能的 ROC」，再按稳定性选左序列还是右序列；卷积先写范围再逐点展开。</p>
+        <p><b>常见扣分：</b><i>h</i>[<i>n</i>] 不按 ROC 定左右；圆周卷积漏掉折回的项；<i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 代错；输出范围没先写。</p>
+        <p><b>对应节点：</b><span class="node">dsp.inverse-zt</span> <span class="node">dsp.circular</span> <span class="node">dsp.fft</span> <span class="node">dsp.lti</span>；线性卷积在 <span class="node">dsp.signals</span>。</p>
+        <p><b>现在能不能做：</b>线性卷积那一步能起手（第 02 课的范围一行 + 逐点算式）；<i>H</i>(<i>z</i>)、圆周卷积与 DFT 要等第 5、6、11 章。</p>
+      </div>
+    </article>
+
+    <article class="mapcard" data-lv="skip">
+      <button type="button" class="maphead" id="mh-design" aria-expanded="false" aria-controls="mb-design">
+        <span class="mtitle">综合与设计</span><span class="lv lv-skip">未学先跳</span>
+        <span class="mhint">双线性变换与窗函数法：指标表、中间量、查表、结果四步</span>
+      </button>
+      <div class="mapbody" id="mb-design" hidden>
+        <p><b>卷面问什么：</b>双线性变换设计低通（预畸变、算阶数、查表、代换、画直接 II 型）；窗函数法设计 FIR，再问加长或换窗会怎样。</p>
+        <p><b>步骤分摆在哪：</b>指标表、中间量、查表结果、<i>H</i>(<i>z</i>) 或 <i>h</i>[<i>n</i>] 四步各占一截；最后代 <i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 检查。</p>
+        <p><b>常见扣分：</b>预畸变漏做；阶数取整方向错；窗长 <i>N</i> = 2<i>M</i> + 1 与 <i>M</i> 混用；<i>h</i><sub>d</sub>[<i>n</i>] 的移位中心算错。</p>
+        <p><b>对应节点：</b><span class="node">dsp.iir</span> <span class="node">dsp.fir</span> <span class="node">dsp.block</span>。</p>
+        <p><b>现在能不能做：</b>未学，先跳。这两道题在两卷里合计 20 到 30 分，是补课的大头。</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="note"><strong>第 4 到 11 章按分值排力气</strong>：第 6 章（由 <i>H</i>(<i>z</i>) 求 <i>h</i>[<i>n</i>]、判因果稳定，两卷各 10 到 15 分）、第 5 章（线性卷积与圆周卷积，各 8 到 10 分）、第 11 章（蝶形流图与运算量，5 到 15 分）、第 9 与第 10 章（两道设计题合计 20 到 22 分）、第 7 章（线性相位判型与零点补齐，7 到 10 分）。补课只守两条依赖：双线性变换排在 <span class="node">dsp.zt</span> 之后；窗函数法排在 <span class="node">dsp.freq-response</span> 与 <span class="node">dsp.linear-phase</span> 之后。</div>
+</section>
+
+<section id="s-start">
+  <h2>④ 起手式速查：每一类的第一行</h2>
+  <p>每一类题的第一行是可以背下来、换一套卷子照样用的。点开一张看这一类的第一行与一条现成写法；勾上「遮住答案」就只看题型名——先在心里写第一行，再点开对，六条走完不超过三分钟。</p>
+
+  <div class="toggle">
+    <input id="in-mask" type="checkbox">
+    <label for="in-mask">遮住答案，自己想（先在心里写第一行，再点开对）</label>
+  </div>
+
+  <div class="startgrid">
+    <article class="startcard">
+      <button type="button" class="starthead" id="sh-fill" data-k="fill" aria-expanded="false" aria-controls="sb-fill">
+        <span class="snum">①</span><span class="stitle">填空</span>
+        <span class="strigger">看到「求某个量」——先把要用的等式抄在空白处，再代数字</span>
+      </button>
+      <div class="startbody" id="sb-fill" hidden>
+        <p class="cue">一空一分钟：等式没写就代数字，错在第一步。</p>
+        <button type="button" class="reveal" id="sr-fill" hidden>想好了，看第一行</button>
+        <p class="ans" id="sa-fill" hidden><b>第一行：</b>先把要用的那条等式抄在空白处，再代数字。问抗混叠截止先写 <i>f</i><sub>c</sub> = <i>f</i><sub>s</sub>/2；问三格先写 <i>X</i>(e<sup>j0</sup>) = Σ<sub>n</sub> <i>x</i>[<i>n</i>]、<i>X</i>(e<sup>jπ</sup>) = Σ<sub>n</sub> <i>x</i>[<i>n</i>](−1)<sup>n</sup>、∫<sub>−π</sub><sup>π</sup> <i>X</i>(e<sup>jω</sup>) dω = 2π<i>x</i>[0]。</p>
+      </div>
+    </article>
+
+    <article class="startcard">
+      <button type="button" class="starthead" id="sh-judge" data-k="judge" aria-expanded="false" aria-controls="sb-judge">
+        <span class="snum">②</span><span class="stitle">选择与判断</span>
+        <span class="strigger">看到「是不是线性／因果／稳定」——先写判据，再照判据逐项筛</span>
+      </button>
+      <div class="startbody" id="sb-judge" hidden>
+        <p class="cue">理由行 = 结论 + 判据 + 一句代入，三样在一行里。</p>
+        <button type="button" class="reveal" id="sr-judge" hidden>想好了，看第一行</button>
+        <p class="ans" id="sa-judge" hidden><b>第一行：</b>判线性写 T{<i>a x</i><sub>1</sub>[<i>n</i>] + <i>b x</i><sub>2</sub>[<i>n</i>]} = <i>a</i>T{<i>x</i><sub>1</sub>[<i>n</i>]} + <i>b</i>T{<i>x</i><sub>2</sub>[<i>n</i>]}；判因果写「<i>n</i> = 0 时用不用得到 <i>n</i> &gt; 0 的输入」；判实序列谱的对称关系写「实部偶、虚部奇、幅度偶、相位奇」。</p>
+      </div>
+    </article>
+
+    <article class="startcard">
+      <button type="button" class="starthead" id="sh-short" data-k="short" aria-expanded="false" aria-controls="sb-short">
+        <span class="snum">③</span><span class="stitle">简答</span>
+        <span class="strigger">看到「定义与关系」——三行落笔：定义式、一句读法、与邻居的关系</span>
+      </button>
+      <div class="startbody" id="sb-short" hidden>
+        <p class="cue">缺一行少一截分；只写名称不给定义式，那一截就没有。</p>
+        <button type="button" class="reveal" id="sr-short" hidden>想好了，看第一行</button>
+        <p class="ans" id="sa-short" hidden><b>第一行：</b>定义式。DTFT 那一问的三行是：定义式；它把序列换成 ω 的连续函数；它是 <i>z</i> 变换在单位圆上的取值。</p>
+      </div>
+    </article>
+
+    <article class="startcard">
+      <button type="button" class="starthead" id="sh-draw" data-k="draw" aria-expanded="false" aria-controls="sb-draw">
+        <span class="snum">④</span><span class="stitle">画图</span>
+        <span class="strigger">看到「画出」——先定轴与单位，再标关键点，最后连线</span>
+      </button>
+      <div class="startbody" id="sb-draw" hidden>
+        <p class="cue">图上标不出关键点就白画；先标复本中心或单位圆。</p>
+        <button type="button" class="reveal" id="sr-draw" hidden>想好了，看第一行</button>
+        <p class="ans" id="sa-draw" hidden><b>第一行：</b>轴与单位。频谱图的横轴写频率并标出 <i>f</i><sub>s</sub>/2 与 <i>f</i><sub>s</sub>；零极点图先画单位圆，零点画圈、极点画叉；蝶形流图先写节点编号与每级的旋转因子，再补加减。</p>
+      </div>
+    </article>
+
+    <article class="startcard">
+      <button type="button" class="starthead" id="sh-calc" data-k="calc" aria-expanded="false" aria-controls="sb-calc">
+        <span class="snum">⑤</span><span class="stitle">计算</span>
+        <span class="strigger">看到「求 <i>h</i>[<i>n</i>]／求卷积」——一行列已知与所求，一行写要用的定理</span>
+      </button>
+      <div class="startbody" id="sb-calc" hidden>
+        <p class="cue">三到四行代数，一行结论并回代；每小问一行结论。</p>
+        <button type="button" class="reveal" id="sr-calc" hidden>想好了，看第一行</button>
+        <p class="ans" id="sa-calc" hidden><b>第一行：</b>一行列已知与所求，一行写要用的定理，三到四行代数，一行结论并回代。由 <i>H</i>(<i>z</i>) 求 <i>h</i>[<i>n</i>] 的第一行是「极点位置 → 可能的 ROC → 稳定要求 ROC 含单位圆」。</p>
+      </div>
+    </article>
+
+    <article class="startcard">
+      <button type="button" class="starthead" id="sh-design" data-k="design" aria-expanded="false" aria-controls="sb-design">
+        <span class="snum">⑥</span><span class="stitle">综合与设计</span>
+        <span class="strigger">看到「设计一个低通」——把指标抄成一张小表，再走四步</span>
+      </button>
+      <div class="startbody" id="sb-design" hidden>
+        <p class="cue">表不背，动笔前先翻到卷尾的窗函数表；最后代一次两端频率检查。</p>
+        <button type="button" class="reveal" id="sr-design" hidden>想好了，看第一行</button>
+        <p class="ans" id="sa-design" hidden><b>第一行：</b>把指标抄成一张小表（通带边、阻带边、衰减、采样率），再走中间量、查表、代换、写结果四步。设计完代一次 <i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>)：低通在 ω = 0 处应当接近 1。</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="s-check">
+  <h2>⑤ 步骤分自查清单：每写完一题过一遍</h2>
+  <p>对答案只告诉你错没错，不告诉你分丢在哪。下面十条是卷面上最常丢的那几截分；做完一道题就勾一遍，勾不上的那几条，就是这一类题下一次的起手式。清单不判分，只提示还差什么。</p>
+
+  <div class="card">
+    <ul class="checks">
+      <li><label><input type="checkbox" class="ck" data-title="写清已知与所求"><span>写清「已知」与「所求」（计算题的第一行）</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="判据写在第一行"><span>判据写在第一行（线性、因果、稳定、映射方向）</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="单位与范围标了"><span>单位与范围标了（Hz 与 rad/s、<i>n</i> 的范围、ROC）</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="ROC 补了一句"><span>写完 <i>z</i> 变换就补一句 ROC（含 <i>z</i> ≠ 0 的说明）</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="(−1)ⁿ 符号没错"><span>(−1)<sup>n</sup> 在负下标处没丢符号（<i>n</i> = −1、−2 逐个验）</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="折回先减 2π 整数倍"><span>折回先减 2π 的整数倍，再借 cos 偶、sin 奇写回</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="卷积范围先写"><span>卷积先写输出范围（两段长度之和减一），再逐点展开</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="圆周卷积没漏折回项"><span>圆周卷积没漏折回的项，补零到 <i>N</i> = <i>N</i><sub>1</sub> + <i>N</i><sub>2</sub> − 1</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="设计题查了表、取整方向对"><span>设计题查了表（窗长 <i>N</i> = 2<i>M</i> + 1 与阻带衰减那一列），阶数取整方向对</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="最后回代检查"><span>最后回代检查：设计题代 <i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>)</span></label></li>
+    </ul>
+    <div class="pbar" id="ck-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="步骤分自查完成度"><span id="ck-fill"></span></div>
+    <p class="pmeta" id="ck-meta">已完成 0 / 10</p>
+    <p class="verdict" id="ck-verdict">还差全部 10 条：从第 1 条开始，写完一题勾一题。</p>
+  </div>
+</section>
+
+<section id="s-flash">
+  <h2>⑥ 易错点闪卡：五张，翻面看反例与判法</h2>
+  <p>这五条是复习阶段最费时间、又最容易自己骗自己的。点一张翻面：正面是那个说法，背面是反例与一句判法。判法那一句抄到错题本首页，比记一个正确答案有用。</p>
+
+  <div class="flashgrid">
+    <article class="flash">
+      <button type="button" class="flashbtn" id="fh-0" aria-expanded="false" aria-controls="fb-0">
+        <span class="fnum">01</span><span class="ftitle">只对答案，不看步骤分</span><span class="fmark" id="fm-0">点击翻面</span>
+      </button>
+      <div class="flashback" id="fb-0" hidden>
+        <p><b>反例：</b>对完答案全打勾，卷面上却只有结论一个数——判据没写、ROC 没写、单位没标，步骤分照丢。</p>
+        <p><b>判法：</b>逐题把分数拆成三格：依据一句、算式几行、结论一个。哪一格是空的，那就是这一类题下一次的起手式。</p>
+      </div>
+    </article>
+
+    <article class="flash">
+      <button type="button" class="flashbtn" id="fh-1" aria-expanded="false" aria-controls="fb-1">
+        <span class="fnum">02</span><span class="ftitle">把复习课当第二遍新课听</span><span class="fmark" id="fm-1">点击翻面</span>
+      </button>
+      <div class="flashback" id="fb-1" hidden>
+        <p><b>反例：</b>一节课跟下来只有「好像都懂了」的感觉，手放到卷面上还是开不了头。</p>
+        <p><b>判法：</b>手边一张纸只抄两样——这一类题的第一行起手式、它的步骤分落点；抄完立刻找一道同类真题照做一遍。</p>
+      </div>
+    </article>
+
+    <article class="flash">
+      <button type="button" class="flashbtn" id="fh-2" aria-expanded="false" aria-controls="fb-2">
+        <span class="fnum">03</span><span class="ftitle">时间前松后紧</span><span class="fmark" id="fm-2">点击翻面</span>
+      </button>
+      <div class="flashback" id="fb-2" hidden>
+        <p><b>反例：</b>开头在填空题上磨，最后四十分钟赶两道大题；卷二 50 分的计算画图最容易在这里吃亏。</p>
+        <p><b>判法：</b>开卷两分钟通卷，给每道大题标「会／半会／不会」；一块超过预算的一倍半还没成形，写到哪算哪、留三行空白、跳到下一题。</p>
+      </div>
+    </article>
+
+    <article class="flash">
+      <button type="button" class="flashbtn" id="fh-3" aria-expanded="false" aria-controls="fb-3">
+        <span class="fnum">04</span><span class="ftitle">范围与折回符号</span><span class="fmark" id="fm-3">点击翻面</span>
+      </button>
+      <div class="flashback" id="fb-3" hidden>
+        <p><b>反例：</b>折回区间写成 [0, 2π)，(−1)<sup>n</sup> 在负下标处丢符号；范围不跟着搬，后面算对也白算。</p>
+        <p><b>判法：</b>先把 ω 折进 (−π, π]，减了几个 2π 写在旁边；负下标代 (−1)<sup>n</sup> 时逐个验 <i>n</i> = −1、−2。</p>
+      </div>
+    </article>
+
+    <article class="flash">
+      <button type="button" class="flashbtn" id="fh-4" aria-expanded="false" aria-controls="fb-4">
+        <span class="fnum">05</span><span class="ftitle">补零能提高频率分辨率</span><span class="fmark" id="fm-4">点击翻面</span>
+      </button>
+      <div class="flashback" id="fb-4" hidden>
+        <p><b>反例：</b>把 DFT 点数 <i>M</i> 从 256 改到 1024，就说「分辨率提高了四倍」——谱线确实更密，但真正采到的时长没变。</p>
+        <p><b>判法：</b>分辨率跟 <i>N</i>（真正采到的点数与采样时长）走，是 <i>f</i><sub>s</sub>/<i>N</i>；补零只让谱线间隔 <i>f</i><sub>s</sub>/<i>M</i> 变密。</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="s-doit">
+  <h2>动手试</h2>
+  <p>这一页没有题，只有动作。下面六步按顺序走一遍，二十分钟能把这一课的三个东西（题型表、时间表、六个起手式）落成自己的。</p>
+  <ol class="steps">
+    <li>在 ① 点「2024/25 A 卷」，再点「两卷并排」：同一位置的长度差就是卷二把分数挪向计算画图的幅度。然后点「画图计算 50」那一段，读出它跳回哪几课。</li>
+    <li>在 ② 把总时长从 120 拨到 90：看各题块按比例被压、复看那 8 分钟没动。再把「综合计算」的滑块往上拖，看「复看后余量」变成负数、建议转红。</li>
+    <li>在 ③ 把六张卡逐个点开，只抄「现在能不能做」那一行——那就是这周的补课清单。蓝色的先做，灰色的排到后面。</li>
+    <li>在 ④ 勾上「遮住答案」：只看题型名，在心里写第一行，再点「想好了，看第一行」对。六条走完不超过三分钟；卡住的那条记下来。</li>
+    <li>在 ⑤ 先勾「写清已知与所求」「判据写在第一行」两条，看完成度条动；真做一套卷时只勾真做到了的，别替自己勾。</li>
+    <li>在 ⑥ 把五张闪卡各翻一次，把每张「判法」那一句抄到错题本首页；补零那张能用自己的话讲清 <i>N</i> 与 <i>M</i> 各管什么，才算过。</li>
+  </ol>
+
+  <h3>自查清单</h3>
+  <ul class="check">
+    <li>总时长 90 分钟时，复看预留还剩几分钟？哪一块被压得最多？把「综合计算」拖到超预算，剩下的分钟数怎么读？</li>
+    <li>不看答案，六类题各说一句第一行；哪一条卡住？卡住的那一类，回课件哪一节？</li>
+    <li>第 6、9、10、11 章各对应哪道大题？哪两章的补课顺序不能颠倒？</li>
+    <li>补零为什么提高不了频率分辨率？<i>N</i> 与 <i>M</i> 各管哪个量？</li>
+    <li>卷二比卷一少了哪两类题、多了多少分的计算画图？这个变化对你的时间表意味着什么？</li>
+  </ul>
+</section>
+
+<footer>
+  <p>对应课件：第 19 课 · 复习课：按题型串讲</p>
+  <p>本页是伴读可视化，正式课件在阅读端；这里只做「量一量、排一排、抄第一行」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var META = {
+    '--fg': '#1b1b1b', '--bg': '#fbfaf7', '--panel': '#ffffff', '--muted': '#5f5f5f', '--line': '#d8d4cc',
+    '--accent': '#b8451f', '--accent2': '#1f6f8b', '--warn': '#b3261e', '--ok': '#2e7d32',
+    '--chip': '#f1ede5', '--tabon': '#ffffff'
+  };
+  var PRINT_META = {
+    '--fg': '#000000', '--bg': '#ffffff', '--panel': '#ffffff', '--muted': '#333333', '--line': '#a8a8a8',
+    '--accent': '#8c2f12', '--accent2': '#14506a', '--warn': '#8a1f19', '--ok': '#215c26',
+    '--chip': '#efefef', '--tabon': '#ffffff'
+  };
+  var PRINT = false;
+  var C = {};
+  var PI = Math.PI;
+  var MINUS = '\u2212';
+  var ALPHA = [0.9, 0.72, 0.58, 0.46, 0.34, 0.24];
+
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel) { return document.querySelectorAll(sel); }
+  function eachEl(sel, fn) {
+    var els = qsa(sel), i;
+    for (i = 0; i < els.length; i++) {
+      (function (el) { fn(el); })(els[i]);
+    }
+  }
+  function col(k) { return C[k] || META[k]; }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function txt(id, s) { var el = $(id); if (el) { el.textContent = s; } }
+  function html(id, s) { var el = $(id); if (el) { el.innerHTML = s; } }
+
+  function refreshColors() {
+    for (var k in META) {
+      var v = '';
+      if (!PRINT) {
+        try { v = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); } catch (e) { v = ''; }
+      }
+      C[k] = v || (PRINT ? PRINT_META[k] : META[k]);
+    }
+  }
+
+  function prep(cv, height) {
+    var w = cv.clientWidth || 640;
+    if (w < 260) { w = 260; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    cv.style.height = height + 'px';
+    var ctx = cv.getContext('2d');
+    if (!ctx) { return null; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height, dpr: dpr };
+  }
+
+  /* ---------- 卷面数据（分值照课件第 19 课） ---------- */
+
+  var PAPER = {
+    A: {
+      label: '2021/22 A 卷',
+      review: 8,
+      base: [18, 8, 7, 9, 26, 44],
+      blocks: [
+        {
+          short: '填空', name: '一 填空', score: 20, meta: '10 小题 20 空，每空 1 分',
+          ask: '序列运算（<i>x</i>[−<i>n</i>] 与圆周移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格。',
+          step: '一空一分，没有步骤分：要用的等式、代数、结果都要在一分钟内落进格子。',
+          back: '<span class="node">dsp.signals</span>（序列运算）、<span class="node">dsp.dtft</span>（DTFT 三格）、<span class="node">dsp.sampling</span>（混叠）；零点补齐与双线性在 <span class="node">dsp.linear-phase</span> <span class="node">dsp.iir</span>，未学先跳。',
+          ready: '部分能上手：序列运算、正弦周期、三格、混叠这几空可做。'
+        },
+        {
+          short: '选择', name: '二 选择', score: 10, meta: '5 题，每题 2 分',
+          ask: 'DFT 剩一格、线性判据、混叠、共轭对称乘积、双线性映射。',
+          step: '卷面只看勾，不给步骤分；下笔前在题边写一行判据，换成判断说明理由的题型时，这一行就是分。',
+          back: '<span class="node">dsp.dtft</span>（共轭对称）、<span class="node">dsp.sampling</span>（混叠）、<span class="node">dsp.lti</span>（线性判据）；双线性映射在 <span class="node">dsp.iir</span>。',
+          ready: '能做第 3、4 题（混叠、共轭对称乘积）。'
+        },
+        {
+          short: '判断', name: '三 判断', score: 10, meta: '5 题，每题 2 分',
+          ask: 'FIR 与线性相位结构、FFT 与 DFT 的关系、高通判型、因果稳定与零点、窗长与波纹。',
+          step: '2 分里通常 1 分给结论、1 分给理由；理由一行就够：判据 + 一句代入。',
+          back: '<span class="node">dsp.linear-phase</span>、<span class="node">dsp.fft</span>、<span class="node">dsp.lti</span>、<span class="node">dsp.fir</span>。',
+          ready: '能做第 2 题（FFT 是 DFT 的快速实现）。'
+        },
+        {
+          short: '简答', name: '四 简答', score: 10, meta: '6 分 + 4 分',
+          ask: '三个变换的定义与相互关系；处理链上两道滤波器的类型与作用。',
+          step: '定义式一行、读法一句、与邻居的关系一句；处理链那题五格写完、两道都点明模拟低通、作用各一句。',
+          back: '<span class="node">dsp.dtft</span> <span class="node">dsp.zt</span> <span class="node">dsp.dft</span> <span class="node">dsp.fft</span>；处理链在 <span class="node">dsp.intro</span>。',
+          ready: '处理链那 4 分现在能做；三个变换那 6 分要等 <span class="node">dsp.zt</span>。'
+        },
+        {
+          short: '画图计算', name: '五 画图计算', score: 20, meta: '2 题，各 10 分',
+          ask: '4 点 DFT 的矩阵形式、DIT 蝶形流图与运算量；由 <i>H</i>(<i>z</i>) 求 <i>h</i>[<i>n</i>] 并画直接 II 型。',
+          step: '轴与单位一行、关键点一行、连线一行；每小问一行结论。',
+          back: '<span class="node">dsp.dft</span> <span class="node">dsp.fft</span> <span class="node">dsp.inverse-zt</span> <span class="node">dsp.block</span>。',
+          ready: '两题都要未学的章，先跳。'
+        },
+        {
+          short: '综合计算', name: '六 综合计算', score: 30, meta: '8 分 + 10 分 + 12 分',
+          ask: '线性卷积与圆周卷积；窗函数法设计 FIR；双线性变换设计 IIR。',
+          step: '范围一行、逐点算式若干行、结论一行；设计题指标表、中间量、查表、结果四步各占一截。',
+          back: '<span class="node">dsp.signals</span> <span class="node">dsp.circular</span> <span class="node">dsp.fir</span> <span class="node">dsp.iir</span>。',
+          ready: '卷积那道的第一问（线性卷积）能起手，其余未学。'
+        }
+      ]
+    },
+    B: {
+      label: '2024/25 A 卷',
+      review: 10,
+      base: [15, 10, 55, 30],
+      blocks: [
+        {
+          short: '选择', name: '一 选择', score: 20, meta: '10 题，每题 2 分',
+          ask: '线性与判据、ROC、实序列谱的错项、双线性映射、最小 DFT 点数、差分方程判系统、因果稳定、频响对 cos(πn) 的响应、线性相位极点位置、由 <i>H</i>(<i>z</i>) 判滤波器类型。',
+          step: '一题 2 分，不给步骤分；每题在题边写一行判据再勾。',
+          back: '<span class="node">dsp.lti</span> <span class="node">dsp.zt</span> <span class="node">dsp.dtft</span> <span class="node">dsp.dft</span> <span class="node">dsp.linear-phase</span> <span class="node">dsp.iir</span>。',
+          ready: '能做第 3 题（实序列谱的错项）、第 5 题（最小 DFT 点数，用卷积长度公式）。'
+        },
+        {
+          short: '填空', name: '二 填空', score: 10, meta: '10 空',
+          ask: '圆周移位、混叠后的重建分量、抗混叠截止与谱线间隔、偶部与它的谱、预畸变与代换公式。',
+          step: '一空一分；每个空先抄等式再代数，不超过一分钟。',
+          back: '<span class="node">dsp.signals</span> <span class="node">dsp.sampling</span> <span class="node">dsp.dtft</span> <span class="node">dsp.iir</span>。',
+          ready: '第 1 到 4 题（圆周移位、混叠分量、截止与谱线间隔、偶部）共 6 空可做。'
+        },
+        {
+          short: '计算画图', name: '三 计算画图', score: 50, meta: '15 + 10 + 15 + 10 分',
+          ask: '由 <i>H</i>(<i>z</i>) 求零极点、ROC、稳定性、差分方程、<i>h</i>[<i>n</i>]、频响；由圆周卷积反求 <i>h</i>(<i>n</i>)；8 点 DIF 蝶形流图并用它算 DFT、数蝶形与复乘复加；III 型（四类之一）线性相位补齐零点。',
+          step: '每小问一行结论；逆变换先写「极点决定可能的 ROC」，再按稳定性选左序列还是右序列；画图先定轴与旋转因子。',
+          back: '<span class="node">dsp.zt</span> <span class="node">dsp.inverse-zt</span> <span class="node">dsp.circular</span> <span class="node">dsp.fft</span> <span class="node">dsp.linear-phase</span>。',
+          ready: '只有三.2 的第 2 小问现在能起手（卷积范围与逐点），其余未学。'
+        },
+        {
+          short: '设计分析', name: '四 设计分析', score: 20, meta: '10 + 10 分',
+          ask: '二阶模拟原型做双线性变换并画直接 II 型；窗函数法设计 FIR，再问加长或换窗会怎样。',
+          step: '指标表、中间量、查表结果、<i>H</i>(<i>z</i>) 或 <i>h</i>[<i>n</i>] 四步各占一截；最后代 <i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 检查。',
+          back: '<span class="node">dsp.iir</span> <span class="node">dsp.fir</span> <span class="node">dsp.block</span>。',
+          ready: '未学，先跳；这是两卷共有的 20 到 30 分。'
+        }
+      ]
+    }
+  };
+
+  var PS = { mode: 'both', active: 'A', sel: { A: 0, B: 0 } };
+  var HITS = [];
+
+  var T = { paper: 'A', total: 120, review: 8, mins: [], sl: [], lbl: [] };
+  var START_KEYS = ['fill', 'judge', 'short', 'draw', 'calc', 'design'];
+  var START = {};
+  var MASK = false;
+
+  /* ---------- ① 卷面结构 ---------- */
+
+  function renderPaperDetail() {
+    var paper = PAPER[PS.active], bi = PS.sel[PS.active];
+    var b = paper.blocks[bi];
+    if (!b) { html('paper-detail', ''); return; }
+    html('paper-detail',
+      '<strong>' + paper.label + ' · ' + b.name + ' · ' + b.score + ' 分' +
+      (b.meta ? '（' + b.meta + '）' : '') + '</strong>' +
+      '<p><b>卷面问什么：</b>' + b.ask + '</p>' +
+      '<p><b>步骤分摆在哪：</b>' + b.step + '</p>' +
+      '<p><b>跳回哪一课：</b>' + b.back + '</p>' +
+      '<p><b>现在能不能做：</b>' + b.ready + '</p>');
+  }
+
+  function drawPaperBar(ctx, w, pk, top) {
+    var paper = PAPER[pk];
+    var y = top + 22, h = 46;
+    var total = 100;
+    var x = 0, i, blk, sw, sel, label, a;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col('--muted');
+    ctx.font = '12px ' + FONT;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(paper.label + ' · 100 分 · ' + paper.blocks.length + ' 块', 0, top);
+
+    for (i = 0; i < paper.blocks.length; i++) {
+      blk = paper.blocks[i];
+      sw = blk.score / total * w;
+      sel = PS.sel[pk] === i;
+      a = sel ? 1 : ALPHA[i % ALPHA.length];
+      ctx.globalAlpha = a;
+      ctx.fillStyle = col('--accent');
+      ctx.fillRect(x, y, sw, h);
+      ctx.globalAlpha = 1;
+
+      label = blk.short + ' ' + blk.score;
+      ctx.font = '12px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (ctx.measureText(label).width <= sw - 10) {
+        ctx.fillStyle = a >= 0.85 ? col('--tabon') : col('--fg');
+        ctx.fillText(label, x + sw / 2, y + h / 2);
+      } else if (sw > 22) {
+        ctx.fillStyle = a >= 0.85 ? col('--tabon') : col('--fg');
+        ctx.fillText(String(blk.score), x + sw / 2, y + h / 2);
+      }
+
+      if (sel) {
+        ctx.strokeStyle = col('--fg');
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, Math.max(1, sw - 2), h - 2);
+      }
+
+      HITS.push({ x: x, y: y, w: sw, h: h, pk: pk, bi: i });
+      x += sw;
+    }
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y + h + 0.5);
+    ctx.lineTo(w, y + h + 0.5);
+    ctx.stroke();
+
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'left';
+    ctx.fillText('0 分', 0, y + h + 6);
+    ctx.textAlign = 'center';
+    ctx.fillText('50', w / 2, y + h + 6);
+    ctx.textAlign = 'right';
+    ctx.fillText('100 分', w, y + h + 6);
+    return y + h + 24;
+  }
+
+  function drawPaper() {
+    var cv = $('cv-paper');
+    if (!cv) { return; }
+    var H = PS.mode === 'both' ? 224 : 114;
+    var p = prep(cv, H);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    HITS = [];
+    if (PS.mode === 'both') {
+      drawPaperBar(ctx, p.w, 'A', 4);
+      drawPaperBar(ctx, p.w, 'B', 4 + 106);
+    } else {
+      drawPaperBar(ctx, p.w, PS.mode, 6);
+    }
+    renderPaperDetail();
+  }
+
+  function syncPaper() {
+    eachEl('.pmode', function (el) {
+      el.setAttribute('aria-pressed', el.getAttribute('data-mode') === PS.mode ? 'true' : 'false');
+    });
+    var showA = PS.mode === 'A' || PS.mode === 'both';
+    var showB = PS.mode === 'B' || PS.mode === 'both';
+    if ($('chips-A')) { $('chips-A').hidden = !showA; }
+    if ($('chips-B')) { $('chips-B').hidden = !showB; }
+    eachEl('.chip', function (el) {
+      var pk = el.getAttribute('data-pk');
+      var bi = parseInt(el.getAttribute('data-bi'), 10);
+      el.setAttribute('aria-pressed', (pk === PS.active && PS.sel[pk] === bi) ? 'true' : 'false');
+    });
+    var cap = $('cap-paper');
+    if (cap) {
+      cap.textContent = PS.mode === 'A'
+        ? '2021/22 A 卷的六道大题，横轴是分值；点一段或下面的题块按钮看细节。'
+        : (PS.mode === 'B'
+          ? '2024/25 A 卷的四道大题，横轴是分值；点一段或下面的题块按钮看细节。'
+          : '两卷并排，各 100 分：上条 2021/22 A 卷（六块），下条 2024/25 A 卷（四块）；同一题类的位置差就是分数的挪动。');
+    }
+  }
+
+  function bindPaper() {
+    eachEl('.pmode', function (el) {
+      el.addEventListener('click', function () {
+        PS.mode = el.getAttribute('data-mode');
+        if (PS.mode === 'A') { PS.active = 'A'; }
+        else if (PS.mode === 'B') { PS.active = 'B'; }
+        syncPaper();
+        drawPaper();
+      });
+    });
+    eachEl('.chip', function (el) {
+      el.addEventListener('click', function () {
+        PS.active = el.getAttribute('data-pk');
+        PS.sel[PS.active] = parseInt(el.getAttribute('data-bi'), 10) || 0;
+        syncPaper();
+        drawPaper();
+      });
+    });
+    var cv = $('cv-paper');
+    if (cv) {
+      cv.addEventListener('click', function (ev) {
+        var r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
+        if (!r) { return; }
+        var x = ev.clientX - r.left;
+        var y = ev.clientY - r.top;
+        if (r.width > 0) { x = x * ((cv.clientWidth || r.width) / r.width); }
+        if (r.height > 0) { y = y * ((cv.clientHeight || r.height) / r.height); }
+        for (var i = HITS.length - 1; i >= 0; i--) {
+          var h = HITS[i];
+          if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
+            PS.active = h.pk;
+            PS.sel[h.pk] = h.bi;
+            syncPaper();
+            drawPaper();
+            return;
+          }
+        }
+      });
+    }
+  }
+
+  /* ---------- ② 时间分配 ---------- */
+
+  function recompute() {
+    var p = PAPER[T.paper];
+    var n = p.blocks.length;
+    var R = p.review;
+    if (T.total - R < n * 4) { R = Math.max(0, T.total - n * 4); }
+    T.review = R;
+    var avail = T.total - R;
+    var sumBase = 0, i;
+    for (i = 0; i < n; i++) { sumBase += p.base[i]; }
+    var floors = [], frac = [], rem = avail;
+    for (i = 0; i < n; i++) {
+      var v = p.base[i] * avail / sumBase;
+      floors.push(Math.floor(v));
+      rem -= Math.floor(v);
+      frac.push({ i: i, f: v - Math.floor(v) });
+    }
+    frac.sort(function (a, b) { return b.f - a.f; });
+    for (i = 0; i < rem; i++) { floors[frac[i % n].i] += 1; }
+    T.mins = floors;
+  }
+
+  function buildTimeCtrls() {
+    var box = $('time-ctrl');
+    if (!box) { return; }
+    box.innerHTML = '';
+    T.sl = [];
+    T.lbl = [];
+    PAPER[T.paper].blocks.forEach(function (b, i) {
+      var wrap = document.createElement('div');
+      wrap.className = 'ctrl';
+      var head = document.createElement('div');
+      head.className = 'ctrl-head';
+      var lab = document.createElement('label');
+      lab.setAttribute('for', 'in-tb-' + i);
+      lab.textContent = b.name + '（' + b.score + ' 分）';
+      var val = document.createElement('span');
+      val.textContent = T.mins[i] + ' 分钟';
+      var inp = document.createElement('input');
+      inp.type = 'range';
+      inp.id = 'in-tb-' + i;
+      inp.min = '0';
+      inp.max = String(T.total);
+      inp.step = '1';
+      inp.value = String(T.mins[i]);
+      inp.addEventListener('input', function () {
+        var v = parseFloat(inp.value);
+        if (!isNaN(v)) { T.mins[i] = Math.round(v); }
+        updateTimeAll();
+      });
+      head.appendChild(lab);
+      head.appendChild(val);
+      wrap.appendChild(head);
+      wrap.appendChild(inp);
+      box.appendChild(wrap);
+      T.sl.push(inp);
+      T.lbl.push(val);
+    });
+  }
+
+  function syncTimeInputs() {
+    txt('v-total', T.total + ' 分钟');
+    txt('v-review', T.review + ' 分钟');
+    if ($('in-total')) { $('in-total').value = String(T.total); }
+    if ($('in-review')) { $('in-review').value = String(T.review); }
+    for (var i = 0; i < T.sl.length; i++) {
+      T.sl[i].max = String(T.total);
+      T.sl[i].value = String(T.mins[i]);
+      if (T.lbl[i]) { T.lbl[i].textContent = T.mins[i] + ' 分钟'; }
+    }
+  }
+
+  function syncTimePapers() {
+    eachEl('.tpaper', function (el) {
+      el.setAttribute('aria-pressed', el.getAttribute('data-paper') === T.paper ? 'true' : 'false');
+    });
+    eachEl('.tpreset', function (el) {
+      el.setAttribute('aria-pressed', parseInt(el.getAttribute('data-total'), 10) === T.total ? 'true' : 'false');
+    });
+  }
+
+  function updateTimeAll() {
+    var p = PAPER[T.paper];
+    var i, sum = 0;
+    for (i = 0; i < T.mins.length; i++) {
+      T.mins[i] = clamp(Math.round(T.mins[i] || 0), 0, T.total);
+      sum += T.mins[i];
+    }
+    var left = T.total - sum;
+    var after = left - T.review;
+    var biggest = 0;
+    for (i = 1; i < T.mins.length; i++) {
+      if (T.mins[i] > T.mins[biggest]) { biggest = i; }
+    }
+    var bn = p.blocks[biggest] ? p.blocks[biggest].name : '大题';
+
+    syncTimeInputs();
+    txt('t-total', T.total + ' 分钟');
+    txt('t-used', sum + ' 分钟');
+    txt('t-left', left + ' 分钟');
+    txt('t-review', T.review + ' 分钟');
+    txt('t-after', after + ' 分钟');
+
+    var vd = $('time-verdict');
+    if (vd) {
+      if (after > 0) {
+        vd.className = 'verdict ok';
+        vd.innerHTML = '题块 ' + sum + ' 分钟 + 复看 ' + T.review + ' 分钟，还剩 <strong>' + after +
+          ' 分钟</strong>的余量：可以补给「' + bn + '」，或把复看拉到 ' + (T.review + after) + ' 分钟。';
+      } else if (after === 0) {
+        vd.className = 'verdict ok';
+        vd.innerHTML = '正好排满：题块 ' + sum + ' 分钟 + 复看 ' + T.review + ' 分钟 = 总时长 ' + T.total +
+          ' 分钟。开卷先花两分钟通卷，给每道大题标「会／半会／不会」。';
+      } else {
+        vd.className = 'verdict warn';
+        vd.innerHTML = '超预算 ' + (0 - after) + ' 分钟：题块已用 ' + sum + ' 分钟，再留 ' + T.review +
+          ' 分钟复看就超过 ' + T.total + ' 分钟。先把「' + bn + '」往回挪 ' + (0 - after) +
+          ' 分钟，或者把复看压到 ' + Math.max(0, T.review + after) + ' 分钟。';
+      }
+    }
+
+    var cap = $('cap-time');
+    if (cap) {
+      cap.textContent = '总时长 ' + T.total + ' 分钟：题块 ' + sum + ' 分钟 + 复看 ' + T.review + ' 分钟' +
+        (after >= 0 ? '，余 ' + after + ' 分钟。' : '，超出 ' + (0 - after) + ' 分钟。') +
+        '条上的每一段是一个题块，斜纹段是复看预留。';
+    }
+
+    drawTime();
+  }
+
+  function drawTime() {
+    var cv = $('cv-time');
+    if (!cv) { return; }
+    var sum = 0, i;
+    for (i = 0; i < T.mins.length; i++) { sum += T.mins[i]; }
+    var total = T.total, rev = T.review;
+    var end = sum + rev;
+    var span = Math.max(total, end, 1);
+    var narrow = (cv.clientWidth || 640) < 520;
+    var p = prep(cv, narrow ? 150 : 116);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var x0 = 2, x1 = p.w - 2, bw = x1 - x0;
+    var y = 24, h = 34;
+    var X = function (m) { return x0 + (m / span) * bw; };
+    var cursor = 0, w, a, lab;
+
+    for (i = 0; i < T.mins.length; i++) {
+      w = X(cursor + T.mins[i]) - X(cursor);
+      if (w > 0.5) {
+        a = ALPHA[i % ALPHA.length];
+        ctx.globalAlpha = a;
+        ctx.fillStyle = col('--accent');
+        ctx.fillRect(X(cursor), y, w, h);
+        ctx.globalAlpha = 1;
+        lab = String(T.mins[i]);
+        ctx.font = '12px ' + FONT;
+        if (w > ctx.measureText(lab).width + 8) {
+          ctx.fillStyle = a >= 0.85 ? col('--tabon') : col('--fg');
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lab, X(cursor) + w / 2, y + h / 2);
+        }
+      }
+      cursor += T.mins[i];
+    }
+
+    if (rev > 0) {
+      w = X(cursor + rev) - X(cursor);
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = col('--line');
+      ctx.fillRect(X(cursor), y, w, h);
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = col('--muted');
+      ctx.lineWidth = 1;
+      ctx.strokeRect(X(cursor) + 0.5, y + 0.5, Math.max(1, w - 1), h - 1);
+      ctx.setLineDash([]);
+      lab = '复看 ' + rev;
+      ctx.font = '11px ' + FONT;
+      if (w > ctx.measureText(lab).width + 8) {
+        ctx.fillStyle = col('--fg');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lab, X(cursor) + w / 2, y + h / 2);
+      }
+      cursor += rev;
+    }
+
+    if (total > cursor) {
+      w = X(total) - X(cursor);
+      ctx.fillStyle = col('--chip');
+      ctx.fillRect(X(cursor), y, w, h);
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = col('--line');
+      ctx.lineWidth = 1;
+      ctx.strokeRect(X(cursor) + 0.5, y + 0.5, Math.max(1, w - 1), h - 1);
+      ctx.setLineDash([]);
+      if (w > 52) {
+        ctx.fillStyle = col('--muted');
+        ctx.font = '11px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('余量 ' + (total - cursor), X(cursor) + w / 2, y + h / 2);
+      }
+    }
+
+    if (end > total) {
+      var xo = X(total);
+      ctx.globalAlpha = 0.26;
+      ctx.fillStyle = col('--warn');
+      ctx.fillRect(xo, y, X(end) - xo, h);
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = col('--warn');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xo, y - 6);
+      ctx.lineTo(xo, y + h + 4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col('--warn');
+      ctx.font = '11px ' + FONT;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('超 ' + (end - total) + ' 分钟', Math.min(X(end), x1), y - 5);
+    }
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0, y + h + 0.5);
+    ctx.lineTo(x1, y + h + 0.5);
+    ctx.stroke();
+
+    var step = span <= 100 ? 15 : (span <= 200 ? 30 : 60);
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    for (var m = 0; m <= span + 1e-6; m += step) {
+      var px = X(m);
+      ctx.strokeStyle = col('--line');
+      ctx.beginPath();
+      ctx.moveTo(px + 0.5, y + h);
+      ctx.lineTo(px + 0.5, y + h + 4);
+      ctx.stroke();
+      ctx.fillStyle = col('--muted');
+      ctx.textAlign = m === 0 ? 'left' : (m + step > span + 1e-6 ? 'right' : 'center');
+      ctx.fillText(String(m), px, y + h + 7);
+    }
+  }
+
+  function bindTime() {
+    eachEl('.tpaper', function (el) {
+      el.addEventListener('click', function () {
+        T.paper = el.getAttribute('data-paper');
+        recompute();
+        buildTimeCtrls();
+        updateTimeAll();
+        syncTimePapers();
+      });
+    });
+    eachEl('.tpreset', function (el) {
+      el.addEventListener('click', function () {
+        T.total = parseInt(el.getAttribute('data-total'), 10) || 120;
+        recompute();
+        updateTimeAll();
+        syncTimePapers();
+      });
+    });
+    if ($('in-total')) {
+      $('in-total').addEventListener('input', function () {
+        var v = parseFloat($('in-total').value);
+        if (!isNaN(v)) { T.total = clamp(Math.round(v), 60, 180); }
+        recompute();
+        updateTimeAll();
+        syncTimePapers();
+      });
+    }
+    if ($('in-review')) {
+      $('in-review').addEventListener('input', function () {
+        var v = parseFloat($('in-review').value);
+        if (!isNaN(v)) { T.review = clamp(Math.round(v), 0, 30); }
+        updateTimeAll();
+      });
+    }
+    if ($('t-reset')) {
+      $('t-reset').addEventListener('click', function () {
+        recompute();
+        updateTimeAll();
+        syncTimePapers();
+      });
+    }
+  }
+
+  /* ---------- ③ 六类题地图 ---------- */
+
+  function bindMap() {
+    eachEl('.maphead', function (el) {
+      el.addEventListener('click', function () {
+        var body = $(el.getAttribute('aria-controls'));
+        if (!body) { return; }
+        var open = body.hidden;
+        body.hidden = !open;
+        el.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+  }
+
+  /* ---------- ④ 起手式 ---------- */
+
+  function syncStart(k) {
+    var st = START[k];
+    if (!st) { return; }
+    var body = $('sb-' + k), ans = $('sa-' + k), rev = $('sr-' + k), head = $('sh-' + k);
+    if (body) { body.hidden = !st.open; }
+    if (head) { head.setAttribute('aria-expanded', st.open ? 'true' : 'false'); }
+    if (ans) { ans.hidden = !(st.open && (!MASK || st.revealed)); }
+    if (rev) { rev.hidden = !(st.open && MASK && !st.revealed); }
+  }
+
+  function bindStart() {
+    eachEl('.starthead', function (el) {
+      el.addEventListener('click', function () {
+        var k = el.getAttribute('data-k');
+        if (!START[k]) { START[k] = { open: false, revealed: false }; }
+        START[k].open = !START[k].open;
+        if (!START[k].open) { START[k].revealed = false; }
+        syncStart(k);
+      });
+    });
+    eachEl('.reveal', function (el) {
+      el.addEventListener('click', function () {
+        var k = el.id.replace(/^sr-/, '');
+        if (!START[k]) { START[k] = { open: true, revealed: false }; }
+        START[k].revealed = true;
+        syncStart(k);
+      });
+    });
+    var mask = $('in-mask');
+    if (mask) {
+      mask.addEventListener('change', function () {
+        MASK = !!mask.checked;
+        for (var i = 0; i < START_KEYS.length; i++) {
+          var k = START_KEYS[i];
+          if (!START[k]) { START[k] = { open: false, revealed: false }; }
+          START[k].revealed = false;
+          syncStart(k);
+        }
+      });
+    }
+  }
+
+  /* ---------- ⑤ 步骤分清单 ---------- */
+
+  function updateChecks() {
+    var total = 0, done = 0, miss = [];
+    eachEl('.ck', function (el) {
+      total += 1;
+      if (el.checked) { done += 1; }
+      else { miss.push(el.getAttribute('data-title') || '未命名一条'); }
+    });
+    var fill = $('ck-fill');
+    if (fill) { fill.style.width = (total ? done / total * 100 : 0) + '%'; }
+    var bar = $('ck-bar');
+    if (bar) {
+      bar.setAttribute('aria-valuenow', String(done));
+      bar.setAttribute('aria-valuemax', String(total));
+    }
+    txt('ck-meta', '已完成 ' + done + ' / ' + total);
+    var vd = $('ck-verdict');
+    if (vd) {
+      if (done === total) {
+        vd.className = 'verdict ok';
+        vd.innerHTML = '十条全勾上了：这一套卷的步骤分按这十条过了一遍。下一套只勾真做到的，别替自己勾。';
+      } else {
+        vd.className = 'verdict';
+        var head = miss.slice(0, 3).join('、');
+        vd.innerHTML = '还差 ' + (total - done) + ' 条：' + head +
+          (miss.length > 3 ? ' 等' : '') + '。勾不上的那几条，就是下一次的起手式。';
+      }
+    }
+  }
+
+  function bindChecks() {
+    eachEl('.ck', function (el) {
+      el.addEventListener('change', updateChecks);
+    });
+  }
+
+  /* ---------- ⑥ 闪卡 ---------- */
+
+  function bindFlash() {
+    eachEl('.flashbtn', function (el) {
+      el.addEventListener('click', function () {
+        var back = $(el.getAttribute('aria-controls'));
+        if (!back) { return; }
+        var open = back.hidden;
+        back.hidden = !open;
+        el.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (el.parentNode) {
+          el.parentNode.className = 'flash' + (open ? ' open' : '');
+        }
+        txt(back.id.replace(/^fb-/, 'fm-'), open ? '点击收起' : '点击翻面');
+      });
+    });
+  }
+
+  /* ---------- 汇总 ---------- */
+
+  function drawAll() {
+    refreshColors();
+    drawPaper();
+    drawTime();
+  }
+
+  function boot() {
+    refreshColors();
+    recompute();
+    buildTimeCtrls();
+    updateTimeAll();
+
+    var i;
+    for (i = 0; i < START_KEYS.length; i++) {
+      START[START_KEYS[i]] = { open: false, revealed: false };
+      syncStart(START_KEYS[i]);
+    }
+
+    syncPaper();
+    syncTimePapers();
+    bindPaper();
+    bindTime();
+    bindMap();
+    bindStart();
+    bindFlash();
+    bindChecks();
+    updateChecks();
+    drawPaper();
+
+    if (typeof window !== 'undefined') {
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) { clearTimeout(rt); }
+        rt = setTimeout(function () { drawAll(); }, 140);
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { drawAll(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+      window.addEventListener('beforeprint', function () { PRINT = true; drawAll(); });
+      window.addEventListener('afterprint', function () { PRINT = false; drawAll(); });
+    }
+  }
+
+  boot();
+})();
+</script>
+
+</main>
+</body>
+</html>

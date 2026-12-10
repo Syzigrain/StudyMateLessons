@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 02 课伴读 · 翻转、平移与圆周移位</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:.84rem; letter-spacing:.08em; color:var(--muted)}
+  h1{font-size:1.46rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.14rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:.94rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:.76rem; line-height:1.7; padding:.05em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  .cv-wrap{margin:.35em 0 0}
+  .cap{font-size:.85rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.6}
+  .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
+  .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.92rem}
+  .ctrl-head span{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ctrl input[type=range]{width:100%; margin:0; accent-color:var(--accent)}
+  .readout{display:flex; flex-direction:column; gap:.28em; margin:.8em 0 .1em; padding-top:.65em; border-top:1px dashed var(--line)}
+  .readout div{display:flex; gap:.5em; align-items:baseline; font-size:.92rem; flex-wrap:wrap}
+  .readout .k{color:var(--muted); flex:0 0 auto}
+  .readout .v{font-variant-numeric:tabular-nums; font-weight:600; word-break:break-word}
+  .verdict{margin:.6em 0 0; font-size:.93rem; line-height:1.65}
+  .verdict.warn{color:var(--warn)}
+  .verdict.ok{color:var(--ok)}
+  .formula{margin:0 0 .7em; padding:.55em .8em; background:var(--chip); border-radius:6px; font-family:"STIX Two Math","Latin Modern Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.06rem; line-height:1.9; overflow-x:auto; white-space:nowrap}
+  sup,sub{font-size:.7em; line-height:0}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:.93rem; line-height:1.7}
+  .presets{display:flex; flex-wrap:wrap; gap:.4em; margin:.55em 0 .2em}
+  .preset{font:inherit; font-size:.86rem; padding:.26em .8em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .preset:hover{border-color:var(--accent2)}
+  .preset[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .preset:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .toggle{display:flex; align-items:center; gap:.5em; font-size:.93rem; margin:.5em 0}
+  .toggle input{accent-color:var(--accent); width:1.05em; height:1.05em}
+  table{width:100%; border-collapse:collapse; font-size:.91rem; margin:.5em 0 .2em}
+  th,td{padding:.34em .45em; text-align:center; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  th{color:var(--muted); font-weight:600; font-size:.87rem}
+  td.l,th.l{text-align:left}
+  tr.hi{background:var(--chip)}
+  tr.hi td{outline:1px solid var(--accent); outline-offset:-1px}
+  .ledger{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.35em .9em; font-size:.93rem; margin:.4em 0}
+  .ledger dt{color:var(--muted); white-space:nowrap}
+  .ledger dd{margin:0; font-variant-numeric:tabular-nums; word-break:break-word}
+  ol.steps{margin:.5em 0; padding-left:1.4em}
+  ol.steps li{margin:.45em 0}
+  ul.check{margin:.5em 0; padding-left:1.3em}
+  ul.check li{margin:.4em 0}
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:.87rem; color:var(--muted); line-height:1.75}
+  a{color:var(--accent2)}
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    table{font-size:.85rem}
+    th,td{padding:.3em .25em}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    body{font-size:10.5pt; line-height:1.6}
+    main{max-width:none; padding:0}
+    .card{box-shadow:none; border-color:#888}
+    h2{break-after:avoid}
+    .card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 02 课伴读</p>
+  <h1>序列：翻转、平移与圆周移位</h1>
+  <p class="sub">对应课件：第 02 课 · 序列、运算与圆周移位</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span></p>
+  <p>这一课要把「下标落在哪」练成动作，所以这一页把四个动作各做成一个能拨的东西：先看见样点怎么搬，再回头对课件里的写法与范围。</p>
+  <p>建议顺序：① 把翻转与平移各拨一遍，盯住每张图下面那行「范围」；② 切换线性与圆周，看清折回来的到底是哪一个样点；③ 用表格把两种反转一行行对过去；④ 换几个 ω₀，看周期怎么由 2π/ω₀ 定下来。</p>
+</header>
+
+<section id="s-shift">
+  <h2>① 翻转与平移：值不动，下标在搬</h2>
+  <p>时移 <i>y</i>[<i>n</i>] = <i>x</i>[<i>n</i> − <i>n</i><sub>0</sub>] 只改下标：<i>n</i><sub>0</sub> &gt; 0 是右移（延时），<i>n</i><sub>0</sub> &lt; 0 是左移（超前）。翻转 <i>y</i>[<i>n</i>] = <i>x</i>[−<i>n</i>] 是以 <i>n</i> = 0 为轴把图对折。两个一起用，就是真题最爱考的形状。下面拿 <i>x</i>[<i>n</i>] = {2, 0, −1, 1}（−1 ≤ <i>n</i> ≤ 2）作例子，上排是原序列，下排是结果。</p>
+
+  <div class="card">
+    <div class="cv-wrap"><canvas id="cv-shift" role="img" aria-label="上排是原序列 x[n]，下排是翻转与平移之后的结果序列；灰色空心圈标出原序列位置与取值为 0 的样点"></canvas></div>
+    <p class="cap">灰点是原序列，彩点是这次的结果；空心圈表示该处取 0，紫色的 0 是 n = 0。</p>
+
+    <div class="presets" role="group" aria-label="三个预设">
+      <button type="button" class="preset" id="ps-n1" aria-pressed="true">x[n−1] 右移 1</button>
+      <button type="button" class="preset" id="ps-flip" aria-pressed="false">x[−n] 翻转</button>
+      <button type="button" class="preset" id="ps-1n" aria-pressed="false">x[1−n] 翻转再右移</button>
+    </div>
+
+    <div class="toggle">
+      <input id="in-flip" type="checkbox">
+      <label for="in-flip">翻转（以 n = 0 为轴对折）</label>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-n0">平移量 n<sub>0</sub>（−4 到 4）</label><span id="v-n0">1</span></div>
+      <input id="in-n0" type="range" min="-4" max="4" step="1" value="1">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">公式</span><span class="v" id="ro-form">y[n] = x[n − 1]</span></div>
+      <div><span class="k">结果序列</span><span class="v" id="ro-seq">—</span></div>
+      <div><span class="k">定义范围</span><span class="v" id="ro-range">—</span></div>
+      <div><span class="k">n = 0 处</span><span class="v" id="ro-zero">—</span></div>
+    </div>
+    <p class="verdict" id="shift-verdict"></p>
+  </div>
+
+  <div class="note"><strong>三步定法</strong>：先把式子整理成 <i>x</i>[<i>n</i> − <i>n</i><sub>0</sub>]（平移）或 <i>x</i>[−(<i>n</i> − <i>n</i><sub>0</sub>)]（翻转后平移）的样子；再在图上以 <i>n</i> = 0 为轴对折；最后整条搬 |<i>n</i><sub>0</sub>| 格。范围跟着一起搬，值是原来那串值——这一点在上排和下排的彩点里看得最清楚。</div>
+</section>
+
+<section id="s-circ">
+  <h2>② 模运算与圆周移位：折回来的那一个样点</h2>
+  <p>有限长序列只在 0 ≤ <i>n</i> ≤ <i>N</i> − 1 上有定义。把下标拿去运算时，结果要落回这 <i>N</i> 个位置，用的工具是模运算 ⟨<i>n</i>⟩<sub><i>N</i></sub>：除以 <i>N</i> 取余数，例如 ⟨−1⟩<sub>6</sub> = 5。<strong>圆周移位</strong> <i>x</i>[⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub><i>N</i></sub>] 比线性移位只多一步：下标算完再取模。下面拿 <i>x</i>[<i>n</i>] = {1, 2, 3, 4, 5, 6}（<i>N</i> = 6）作例子。</p>
+
+  <div class="card">
+    <div class="cv-wrap"><canvas id="cv-circ" role="img" aria-label="同一组样点上，线性移位（灰色空心圈）与圆周移位（实心彩点）的对照；越界的一格在圆周移位里折回到 0 号位"></canvas></div>
+    <p class="cap">灰空心圈是线性移位 <i>x</i>[<i>n</i> − <i>n</i><sub>0</sub>]（越界按补零），实心点是圆周移位 <i>x</i>[⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub>6</sub>]。</p>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-cn0">移位量 n<sub>0</sub>（0 到 5）</label><span id="v-cn0">1</span></div>
+      <input id="in-cn0" type="range" min="0" max="5" step="1" value="1">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">圆周移位</span><span class="v" id="ro-circ">—</span></div>
+      <div><span class="k">线性移位</span><span class="v" id="ro-lin">—</span></div>
+      <div><span class="k">折回</span><span class="v" id="ro-wrap">—</span></div>
+    </div>
+  </div>
+
+  <h3>同一件事，画在圆上就是转一格</h3>
+  <p>把 <i>N</i> 个样点按 <i>n</i> = 0, 1, …, <i>N</i> − 1 排在圆周上，移位就是整体沿下标增大的方向转 <i>n</i><sub>0</sub> 格，<i>N</i> − 1 后面接回 0。这也是第三种理解角度的画法：把序列按 <i>N</i> 周期延拓、平移、再取主值区间。</p>
+  <div class="card">
+    <div class="cv-wrap"><canvas id="cv-circle" role="img" aria-label="圆周上按顺序摆放的六个样点，每个位置标出下标与当前的取值，并画出下标增大的方向"></canvas></div>
+    <p class="cap" id="circle-cap">外圈是下标 <i>n</i>，圈内是圆周移位后该位置上的取值。</p>
+  </div>
+
+  <div class="note"><strong>范围是判分点</strong>：线性移位把范围整体搬走（0 ≤ <i>n</i> ≤ <i>N</i> − 1 变成 <i>n</i><sub>0</sub> ≤ <i>n</i> ≤ <i>N</i> − 1 + <i>n</i><sub>0</sub>），圆周移位把范围留在 0 ≤ <i>n</i> ≤ <i>N</i> − 1。值对了范围写错，照样算错。</div>
+</section>
+
+<section id="s-rev">
+  <h2>③ 翻转取模：线性反转与圆周反转</h2>
+  <p>把翻转也套上取模，得到<strong>圆周反转</strong> <i>x</i>[⟨−<i>n</i>⟩<sub><i>N</i></sub>]：第一个样点不动，后面按倒序取。取 <i>x</i>[<i>n</i>] = {1, −2, 0, 3}（0 ≤ <i>n</i> ≤ 3，<i>N</i> = 4），拨下面的滑块逐行对过去。</p>
+
+  <div class="card">
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-rn">看 n = </label><span id="v-rn">1</span></div>
+      <input id="in-rn" type="range" min="0" max="3" step="1" value="1">
+    </div>
+    <table>
+      <thead>
+        <tr><th>n</th><th>⟨−n⟩<sub>4</sub></th><th>圆周反转取到</th><th class="l">线性反转在 n 处取到</th></tr>
+      </thead>
+      <tbody id="rev-rows"></tbody>
+    </table>
+    <div class="ledger">
+      <dt>x[n]</dt><dd id="rv-x">—</dd>
+      <dt>x[−n]</dt><dd id="rv-lin">—</dd>
+      <dt>x[⟨−n⟩<sub>4</sub>]</dt><dd id="rv-cir">—</dd>
+    </div>
+    <p class="verdict" id="rev-verdict"></p>
+  </div>
+</section>
+
+<section id="s-period">
+  <h2>④ 正弦序列的周期：2π/ω₀ 是不是有理数</h2>
+  <p>实正弦 <i>x</i>[<i>n</i>] = <i>A</i>cos(ω<sub>0</sub><i>n</i> + φ) 以 <i>N</i> 为周期，要求 ω<sub>0</sub><i>N</i> 是 2π 的整数倍，即 <i>N</i> = (2π/ω<sub>0</sub>)·<i>r</i>。把 2π/ω<sub>0</sub> 写成最简分数 <i>p</i>/<i>q</i>，取 <i>r</i> = <i>q</i> 就得最小的 <i>N</i> = <i>p</i>；2π/ω<sub>0</sub> 是无理数时，任何 <i>r</i> 都凑不出整数，序列非周期。下面用 ω<sub>0</sub> = <i>a</i>π/<i>b</i> 自己拨。</p>
+
+  <div class="card">
+    <div class="presets" role="group" aria-label="几个预设">
+      <button type="button" class="preset" id="pp-02" aria-pressed="false">0.2πn + cos(πn)</button>
+      <button type="button" class="preset" id="pp-58" aria-pressed="false">5πn/8</button>
+      <button type="button" class="preset" id="pp-12" aria-pressed="false">πn/2</button>
+      <button type="button" class="preset" id="pp-13" aria-pressed="false">1.3πn</button>
+      <button type="button" class="preset" id="pp-irr" aria-pressed="false">sin(n/2) 非周期</button>
+    </div>
+
+    <div class="cv-wrap"><canvas id="cv-period" role="img" aria-label="当前 ω₀ 下的一段样点，竖直虚线标出一个周期的位置"></canvas></div>
+    <p class="cap" id="period-cap">横轴是整数下标 n，竖虚线之间的距离就是一个周期 N。</p>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-a">分子 a（ω₀ = aπ/b）</label><span id="v-a">1</span></div>
+      <input id="in-a" type="range" min="1" max="13" step="1" value="1">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-b">分母 b</label><span id="v-b">5</span></div>
+      <input id="in-b" type="range" min="1" max="12" step="1" value="5">
+    </div>
+    <div class="toggle">
+      <input id="in-plus" type="checkbox" checked>
+      <label for="in-plus">再加一个 cos(πn) 分量（周期 2，两个分量取最小公倍数）</label>
+    </div>
+    <div class="toggle">
+      <input id="in-nopi" type="checkbox">
+      <label for="in-nopi">把 π 去掉（ω₀ = a/b，例如 sin(n/2)）</label>
+    </div>
+
+    <div class="readout">
+      <div><span class="k">ω₀</span><span class="v" id="ro-w0">0.2π</span></div>
+      <div><span class="k">2π/ω₀</span><span class="v" id="ro-ratio">10</span></div>
+      <div><span class="k">一个分量的周期</span><span class="v" id="ro-n1">10</span></div>
+      <div><span class="k">合起来的周期</span><span class="v" id="ro-nall">10</span></div>
+    </div>
+    <p class="verdict" id="period-verdict"></p>
+  </div>
+</section>
+
+<section id="s-exam">
+  <h2>⑤ 卷面上这三处怎么落</h2>
+  <p>这一课的真题落点很集中，都是「一步到位」的填空，判分只认结果与范围。三处对应本页的三个动作：</p>
+  <table>
+    <thead>
+      <tr><th class="l">卷面问什么</th><th class="l">对应动作</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="l">给一串样点与范围，一处要翻转后的序列（范围也要写），一处要圆周反转后的序列</td><td class="l">① 看值与范围怎么一起搬；③ 逐行对 <i>x</i>[−<i>n</i>] 与 <i>x</i>[⟨−<i>n</i>⟩<sub>4</sub>]</td></tr>
+      <tr><td class="l">给两项正弦之和，问周期</td><td class="l">④ 先定各自周期，再取最小公倍数</td></tr>
+      <tr><td class="l">给一个有限长序列与模 <i>N</i>，问移位后的序列</td><td class="l">② 逐点代 ⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub><i>N</i></sub>，或在圆上转一格</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s-doit">
+  <h2>动手试</h2>
+  <ol class="steps">
+    <li>在 ① 里点「x[n−1] 右移 1」：数一数彩点的下标比灰点整体多了几，范围从 −1 ≤ <i>n</i> ≤ 2 变成了哪一段。</li>
+    <li>再点「x[−n] 翻转」：灰点在 <i>n</i> = −1 处的 2，跑到了彩点的哪一格？然后勾上「翻转」、把 <i>n</i><sub>0</sub> 拨到 1，看它是不是「先对折再右移」——这就是 <i>x</i>[1−<i>n</i>]。</li>
+    <li>在 ② 里把 <i>n</i><sub>0</sub> 从 0 拨到 5：盯住灰空心圈（线性）与实心点（圆周）分岔的那一格，想清楚「折回」的是原来的哪一个样点。</li>
+    <li>在 ② 的圆盘上找一个 <i>n</i><sub>0</sub> 让六个值看起来「转了一整圈又回来」，说明 <i>x</i>[⟨<i>n</i> − 6⟩<sub>6</sub>] 与 <i>x</i>[<i>n</i>] 是同一个序列。</li>
+    <li>在 ④ 里点「0.2πn + cos(πn)」：两个分量的周期各是多少？合起来为什么是 10 而不是 20？再勾掉「再加一个 cos(πn)」，看只剩一项时周期怎么变。</li>
+    <li>在 ④ 里把 a 拉大、b 拉小，试着凑出 2π/ω₀ 是「有理数但不是整数」的情形（比如 16/5）；再勾上「把 π 去掉」，看判定怎么变成非周期。</li>
+  </ol>
+
+  <h3>自查清单</h3>
+  <ul class="check">
+    <li><i>x</i>[<i>n</i>] = {2, 0, −1, 1}（−1 ≤ <i>n</i> ≤ 2）时，<i>x</i>[−<i>n</i>] 与 <i>x</i>[1−<i>n</i>] 各是什么？两个答案的样点值一样吗，范围一样吗？</li>
+    <li><i>x</i>[<i>n</i>] = {1, −2, 0, 3}（0 ≤ <i>n</i> ≤ 3）时，<i>x</i>[⟨<i>n</i>−1⟩<sub>4</sub>] 与 <i>x</i>[⟨<i>n</i>+1⟩<sub>4</sub>] 是什么关系？</li>
+    <li><i>x</i>[<i>n</i>] = sin(0.2π<i>n</i>) + cos(π<i>n</i>) 的周期是多少？如果第二项换成 cos(0.3π<i>n</i>) 呢？</li>
+    <li>两条 3 点序列卷完为什么是 5 个点？本页没有做卷积的动画，请用课件里那张长度图与反转滑动的话说明一遍。</li>
+    <li>共轭对称序列的条件是什么？为什么实序列的共轭对称部分就等于它的偶部？</li>
+  </ul>
+</section>
+
+<footer>
+  <p>对应课件：第 02 课 · 序列、运算与圆周移位</p>
+  <p>本页是伴读可视化，正式课件在阅读端；这里只做「拨一拨、看一眼」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
+</footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var META = {
+    '--fg': '#1b1b1b', '--bg': '#fbfaf7', '--muted': '#5f5f5f', '--line': '#d8d4cc',
+    '--accent': '#b8451f', '--accent2': '#1f6f8b', '--warn': '#b3261e',
+    '--ok': '#2e7d32', '--chip': '#f1ede5'
+  };
+  var PRINT_META = {
+    '--fg': '#000000', '--bg': '#ffffff', '--muted': '#333333', '--line': '#a8a8a8',
+    '--accent': '#8c2f12', '--accent2': '#14506a', '--warn': '#8a1f19',
+    '--ok': '#215c26', '--chip': '#efefef'
+  };
+  var C = {};
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function col(name) { return C[name] || META[name]; }
+  function num(v) { return (Math.round(v * 1000) / 1000).toString(); }
+
+  function refreshColors() {
+    for (var k in META) {
+      var v = '';
+      try { v = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); } catch (e) { v = ''; }
+      C[k] = v || META[k];
+    }
+  }
+
+  function prep(cv, height) {
+    var w = cv.clientWidth || 640;
+    if (w < 260) { w = 260; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    cv.style.height = height + 'px';
+    var ctx = cv.getContext('2d');
+    if (!ctx) { return null; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height };
+  }
+
+  /* 通用：一格一格画茎叶图 */
+  function makeAx(b, nMin, nMax, vMin, vMax) {
+    var ax = {};
+    ax.b = b;
+    ax.X = function (n) { return b.x0 + (n - nMin) / (nMax - nMin) * (b.x1 - b.x0); };
+    ax.Y = function (v) { return b.y1 - (v - vMin) / (vMax - vMin) * (b.y1 - b.y0); };
+    return ax;
+  }
+
+  function drawFrame(ctx, ax, opts) {
+    opts = opts || {};
+    var b = ax.b;
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.98;
+    var y0 = Math.round(ax.Y(0)) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(b.x0, y0);
+    ctx.lineTo(b.x1, y0);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = col('--fg');
+    ctx.beginPath();
+    ctx.moveTo(b.x0, b.y0);
+    ctx.lineTo(b.x0, b.y1);
+    ctx.moveTo(b.x0, b.y1);
+    ctx.lineTo(b.x1, b.y1);
+    ctx.stroke();
+  }
+
+  function drawTicks(ctx, ax, list, atBottom) {
+    var b = ax.b;
+    var base = atBottom ? b.y1 : ax.Y(0);
+    ctx.font = '11px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      var px = ax.X(n);
+      var zero = (n === 0);
+      var up = atBottom ? -1 : 1;
+      ctx.strokeStyle = zero ? col('--accent') : col('--fg');
+      ctx.lineWidth = zero ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(px, base);
+      ctx.lineTo(px, base + up * (zero ? 7 : 4));
+      ctx.stroke();
+      ctx.fillStyle = zero ? col('--accent') : col('--fg');
+      ctx.fillText(String(n), px, base + (atBottom ? 2 : (zero ? 9 : 6)));
+    }
+  }
+
+  function drawStems(ctx, ax, pts, color, hollowZeros) {
+    for (var i = 0; i < pts.length; i++) {
+      var n = pts[i].n, v = pts[i].v;
+      var px = ax.X(n), py = ax.Y(v), p0 = ax.Y(0);
+      if (Math.abs(v) < 1e-9) {
+        if (hollowZeros) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(px, p0, 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        continue;
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, p0);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(px, py, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* ---------- ① 翻转与平移 ---------- */
+
+  var SHIFT_SEQ = [{ n: -1, v: 2 }, { n: 0, v: 0 }, { n: 1, v: -1 }, { n: 2, v: 1 }];
+  var shiftState = { n0: 1, flip: false };
+
+  function seqAt(n) {
+    for (var i = 0; i < SHIFT_SEQ.length; i++) {
+      if (SHIFT_SEQ[i].n === n) { return SHIFT_SEQ[i].v; }
+    }
+    return 0;
+  }
+
+  function shiftResult() {
+    var pts = [], nMin = -6, nMax = 6, lo = null, hi = null, i;
+    for (i = nMin; i <= nMax; i++) {
+      var arg = shiftState.flip ? (shiftState.n0 - i) : (i - shiftState.n0);
+      var v = seqAt(arg);
+      pts.push({ n: i, v: v });
+      if (v !== 0) {
+        if (lo === null || i < lo) { lo = i; }
+        if (hi === null || i > hi) { hi = i; }
+      }
+    }
+    return { pts: pts, lo: lo, hi: hi, argAtZero: shiftState.flip ? shiftState.n0 : -shiftState.n0 };
+  }
+
+  function seqText(lo, hi, fn) {
+    if (lo === null) { return '空'; }
+    var out = [];
+    for (var n = lo; n <= hi; n++) { out.push(num(fn(n))); }
+    return '{' + out.join(', ') + '}';
+  }
+
+  function formulaText() {
+    var k = shiftState.n0;
+    if (!shiftState.flip) {
+      return k === 0 ? 'y[n] = x[n]' : 'y[n] = x[n ' + (k > 0 ? '− ' + k : '+ ' + (-k)) + ']';
+    }
+    return 'y[n] = x[' + (k === 0 ? '−n' : (k > 0 ? k + ' − n' : '−n − ' + (-k))) + ']';
+  }
+
+  function drawShift() {
+    var cv = $('cv-shift');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 520;
+    var p = prep(cv, narrow ? 300 : 340);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var res = shiftResult();
+
+    var top = { x0: 34, x1: p.w - 12, y0: narrow ? 22 : 26, y1: narrow ? 128 : 146 };
+    var bot = { x0: 34, x1: p.w - 12, y0: narrow ? 188 : 212, y1: narrow ? 292 : 332 };
+
+    var ticks = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
+    var aTop = makeAx(top, -6.6, 6.6, -2.4, 2.8);
+    var aBot = makeAx(bot, -6.6, 6.6, -2.4, 2.8);
+
+    ctx.font = '11px ' + FONT;
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('原序列 x[n]', top.x0 + 2, top.y0 - 2);
+    ctx.fillText('结果 ' + formulaText(), bot.x0 + 2, bot.y0 - 2);
+
+    drawFrame(ctx, aTop);
+    drawTicks(ctx, aTop, ticks, true);
+    drawStems(ctx, aTop, SHIFT_SEQ, col('--muted'), true);
+
+    drawFrame(ctx, aBot);
+    drawTicks(ctx, aBot, ticks, true);
+    drawStems(ctx, aBot, SHIFT_SEQ, col('--line'), false);
+    drawStems(ctx, aBot, res.pts.filter(function (d) { return Math.abs(d.v) > 1e-9; }), col('--accent'), true);
+
+    // 数值标注
+    ctx.font = '11px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = col('--accent');
+    for (var i = 0; i < res.pts.length; i++) {
+      var d = res.pts[i];
+      if (Math.abs(d.v) < 1e-9) { continue; }
+      ctx.fillText(num(d.v), aBot.X(d.n), aBot.Y(d.v) - 7);
+    }
+  }
+
+  function syncShift() {
+    var res = shiftResult();
+    $('ro-form').textContent = formulaText();
+    if (res.lo === null) {
+      $('ro-seq').textContent = '空序列（全部落到了补零区）';
+      $('ro-range').textContent = '无';
+    } else {
+      $('ro-seq').textContent = seqText(res.lo, res.hi, function (n) {
+        return seqAt(shiftState.flip ? (shiftState.n0 - n) : (n - shiftState.n0));
+      });
+      $('ro-range').textContent = res.lo + ' ≤ n ≤ ' + res.hi;
+    }
+    var az = res.argAtZero;
+    var vz = seqAt(az);
+    $('ro-zero').textContent = 'x[' + az + '] = ' + num(vz) + (vz === 0 && (az < -1 || az > 2) ? '（越界，按补零算）' : '');
+    var verdict = $('shift-verdict');
+    if (!shiftState.flip && shiftState.n0 === 0) {
+      verdict.className = 'verdict';
+      verdict.textContent = 'n₀ = 0 时没有位移，结果就是原序列。';
+    } else if (shiftState.flip) {
+      verdict.className = 'verdict';
+      var rng = (res.lo === null) ? '空' : (res.lo + ' ≤ n ≤ ' + res.hi);
+      verdict.textContent = '翻转把整条值倒过来，再按 n₀ 搬到新的下标上：四个值还是 {2, 0, −1, 1}，范围换成了 ' + rng +
+        '。看下排的彩点：n = 0 这一格取的是原序列第 ' + az + ' 个样点。';
+    } else {
+      verdict.className = 'verdict';
+      verdict.textContent = '平移不改值：四个样点原样搬到下标都加 ' + shiftState.n0 + ' 的位置上，范围跟着一起搬。';
+    }
+    drawShift();
+  }
+
+  function setShiftPreset(n0, flip) {
+    shiftState.n0 = n0;
+    shiftState.flip = flip;
+    $('in-n0').value = String(n0);
+    $('v-n0').textContent = String(n0);
+    $('in-flip').checked = flip;
+    $('ps-n1').setAttribute('aria-pressed', String(!flip && n0 === 1));
+    $('ps-flip').setAttribute('aria-pressed', String(flip && n0 === 0));
+    $('ps-1n').setAttribute('aria-pressed', String(flip && n0 === 1));
+    syncShift();
+  }
+
+  /* ---------- ② 圆周移位 ---------- */
+
+  var CIRC_SEQ = [1, 2, 3, 4, 5, 6];
+  var CIRC_N = 6;
+  var circState = { n0: 1 };
+
+  function modN(n, N) { var r = n % N; return r < 0 ? r + N : r; }
+
+  function circValue(n) { return CIRC_SEQ[modN(n - circState.n0, CIRC_N)]; }
+  function linValue(n) {
+    var k = n - circState.n0;
+    return (k >= 0 && k < CIRC_N) ? CIRC_SEQ[k] : 0;
+  }
+
+  function drawCirc() {
+    var cv = $('cv-circ');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 520;
+    var p = prep(cv, narrow ? 200 : 230);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var box = { x0: 34, x1: p.w - 12, y0: 22, y1: (narrow ? 200 : 230) - 30 };
+    var ax = makeAx(box, -0.7, 6.7, -0.9, 7.4);
+
+    var ticks = [0, 1, 2, 3, 4, 5, 6];
+    drawFrame(ctx, ax);
+    drawTicks(ctx, ax, ticks);
+
+    var i, lin = [], cir = [];
+    for (i = 0; i <= CIRC_N; i++) {
+      lin.push({ n: i, v: linValue(i) });
+      if (i < CIRC_N) { cir.push({ n: i, v: circValue(i) }); }
+    }
+    // 线性：灰色空心（含补零格）
+    for (i = 0; i < lin.length; i++) {
+      var px = ax.X(lin[i].n), p0 = ax.Y(0), py = ax.Y(lin[i].v);
+      ctx.strokeStyle = col('--line');
+      ctx.lineWidth = 1;
+      if (Math.abs(lin[i].v) < 1e-9) {
+        ctx.beginPath();
+        ctx.arc(px, p0, 3, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(px, p0);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    // 圆周：实心前景
+    drawStems(ctx, ax, cir, col('--accent'), false);
+    ctx.font = '11px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = col('--accent');
+    for (i = 0; i < cir.length; i++) {
+      ctx.fillText(num(cir[i].v), ax.X(cir[i].n), ax.Y(cir[i].v) - 7);
+    }
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('灰空心＝线性移位（越界补 0）　实心＝圆周移位', box.x0 + 2, box.y1 + 30);
+  }
+
+  function drawCircle() {
+    var cv = $('cv-circle');
+    if (!cv) { return; }
+    var p = prep(cv, 300);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var cx = p.w / 2, cy = 150, R = Math.min(96, p.w / 2 - 62);
+    if (R < 46) { R = 46; }
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    var i, th, px, py;
+    for (i = 0; i < CIRC_N; i++) {
+      th = (Math.PI * 2 * i) / CIRC_N;
+      px = cx + R * Math.cos(th);
+      py = cy - R * Math.sin(th);
+      ctx.fillStyle = col('--accent');
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      var isZero = (i === 0);
+      ctx.fillStyle = isZero ? col('--accent') : col('--muted');
+      ctx.font = (isZero ? '12px ' : '11px ') + FONT;
+      ctx.textAlign = Math.cos(th) > 0.2 ? 'left' : (Math.cos(th) < -0.2 ? 'right' : 'center');
+      ctx.textBaseline = 'middle';
+      ctx.fillText('n=' + i, cx + (R + 20) * Math.cos(th), cy - (R + 20) * Math.sin(th));
+
+      ctx.fillStyle = col('--fg');
+      ctx.font = 'bold 14px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.fillText(num(circValue(i)), cx + (R - 28) * Math.cos(th), cy - (R - 28) * Math.sin(th));
+    }
+
+    // 下标增大的方向
+    var a0 = Math.PI / 2 - 0.5, a1 = Math.PI / 2 + 0.5;
+    var RR = R + 30;
+    ctx.strokeStyle = col('--accent2');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, RR, -a1, -a0);
+    ctx.stroke();
+    var ex = cx + RR * Math.cos(a1), ey = cy - RR * Math.sin(a1);
+    ctx.fillStyle = col('--accent2');
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex + 8, ey + 3);
+    ctx.lineTo(ex + 1, ey + 10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.font = '11px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = col('--muted');
+    ctx.fillText('沿下标增大的方向转 ' + circState.n0 + ' 格，6 后面接回 0', cx, 280);
+  }
+
+  function syncCirc() {
+    var i, cir = [], lin = [];
+    for (i = 0; i < CIRC_N; i++) { cir.push(num(circValue(i))); }
+    for (i = circState.n0; i < CIRC_N + circState.n0; i++) { lin.push(num(linValue(i))); }
+    $('ro-circ').textContent = 'y[n] = x[⟨n − ' + circState.n0 + '⟩₆] = {' + cir.join(', ') + '}，0 ≤ n ≤ 5';
+    $('ro-lin').textContent = 'y[n] = x[n − ' + circState.n0 + '] = {' + lin.join(', ') + '}，' +
+      circState.n0 + ' ≤ n ≤ ' + (CIRC_N - 1 + circState.n0);
+    if (circState.n0 === 0) {
+      $('ro-wrap').textContent = '没有移位，折回项为空';
+    } else {
+      var wrap = [];
+      for (i = 0; i < circState.n0; i++) {
+        wrap.push('x[' + (CIRC_N - circState.n0 + i) + '] = ' + CIRC_SEQ[CIRC_N - circState.n0 + i] + ' 回到 n = ' + i);
+      }
+      $('ro-wrap').textContent = wrap.join('；');
+    }
+    drawCirc();
+    drawCircle();
+  }
+
+  /* ---------- ③ 圆周反转 ---------- */
+
+  var REV_SEQ = [1, -2, 0, 3];
+  var REV_N = 4;
+  var revState = { k: 1 };
+
+  function syncRev() {
+    var rows = $('rev-rows');
+    if (!rows) { return; }
+    var html = '';
+    for (var n = 0; n < REV_N; n++) {
+      var m = modN(-n, REV_N);
+      html += '<tr class="' + (n === revState.k ? 'hi' : '') + '">' +
+        '<td>' + n + '</td>' +
+        '<td>' + m + '</td>' +
+        '<td>x[' + m + '] = ' + num(REV_SEQ[m]) + '</td>' +
+        '<td class="l">在 n = ' + (-n) + ' 处取 x[' + n + '] = ' + num(REV_SEQ[n]) + '</td></tr>';
+    }
+    rows.innerHTML = html;
+
+    var cir = [], lin = [];
+    for (var i = 0; i < REV_N; i++) { cir.push(num(REV_SEQ[modN(-i, REV_N)])); }
+    for (var j = REV_N - 1; j >= 0; j--) { lin.push(num(REV_SEQ[j])); }
+    $('rv-x').textContent = '{' + REV_SEQ.map(num).join(', ') + '}，0 ≤ n ≤ ' + (REV_N - 1);
+    $('rv-lin').textContent = '{' + lin.join(', ') + '}，' + (-(REV_N - 1)) + ' ≤ n ≤ 0';
+    $('rv-cir').textContent = '{' + cir.join(', ') + '}，0 ≤ n ≤ ' + (REV_N - 1);
+
+    var k = revState.k, m2 = modN(-k, REV_N);
+    var v = $('rev-verdict');
+    v.className = 'verdict';
+    v.textContent = '选中的这一行：n = ' + k + ' 时，⟨−' + k + '⟩₄ = ' + m2 + '，圆周反转取到 x[' + m2 + '] = ' +
+      num(REV_SEQ[m2]) + '；同一次「倒着取」在线性反转里落在 n = ' + (-k) + ' 那一格上，取值范围因此被搬到了负半轴。第一个样点 n = 0 永远不动。';
+  }
+
+  /* ---------- ④ 正弦序列的周期 ---------- */
+
+  var perState = { a: 1, b: 5, plus: true, nopi: false };
+
+  function gcd(x, y) { while (y) { var t = x % y; x = y; y = t; } return x; }
+
+  function periodInfo() {
+    var a = perState.a, b = perState.b;
+    if (perState.nopi) {
+      return { periodic: false, a: a, b: b, p: 0, q: 0, N1: 0, N2: 2, N: 0 };
+    }
+    var numr = 2 * b, den = a, g = gcd(numr, den);
+    var p = numr / g, q = den / g, N1 = p;
+    var N2 = 2;
+    var N = N1 ? Math.round(N1 * N2 / gcd(N1, N2)) : 0;
+    return { periodic: true, a: a, b: b, p: p, q: q, N1: N1, N2: N2, N: N };
+  }
+
+  function w0Label() {
+    var a = perState.a, b = perState.b;
+    if (perState.nopi) { return num(a / b); }
+    return (a === 1 ? 'π' : a + 'π') + '/' + b;
+  }
+
+  function drawPeriod() {
+    var cv = $('cv-period');
+    if (!cv) { return; }
+    var info = periodInfo();
+    var p = prep(cv, 210);
+    if (!p) { return; }
+    var ctx = p.ctx;
+
+    var Nshow = info.periodic ? Math.min(3 * info.N, 40) : 20;
+    var box = { x0: 36, x1: p.w - 12, y0: 16, y1: 176 };
+    var ax = makeAx(box, -0.6, Nshow + 0.4, -1.5, 1.5);
+
+    drawFrame(ctx, ax);
+    var ticks = [], step = Nshow <= 12 ? 1 : (Nshow <= 24 ? 2 : 4);
+    for (var t = 0; t <= Nshow; t += step) { ticks.push(t); }
+    drawTicks(ctx, ax, ticks);
+
+    var pts = [];
+    for (var n = 0; n <= Nshow; n++) {
+      var v;
+      if (perState.nopi) {
+        v = Math.sin(perState.a * n / perState.b);
+      } else {
+        v = Math.cos(perState.a * Math.PI * n / perState.b);
+      }
+      pts.push({ n: n, v: v });
+    }
+    drawStems(ctx, ax, pts, col('--accent2'), false);
+
+    // 合成曲线上的第二个分量：用浅色画，避免挤在一起
+    if (perState.plus && info.periodic) {
+      var pts2 = [];
+      for (var m = 0; m <= Nshow; m++) {
+        pts2.push({ n: m, v: Math.cos(Math.PI * m) });
+      }
+      ctx.globalAlpha = 0.35;
+      drawStems(ctx, ax, pts2, col('--muted'), false);
+      ctx.globalAlpha = 1;
+    }
+
+    // 一个周期的竖虚线
+    if (info.periodic && info.N > 0 && info.N <= Nshow) {
+      ctx.strokeStyle = col('--accent');
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.5;
+      for (var k = 1; k * info.N <= Nshow; k++) {
+        var px = Math.round(ax.X(k * info.N)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(px, box.y0);
+        ctx.lineTo(px, box.y1);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = col('--accent');
+      ctx.font = '11px ' + FONT;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('N = ' + info.N, ax.X(0.2), box.y0 + 4);
+    }
+  }
+
+  function syncPeriod() {
+    var info = periodInfo();
+    $('ro-w0').textContent = 'ω₀ = ' + w0Label();
+    if (!info.periodic) {
+      $('ro-ratio').textContent = '2πb/a = 2π·' + info.b + '/' + info.a + '（含 π，是无理数）';
+      $('ro-n1').textContent = '无（非周期）';
+      $('ro-nall').textContent = '无（两个分量里只要有一个非周期，整体就非周期）';
+      var v0 = $('period-verdict');
+      v0.className = 'verdict warn';
+      v0.textContent = '现在 ω₀ = ' + num(info.a / info.b) + '（没有 π 这个因子），2π/ω₀ = 2π/' + num(info.a / info.b) +
+        ' 是无理数，任何整数 r 都凑不出整数周期——这个序列不是周期序列。';
+      drawPeriod();
+      return;
+    }
+    $('ro-ratio').textContent = info.p + '/' + info.q + '　（约分后的最简分数，r 取 ' + info.q + '）';
+    $('ro-n1').textContent = 'N = ' + info.N1;
+    if (perState.plus) {
+      $('ro-nall').textContent = 'cos(πn) 的周期是 2，取最小公倍数：N = ' + info.N;
+    } else {
+      $('ro-nall').textContent = '只看这一项：N = ' + info.N1;
+    }
+    var v = $('period-verdict');
+    v.className = 'verdict ok';
+    v.textContent = '2π/ω₀ = ' + info.p + '/' + info.q + ' 是有理数，取 r = ' + info.q + ' 得最小正整数周期 N = ' + info.N1 +
+      (perState.plus ? '；再与 cos(πn) 的周期 2 取最小公倍数，得 ' + info.N + '。' : '。');
+    drawPeriod();
+  }
+
+  function setPeriod(a, b, plus, nopi) {
+    perState.a = a; perState.b = b; perState.plus = plus; perState.nopi = nopi;
+    $('in-a').value = String(a); $('v-a').textContent = String(a);
+    $('in-b').value = String(b); $('v-b').textContent = String(b);
+    $('in-plus').checked = plus;
+    $('in-nopi').checked = nopi;
+    $('pp-02').setAttribute('aria-pressed', String(!nopi && a === 1 && b === 5 && plus));
+    $('pp-58').setAttribute('aria-pressed', String(!nopi && a === 5 && b === 8 && !plus));
+    $('pp-12').setAttribute('aria-pressed', String(!nopi && a === 1 && b === 2 && !plus));
+    $('pp-13').setAttribute('aria-pressed', String(!nopi && a === 13 && b === 10 && !plus));
+    $('pp-irr').setAttribute('aria-pressed', String(nopi));
+    syncPeriod();
+  }
+
+  /* ---------- 事件绑定 ---------- */
+
+  function bind() {
+    // 注意：每个监听器都要绑住自己那个元素，别共用一个外层 el（共用了就会读到别的控件的值）
+    function on(id, ev, fn) {
+      var e = $(id);
+      if (!e) { return; }
+      e.addEventListener(ev, function () { fn(e); });
+    }
+
+    on('in-n0', 'input', function (e) {
+      shiftState.n0 = parseInt(e.value, 10);
+      $('v-n0').textContent = e.value;
+      $('ps-n1').setAttribute('aria-pressed', 'false');
+      $('ps-flip').setAttribute('aria-pressed', 'false');
+      $('ps-1n').setAttribute('aria-pressed', 'false');
+      syncShift();
+    });
+    on('in-flip', 'change', function (e) {
+      shiftState.flip = e.checked;
+      $('ps-n1').setAttribute('aria-pressed', 'false');
+      $('ps-flip').setAttribute('aria-pressed', 'false');
+      $('ps-1n').setAttribute('aria-pressed', 'false');
+      syncShift();
+    });
+    on('ps-n1', 'click', function () { setShiftPreset(1, false); });
+    on('ps-flip', 'click', function () { setShiftPreset(0, true); });
+    on('ps-1n', 'click', function () { setShiftPreset(1, true); });
+
+    on('in-cn0', 'input', function (e) {
+      circState.n0 = parseInt(e.value, 10);
+      $('v-cn0').textContent = e.value;
+      syncCirc();
+    });
+
+    on('in-rn', 'input', function (e) {
+      revState.k = parseInt(e.value, 10);
+      $('v-rn').textContent = e.value;
+      syncRev();
+    });
+
+    on('in-a', 'input', function (e) {
+      perState.a = parseInt(e.value, 10);
+      $('v-a').textContent = e.value;
+      syncPeriod();
+    });
+    on('in-b', 'input', function (e) {
+      perState.b = parseInt(e.value, 10);
+      $('v-b').textContent = e.value;
+      syncPeriod();
+    });
+    on('in-plus', 'change', function (e) {
+      perState.plus = e.checked;
+      syncPeriod();
+    });
+    on('in-nopi', 'change', function (e) {
+      perState.nopi = e.checked;
+      syncPeriod();
+    });
+
+    on('pp-02', 'click', function () { setPeriod(1, 5, true, false); });
+    on('pp-58', 'click', function () { setPeriod(5, 8, false, false); });
+    on('pp-12', 'click', function () { setPeriod(1, 2, false, false); });
+    on('pp-13', 'click', function () { setPeriod(13, 10, false, false); });
+    on('pp-irr', 'click', function () { setPeriod(1, 2, false, true); });
+  }
+
+  function renderAll() {
+    refreshColors();
+    syncShift();
+    syncCirc();
+    syncRev();
+    syncPeriod();
+  }
+
+  function start() {
+    bind();
+    renderAll();
+    var t = null;
+    var onResize = function () {
+      if (t) { clearTimeout(t); }
+      t = setTimeout(renderAll, 120);
+    };
+    window.addEventListener('resize', onResize);
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) { mq.addEventListener('change', renderAll); }
+        else if (mq.addListener) { mq.addListener(renderAll); }
+      } catch (e) { /* 老浏览器忽略 */ }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>

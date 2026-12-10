@@ -1,0 +1,9 @@
+# 离线导出产物（任意机器上都能重新生成，体积大）
+/export/
+# 编辑器/系统垃圾
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+# 依赖目录（万一以后在工作区里跑脚本）
+node_modules/

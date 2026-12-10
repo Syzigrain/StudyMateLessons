@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 05 课伴读 · 卷积和与差分方程</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:.95rem; letter-spacing:.08em; color:var(--muted)}
+  h1{font-size:1.46rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.16rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:.96rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:.95rem; line-height:1.7; padding:.05em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  .cv-wrap{margin:.35em 0 0}
+  .legend{display:flex; flex-wrap:wrap; gap:.15em 1.15em; font-size:.95rem; color:var(--muted); margin:.15em 0 .55em}
+  .legend span{display:inline-flex; align-items:center; gap:.4em}
+  .legend i{display:inline-block; width:1.5em; border-top:2px solid currentColor}
+  .legend i.solid{color:var(--accent)}
+  .legend i.dash{color:var(--accent2); border-top-style:dashed}
+  .legend i.dot{width:.66em; height:.66em; border:0; border-radius:50%; background:var(--fg); align-self:center}
+  .cap{font-size:.95rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.65}
+  .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
+  .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.96rem; flex-wrap:wrap}
+  .ctrl-head span{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ctrl input[type=range]{width:100%; margin:0; accent-color:var(--accent)}
+  .readout{display:flex; flex-wrap:wrap; gap:.3em 1.6em; margin:.75em 0 .1em; padding-top:.65em; border-top:1px dashed var(--line)}
+  .readout div{display:flex; gap:.45em; align-items:baseline; font-size:.96rem; flex-wrap:wrap}
+  .readout .k{color:var(--muted)}
+  .readout .v{font-variant-numeric:tabular-nums; font-weight:600; word-break:break-word}
+  .kv{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.32em .85em; font-size:.96rem; margin:.7em 0 .2em; line-height:1.7}
+  .kv .k{color:var(--muted); white-space:nowrap}
+  .kv .v{font-variant-numeric:tabular-nums; word-break:break-word}
+  .verdict{margin:.6em 0 0; font-size:.96rem; line-height:1.7}
+  .verdict.warn{color:var(--warn)}
+  .verdict.ok{color:var(--ok)}
+  .detail{margin-top:.75em; padding:.7em .9em; border-left:3px solid var(--accent); background:var(--chip); border-radius:0 8px 8px 0; font-size:.96rem; line-height:1.75}
+  .formula{margin:0 0 .7em; padding:.55em .8em; background:var(--chip); border-radius:6px; font-family:"STIX Two Math","Latin Modern Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.06rem; line-height:1.9; overflow-x:auto; white-space:nowrap}
+  sup,sub{font-size:.7em; line-height:0}
+  .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.98em; white-space:nowrap}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:.96rem; line-height:1.75}
+  .trap{margin:.7em 0; padding:.6em .9em; border-left:3px solid var(--warn); background:var(--chip); border-radius:0 8px 8px 0; font-size:.95rem; line-height:1.75}
+  .trap strong{display:block; margin-bottom:.15em; color:var(--warn)}
+  .trap[hidden]{display:none}
+  .presets{display:flex; flex-wrap:wrap; gap:.4em; margin:.55em 0 .2em}
+  .preset{font:inherit; font-size:.95rem; padding:.26em .8em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .preset:hover{border-color:var(--accent2)}
+  .preset[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .preset:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .selwrap{display:flex; flex-wrap:wrap; align-items:center; gap:.4em .75em; margin:.6em 0 .35em; font-size:.96rem}
+  .selwrap label{color:var(--muted)}
+  select{font:inherit; font-size:.95rem; padding:.22em .55em; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); min-width:0; max-width:100%}
+  select:focus-visible{outline:2px solid var(--accent2); outline-offset:1px}
+  .toggle{display:flex; align-items:center; gap:.5em; font-size:.96rem; margin:.5em 0}
+  .toggle input{accent-color:var(--accent); width:1.05em; height:1.05em}
+  table{width:100%; border-collapse:collapse; font-size:.95rem; margin:.5em 0 .2em}
+  th,td{padding:.34em .4em; text-align:center; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  th{color:var(--muted); font-weight:600; font-size:.95rem}
+  th:first-child,td:first-child{white-space:nowrap}
+  td.l,th.l{text-align:left}
+  tr.hi{background:var(--chip)}
+  tr.hi td,tr.hi th{outline:1px solid var(--accent); outline-offset:-1px}
+  td.cell,th.l,td.sumcell{cursor:pointer}
+  td.blank{color:transparent}
+  td.cell.hi,td.sumcell.hi{background:var(--chip); outline:1px solid var(--accent); outline-offset:-1px}
+  tr.sumrow th,tr.sumrow td{font-weight:600; border-top:1px solid var(--line)}
+  .calc{margin:.55em 0; padding:.6em .85em; background:var(--chip); border-radius:8px; font-size:.95rem; line-height:1.8; font-variant-numeric:tabular-nums; word-break:break-word}
+  .calc .lbl{color:var(--muted)}
+  .calc b{color:var(--accent); font-weight:600}
+  .polybox{margin:.55em 0 .2em}
+  .polyline{margin:.28em 0; padding:.24em .55em; border-left:3px solid transparent; border-radius:0 6px 6px 0; font-size:.95rem; line-height:1.75; cursor:pointer; word-break:break-word; font-variant-numeric:tabular-nums}
+  .polyline:hover{background:var(--chip)}
+  .polyline.hi{background:var(--chip); border-left-color:var(--accent)}
+  .polyline.head{cursor:default; color:var(--muted)}
+  .polyline.head:hover{background:none}
+  .polyline.result{border-left-color:var(--accent2)}
+  .polycoef{display:inline-block; padding:.02em .34em; border-radius:6px; cursor:pointer}
+  .polycoef:hover{background:var(--chip)}
+  .polycoef.hi{background:var(--chip); outline:1px solid var(--accent); outline-offset:-1px}
+  .sysgrid{display:grid; gap:.7em; margin:.8em 0 .4em}
+  .syscard{border:1px solid var(--line); border-radius:10px; padding:.75em .9em; background:var(--panel)}
+  .syshead{display:flex; gap:.6em; align-items:baseline; flex-wrap:wrap}
+  .sysname{font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums}
+  .sysexpr{font-family:"STIX Two Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.02rem}
+  .jrow{display:flex; flex-wrap:wrap; gap:.4em; margin:.6em 0 0}
+  .jbtn{font:inherit; font-size:.95rem; padding:.22em .7em; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--muted); cursor:pointer; font-variant-numeric:tabular-nums}
+  .jbtn:hover{border-color:var(--accent2)}
+  .jbtn.y{border-color:var(--ok); color:var(--ok)}
+  .jbtn.n{border-color:var(--warn); color:var(--warn)}
+  .jbtn:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .why{margin:.6em 0 0; font-size:.95rem; line-height:1.75; padding:.55em .75em; background:var(--chip); border-radius:8px}
+  .why[hidden]{display:none}
+  .qgrid{display:grid; grid-template-columns:1fr 1fr; gap:.6em; margin:.8em 0 .3em}
+  .qcell{text-align:left; font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.7em .85em; cursor:pointer; line-height:1.65; font-size:.95rem}
+  .qcell:hover{border-color:var(--accent2)}
+  .qcell[aria-pressed=true]{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+  .qhead{display:block; font-weight:600; margin-bottom:.15em; font-size:1rem}
+  .qcell[aria-pressed=true] .qhead{color:var(--accent)}
+  .hit{color:var(--ok); font-weight:600}
+  .miss{color:var(--warn); font-weight:600}
+  ol.steps{margin:.5em 0; padding-left:1.4em}
+  ol.steps li{margin:.5em 0}
+  ul.check{margin:.5em 0; padding-left:1.3em}
+  ul.check li{margin:.45em 0}
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:.95rem; color:var(--muted); line-height:1.8}
+  a{color:var(--accent2)}
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    table{font-size:.95rem}
+    th,td{padding:.3em .2em}
+    .selwrap{gap:.3em .5em}
+    .qgrid{grid-template-columns:1fr}
+    .kv{grid-template-columns:minmax(0,1fr); gap:.05em}
+    .kv .k{margin-top:.4em}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    body{font-size:10.5pt; line-height:1.6}
+    main{max-width:none; padding:0}
+    .card{box-shadow:none; border-color:#888}
+    h2{break-after:avoid}
+    .cv-wrap,.detail,.trap,table,.why,.kv{break-inside:avoid}
+    .calc{break-inside:avoid}
+    .presets,.selwrap{display:none}
+    .ctrl input[type=range]{display:none}
+    .toggle{display:none}
+    .jrow{display:none}
+    .polyline{break-inside:avoid}
+    .qgrid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 05 课伴读</p>
+  <h1>卷积和与差分方程：拖一遍反转平移，再把 h[n] 的两条判据分开</h1>
+  <p class="sub">对应课件：第 05 课 · 卷积和与差分方程</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
+  <p>这一课的主干只有一条公式，其余都是它的用法与判据：<span class="mono">y[n] = Σ x[k] h[n−k]</span>，它只在系统线性且时不变时才成立；有了 <span class="mono">h[n]</span> 之后，因果看支撑（<span class="mono">h[n] = 0, n &lt; 0</span>），稳定看绝对和（<span class="mono">Σ|h[n]| &lt; ∞</span>），两条各管一件事。这一页把这六处做成能拖、能点、能对照的：① 卷积和的图解法，② 列表法与多项式乘法对账，③ 级联与并联的等效 h，④ 由差分方程递推出 h[n] 再判因果稳定，⑤ 六个系统的四性质判定机，⑥ 稳定与因果的四象限。</p>
+  <p>建议的顺序：先把 ① 的 n 滑块从头拖到尾，看重叠窗口怎么先变大再变小、下面的 y[n] 怎么逐点亮起；再拖 ④ 里的 a，把「非因果但稳定」这一格找出来。其余四块各三五分钟扫一遍，对着课件的表看数字。</p>
+  <p class="cap" style="margin-top:.1em">本页所有图都是页面自己用 canvas 画的，不加载任何外部文件；序列与算例取自课件（x = {1, 2}、h = {3, 2, 1} 得 y = {3, 8, 5, 2}；x = {2, −1, 1}、h = {1, 2, −1} 得 y = {2, 3, −3, 3, −1}），没有另编数字。</p>
+</header>
+
+<section id="s-a">
+  <h2>① 卷积和图示器：反转、平移、相乘、求和</h2>
+  <p>卷积和有两条等价写法：<span class="mono">y[n] = Σ<sub>k</sub> x[k] h[n−k] = Σ<sub>k</sub> h[k] x[n−k]</span>。这一块用右边那条：<b>h[k] 钉住不动</b>，把 x 反转再平移 n 格得 x[n−k]，两条序列在同一个 k 上同时非零的部分相乘，加起来的和就是 y[n]。</p>
+  <p>课件里的算例：x = {1, 2}（0 ≤ n ≤ 1）、h = {3, 2, 1}（0 ≤ n ≤ 2），输出长度 2 + 3 − 1 = 4，范围 0 ≤ n ≤ 3，四个样点是 {3, 8, 5, 2}。把下面的滑块从头拖到尾，就是一个样点一个样点把这张表算出来。</p>
+
+  <div class="card">
+    <div class="legend">
+      <span><i class="solid"></i>h[k] 不动</span>
+      <span><i class="dash"></i>x[n−k] 反转后平移 n 格</span>
+      <span><i class="dot"></i>重叠处逐点相乘</span>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-a" role="img" aria-label="上排同一个 k 轴上画 h[k] 与反转平移后的 x[n−k]，灰底是两条序列同时非零的 k；下排是这些 k 上的乘积 h[k]·x[n−k]，它们的和就是 y[n]"></canvas></div>
+    <p class="cap" id="cap-a">灰底是 h[k] 与 x[n−k] 同时非零的 k；下排短柱是这些 k 上的乘积，右侧写着它们的和。</p>
+
+    <div class="selwrap">
+      <label for="sel-a-seq">序列对</label>
+      <select id="sel-a-seq">
+        <option value="0">x = {1, 2}，h = {3, 2, 1}</option>
+        <option value="1">x = {2, −1, 1}，h = {1, 2, −1}</option>
+      </select>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-a-n">平移量 n（从 y 的起点拖到终点）</label><span id="v-a-n">n = 0</span></div>
+      <input id="in-a-n" type="range" min="0" max="3" step="1" value="0">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">y[n]</span><span class="v" id="ro-a-y">3</span></div>
+      <div><span class="k">重叠的 k</span><span class="v" id="ro-a-k">0</span></div>
+      <div><span class="k">长度 M+N−1</span><span class="v" id="ro-a-len">2+3−1 = 4</span></div>
+    </div>
+    <div class="calc" id="calc-a">…</div>
+
+    <div class="cv-wrap"><canvas id="cv-a-y" role="img" aria-label="输出 y[n] 的茎叶图：已经算出的样点亮起，还没轮到的淡着；整条共 M+N−1 个样点"></canvas></div>
+    <p class="cap" id="cap-a-y">已算出的样点亮起：拖到 n = 3 时四个样点全亮，y = {3, 8, 5, 2}。</p>
+  </div>
+</section>
+
+<section id="s-b">
+  <h2>② 列表法与多项式乘法：同一件事的两种写法</h2>
+  <p>列表法把 x 抄一行、用 h 的每个样点乘一遍、每乘一次整行右移一格，再按列相加、<b>不向高位进位</b>。多项式乘法把两条序列看成两个多项式的系数乘开，同次幂的系数相加——乘开与卷积是同一个动作，只是记法不同。两块算的是同一对数，列的位置就是输出的下标。</p>
+
+  <div class="card">
+    <div class="selwrap">
+      <label for="sel-b-seq">序列对</label>
+      <select id="sel-b-seq">
+        <option value="0">x = {1, 2}，h = {3, 2, 1}</option>
+        <option value="1">x = {2, −1, 1}，h = {1, 2, −1}</option>
+      </select>
+    </div>
+
+    <h3>列表法：逐行右移，按列（斜着）相加</h3>
+    <p class="cap">每一行是 h 的一个样点乘遍整条 x，整行右移 h 的下标那么多格；空着的地方是 x 已经到头。</p>
+    <div id="b-table"></div>
+    <p class="calc" id="b-len">…</p>
+
+    <h3>多项式乘法：同次幂的系数相加</h3>
+    <div class="polybox" id="b-poly"></div>
+    <p class="cap">点表格里的一行，右边对应的那一组多项式同时高亮；点右边结果里的某一项，表格里加出这个系数的那条对角线高亮。</p>
+    <div class="calc" id="b-note">…</div>
+  </div>
+</section>
+
+<section id="s-c">
+  <h2>③ 级联与并联：串＝卷积，并＝相加</h2>
+  <p>两个系统接起来只有两种接法。级联（串联）一前一后，用结合律把两个卷积合成一个：<span class="mono">y = (x*h₁)*h₂ = x*(h₁*h₂)</span>；并联是同一个输入各走一路再相加，用分配律：<span class="mono">y = x*h₁ + x*h₂ = x*(h₁+h₂)</span>。所以串起来的新 h 是两条 h 的卷积，并起来的新 h 是两条 h 相加。</p>
+
+  <div class="card">
+    <div class="selwrap">
+      <label for="sel-c-h1">h₁</label>
+      <select id="sel-c-h1"><option value="0">{1, 2}</option><option value="1">{1, −1}</option><option value="2">{1, 1}</option></select>
+      <label for="sel-c-h2">h₂</label>
+      <select id="sel-c-h2"><option value="0">{1, 2}</option><option value="1">{1, −1}</option><option value="2">{1, 1}</option></select>
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" id="c-serial" aria-pressed="true">级联（串）：h = h₁*h₂</button>
+      <button type="button" class="preset" id="c-parallel" aria-pressed="false">并联（并）：h = h₁+h₂</button>
+      <button type="button" class="preset" id="c-swap">交换 h₁ ↔ h₂</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-c" role="img" aria-label="等效冲激响应的茎叶图：实色是当前接法的等效 h，淡色是另一种接法，方便对照长度与幅度"></canvas></div>
+    <p class="cap" id="cap-c">实色是当前接法的等效 h；淡色是另一种接法。并的 h 长度不变，串的 h 长度相加。</p>
+    <div class="readout">
+      <div><span class="k">串：h₁*h₂</span><span class="v" id="ro-c-ser">…</span></div>
+      <div><span class="k">并：h₁+h₂</span><span class="v" id="ro-c-par">…</span></div>
+    </div>
+    <div class="calc" id="calc-c">…</div>
+    <p class="verdict" id="ver-c">…</p>
+  </div>
+</section>
+
+<section id="s-d">
+  <h2>④ 差分方程 → h[n]，再判因果与稳定</h2>
+  <p>由差分方程求 h[n] 的动作固定为四步：令 x = δ；把初值全取 0（初始松弛，系统在输入到来之前一直静止）；按 n = 0, 1, 2, … 递推；从几项里看出规律写成闭式。下面四条方程走同一个流程，差别只在「能不能用 h 的判据」。</p>
+
+  <div class="card">
+    <div class="selwrap">
+      <label for="sel-d-eq">差分方程</label>
+      <select id="sel-d-eq">
+        <option value="0">y[n] = x[n] − 0.5x[n−1]（FIR）</option>
+        <option value="1">y[n] = 0.8y[n−1] + x[n]（IIR）</option>
+        <option value="2">y[n] = x[n] − 4（非线性反例）</option>
+        <option value="3">y[n] = n·x[n]（时变反例）</option>
+      </select>
+    </div>
+    <div id="d-rec"></div>
+    <div class="calc" id="d-h">…</div>
+    <div class="kv" id="d-kv"></div>
+    <div class="trap" id="d-warn" hidden><strong>这个系统不是 LTI，h[n] 的判据不成立</strong><span id="d-warn-text"></span></div>
+  </div>
+
+  <p>最后单独看一族反例：<span class="mono">h[n] = aⁿ μ[−n−n₀]</span>。它的支撑在 n ≤ −n₀，永远伸到 n &lt; 0，所以永远非因果；而 Σ|h| 收不收敛只看 |a| &gt; 1 还是 &lt; 1。拖这两条滑块，把「非因果」与「稳定」拆成两件互不决定的事。</p>
+
+  <div class="card">
+    <div class="cv-wrap"><canvas id="cv-da" role="img" aria-label="h[n]=aⁿμ[−n−n₀] 的茎叶图：支撑到 n = −n₀ 为止，拖 a 看高度怎么变、拖 n₀ 看支撑右端怎么挪"></canvas></div>
+    <p class="cap" id="cap-da">虚线是支撑的右端 n = −n₀；右半边是 0，所以永远非因果。</p>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-d-a">底数 a（0.2 – 3）</label><span id="v-d-a">a = 3</span></div>
+      <input id="in-d-a" type="range" min="0.2" max="3" step="0.1" value="3">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-d-n0">右端 n₀（0 – 3）</label><span id="v-d-n0">n₀ = 0</span></div>
+      <input id="in-d-n0" type="range" min="0" max="3" step="1" value="0">
+    </div>
+    <div class="readout">
+      <div><span class="k">支撑</span><span class="v" id="ro-da-sup">n ≤ 0</span></div>
+      <div><span class="k">因果</span><span class="v" id="ro-da-causal">非因果</span></div>
+      <div><span class="k">Σ|h[n]|</span><span class="v" id="ro-da-sum">3/2</span></div>
+    </div>
+    <div class="calc" id="calc-da">…</div>
+  </div>
+</section>
+
+<section id="s-e">
+  <h2>⑤ 四性质判定机：先点勾，再看判据</h2>
+  <p>六个系统，四条性质。每条先自己判一遍再点：按钮在「? → ✓ → ✗ → ?」之间循环；一个系统的四条都点过，判据与反例才出现。六条全部判完，页面给一张对错表。判的时候按课件那套动作走——线性代 <span class="mono">a x₁ + b x₂</span>，时不变把 <span class="mono">n</span> 换成 <span class="mono">n−n₀</span> 再比，因果看有没有用到 <span class="mono">x[n+k]</span>，稳定拿一条有界输入去看输出。</p>
+
+  <div class="card">
+    <div class="presets"><button type="button" class="preset" id="e-reset">重判（清空）</button></div>
+    <div class="sysgrid" id="e-grid"></div>
+    <p class="calc" id="e-score">已判 0 / 6 个系统</p>
+    <div id="e-summary"></div>
+  </div>
+</section>
+
+<section id="s-f">
+  <h2>⑥ 稳定 vs 因果：四格分开记</h2>
+  <p>两条判据各管一件事：因果看 h[n] 在 n &lt; 0 处有没有非零样点，稳定看 Σ|h[n]| 收不收敛。它们互不蕴含，四种组合都凑得出来——点每一格，放一条示例上去，看它的支撑与求和。</p>
+
+  <div class="card">
+    <div class="qgrid">
+      <button type="button" class="qcell" id="qf-0" aria-pressed="true"><span class="qhead">因果 + 稳定</span>h[n] = 0.8ⁿ μ[n]</button>
+      <button type="button" class="qcell" id="qf-1" aria-pressed="false"><span class="qhead">非因果 + 稳定</span>h[n] = 3ⁿ μ[−n]</button>
+      <button type="button" class="qcell" id="qf-2" aria-pressed="false"><span class="qhead">因果 + 不稳定</span>h[n] = 2ⁿ μ[n]</button>
+      <button type="button" class="qcell" id="qf-3" aria-pressed="false"><span class="qhead">非因果 + 不稳定</span>h[n] = μ[−n]</button>
+    </div>
+    <p class="cap">左列是因果（n &lt; 0 处全为 0），右列是非因果；上排 Σ|h| 收敛，下排发散。</p>
+    <div class="cv-wrap"><canvas id="cv-q" role="img" aria-label="所选冲激响应的茎叶图，画出它的支撑范围与样点高度"></canvas></div>
+    <p class="cap" id="cap-q">…</p>
+    <div class="kv">
+      <div class="k">这次选的是</div><div class="v" id="q-name">h[n] = 0.8ⁿ μ[n]</div>
+      <div class="k">因果性</div><div class="v" id="q-sup">支撑 n ≥ 0，n &lt; 0 处全为 0 → 因果</div>
+      <div class="k">稳定性</div><div class="v" id="q-sum">Σ|h[n]| = 1/(1−0.8) = 5 &lt; ∞ → 稳定</div>
+      <div class="k">对一句</div><div class="v" id="q-note">同一条递推 y[n] = 0.8y[n−1] + x[n] 的冲激响应。</div>
+    </div>
+  </div>
+</section>
+
+<section id="s-try">
+  <h2>动手试：五步把这一课走一遍</h2>
+  <ol class="steps">
+    <li>把 ① 的 n 从 0 拖到 3：先看灰底重叠区怎么由一格变大再变小，再看下面 y[n] 逐点亮起，最后读到 {3, 8, 5, 2}。拖到 n = 1 时读一下那行算式：<span class="mono">3·2 + 2·1 = 8</span>，与课件表里 n = 1 那一行对得上。</li>
+    <li>在 ② 里先点第 1 行、再点第 2 列：一行对应多项式里的「一组同次项」，一列对应结果里的「一个系数」，两边的高亮会互相指认。换成 x = {2, −1, 1}、h = {1, 2, −1} 再来一遍，五个样点应是 {2, 3, −3, 3, −1}。</li>
+    <li>在 ③ 里串、并来回切，再按「交换 h₁ ↔ h₂」：串的曲线不动、并的曲线也不动（卷积与加法都可交换）；然后把 h₁、h₂ 都选成 {1, 1}，看两个 2 点系统串起来变成 3 点的三角形。</li>
+    <li>在 ④ 里依次选四条方程：前两条能直接读 h[n] 与 Σ|h|；后两条（<span class="mono">y = x[n]−4</span>、<span class="mono">y = n·x[n]</span>）不是 LTI，硬套 h 判据会给出与定义相反的答案。再把 a 从 3 拖到 0.8，看 <span class="mono">aⁿμ[−n−n₀]</span> 从「非因果但稳定」翻成「非因果且不稳定」。</li>
+    <li>在 ⑤ 里把六个系统各判一遍，全判完看对错表；再在 ⑥ 里把四格各点一次，用一句话分别说出每一格的那条 h 为什么落在那一格。</li>
+  </ol>
+
+  <h3>自查清单（都能做到就打勾）</h3>
+  <ul class="check">
+    <li>能不查表说出 {1, 2} * {3, 2, 1} 的长度 2+3−1 = 4、范围 0 ≤ n ≤ 3，并说清起止点由两条序列的起止点相加得到。</li>
+    <li>能说清「表格的一行 ↔ 多项式里的一组同次项」「表格的一列 ↔ 结果里的一个系数」，并指出两边的数是同一组。</li>
+    <li>拿到一条差分方程，先判线性与时不变，再用四步（x = δ、初值取零、递推、闭式）求 h，最后才用支撑与绝对和判因果、稳定。</li>
+    <li>能立刻举出两个反例：非因果但稳定（3ⁿμ[−n]）、因果但不稳定（μ[n]），并说明两条判据互不包含。</li>
+  </ul>
+</section>
+
+<footer>
+  <p>对应课件：第 05 课 · 卷积和与差分方程</p>
+  <p>本页是伴读可视化，正式课件在阅读端；这里只做「拖一拖、点一点、对一对」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
+</footer>
+
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var META = {
+    '--fg': '#1b1b1b', '--bg': '#fbfaf7', '--panel': '#ffffff', '--muted': '#5f5f5f', '--line': '#d8d4cc',
+    '--accent': '#b8451f', '--accent2': '#1f6f8b', '--warn': '#b3261e',
+    '--ok': '#2e7d32', '--chip': '#f1ede5'
+  };
+  var PRINT_META = {
+    '--fg': '#000000', '--bg': '#ffffff', '--panel': '#ffffff', '--muted': '#333333', '--line': '#a8a8a8',
+    '--accent': '#8c2f12', '--accent2': '#14506a', '--warn': '#8a1f19',
+    '--ok': '#215c26', '--chip': '#efefef'
+  };
+  var PRINT = false;
+  var C = {};
+  var MIN = '\u2212';
+  var TAU = Math.PI * 2;
+
+  function $(id) { return document.getElementById(id); }
+  function col(k) { return C[k] || META[k]; }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function refreshColors() {
+    for (var k in META) {
+      var v = '';
+      if (!PRINT) {
+        try { v = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); } catch (e) { v = ''; }
+      }
+      C[k] = v || (PRINT ? PRINT_META[k] : META[k]);
+    }
+  }
+
+  function prep(cv, height) {
+    if (!cv) { return null; }
+    var w = cv.clientWidth || 640;
+    if (w < 260) { w = 260; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    cv.style.height = height + 'px';
+    var ctx = cv.getContext('2d');
+    if (!ctx) { return null; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height, dpr: dpr };
+  }
+
+  /* ---------- 数字与文本 ---------- */
+  function fmt(v, d) {
+    if (!isFinite(v)) { return '\u221e'; }
+    var s;
+    if (Math.abs(v - Math.round(v)) < 1e-9) { s = String(Math.round(v)); }
+    else {
+      var p = Math.pow(10, d || 3);
+      s = String(Math.round(v * p) / p);
+    }
+    return s.replace('-', MIN);
+  }
+  function seqTxt(a) {
+    var out = [], i;
+    for (i = 0; i < a.length; i++) { out.push(fmt(a[i])); }
+    return '{' + out.join(', ') + '}';
+  }
+  function pnum(v) {
+    var s = fmt(v);
+    return v < 0 ? '(' + s + ')' : s;
+  }
+  var SUP = { '0': '\u2070', '1': '\u00b9', '2': '\u00b2', '3': '\u00b3', '4': '\u2074', '5': '\u2075', '6': '\u2076', '7': '\u2077', '8': '\u2078', '9': '\u2079' };
+  function supNum(d) {
+    var s = String(d), out = '', i;
+    for (i = 0; i < s.length; i++) { out += (SUP[s.charAt(i)] || s.charAt(i)); }
+    return out;
+  }
+  function monoStr(c, deg) {
+    var a = Math.abs(c);
+    var num = (Math.abs(a - 1) < 1e-9) ? '' : fmt(a);
+    var z = deg === 0 ? '' : 'z\u207b' + supNum(deg);
+    var body = num + z;
+    if (body === '') { body = '1'; }
+    return (c < 0 ? MIN : '') + body;
+  }
+  function polyStr(terms) {
+    var out = '', first = true, i;
+    for (i = 0; i < terms.length; i++) {
+      var c = terms[i].c, d = terms[i].deg;
+      if (!c) { continue; }
+      var body = monoStr(Math.abs(c), d);
+      if (first) { out += (c < 0 ? MIN : '') + body; first = false; }
+      else { out += ' ' + (c < 0 ? MIN : '+') + ' ' + body; }
+    }
+    return out === '' ? '0' : out;
+  }
+  function termsOf(arr, off) {
+    var out = [], i;
+    for (i = 0; i < arr.length; i++) { out.push({ c: arr[i], deg: (off || 0) + i }); }
+    return out;
+  }
+
+  /* ---------- 序列运算 ---------- */
+  function conv(a, b) {
+    var out = [], i, j, len = a.length + b.length - 1;
+    for (i = 0; i < len; i++) { out.push(0); }
+    for (i = 0; i < a.length; i++) {
+      for (j = 0; j < b.length; j++) { out[i + j] += a[i] * b[j]; }
+    }
+    return out;
+  }
+  function addSeq(a, b) {
+    var len = Math.max(a.length, b.length), out = [], i;
+    for (i = 0; i < len; i++) { out.push((a[i] || 0) + (b[i] || 0)); }
+    return out;
+  }
+
+  /* ---------- 画图小工具 ---------- */
+  function linMap(d0, d1, p0, p1) {
+    if (Math.abs(d1 - d0) < 1e-12) { d1 = d0 + 1; }
+    return function (v) { return p0 + (v - d0) / (d1 - d0) * (p1 - p0); };
+  }
+  function mkAx(box, xmin, xmax, vlo, vhi) {
+    if (Math.abs(vhi - vlo) < 1e-12) { vhi = vlo + 1; }
+    return {
+      X: linMap(xmin - 0.6, xmax + 0.6, box.l, box.r),
+      Y: linMap(vhi, vlo, box.t, box.b),
+      box: box, xmin: xmin, xmax: xmax, vlo: vlo, vhi: vhi
+    };
+  }
+  function vrange(vals) {
+    var lo = 0, hi = 0, i, v;
+    for (i = 0; i < vals.length; i++) {
+      v = vals[i];
+      if (v < lo) { lo = v; }
+      if (v > hi) { hi = v; }
+    }
+    if (hi - lo < 1e-12) { hi = lo + 1; }
+    var pad = (hi - lo) * 0.2;
+    return [lo < 0 ? lo - pad : 0, hi > 0 ? hi + pad : 0];
+  }
+  function axisLine(P, ax) {
+    var ctx = P.ctx, b = ax.box;
+    ctx.save();
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(b.l, ax.Y(0));
+    ctx.lineTo(b.r, ax.Y(0));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(b.l, b.t);
+    ctx.lineTo(b.l, b.b);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function ticks(P, ax) {
+    var ctx = P.ctx, b = ax.box, k;
+    ctx.save();
+    ctx.font = '11px ' + FONT;
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (k = ax.xmin; k <= ax.xmax; k++) {
+      ctx.fillText(String(k).replace('-', MIN), ax.X(k), b.b + 5);
+    }
+    ctx.restore();
+  }
+  function stemAt(P, ax, xk, v, color, r) {
+    var ctx = P.ctx, X = ax.X(xk), y0 = ax.Y(0), y1 = ax.Y(v);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(X, y0);
+    ctx.lineTo(X, y1);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(X, y1, r || 3.4, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  function label(P, txt, x, y, color, align, base) {
+    var ctx = P.ctx;
+    ctx.save();
+    ctx.font = '11px ' + FONT;
+    ctx.fillStyle = color || col('--muted');
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = base || 'bottom';
+    ctx.fillText(txt, x, y);
+    ctx.restore();
+  }
+
+  /* ---------- ① 卷积和图示器 ---------- */
+  var A_PAIRS = [
+    { x: [1, 2], h: [3, 2, 1] },
+    { x: [2, -1, 1], h: [1, 2, -1] }
+  ];
+  var A = { p: 0, n: 0 };
+
+  function A_pair() { return A_PAIRS[A.p] || A_PAIRS[0]; }
+  function A_y() { var pr = A_pair(); return conv(pr.x, pr.h); }
+
+  function A_terms(n) {
+    var pr = A_pair(), x = pr.x, h = pr.h;
+    var out = [], k, j;
+    for (k = 0; k < h.length; k++) {
+      j = n - k;
+      if (j >= 0 && j < x.length && h[k] !== 0 && x[j] !== 0) {
+        out.push({ k: k, j: j, v: h[k] * x[j], hv: h[k], xv: x[j] });
+      }
+    }
+    return out;
+  }
+
+  function A_draw() {
+    var P = prep($('cv-a'), 340);
+    if (!P) { return; }
+    var pr = A_pair(), x = pr.x, h = pr.h, n = A.n;
+    var NX = x.length, NH = h.length;
+    var kMin = Math.min(0, -(NX - 1)) - 1;
+    var kMax = (NX + NH - 2) + 1;
+    var topB = { l: 34, r: P.w - 12, t: 24, b: 176 };
+    var botB = { l: 34, r: P.w - 12, t: 218, b: P.h - 30 };
+    var hvals = [], xvals = [], prods = [], sum = 0, k, i, hv, xv, j;
+
+    for (k = kMin; k <= kMax; k++) {
+      hv = (k >= 0 && k < NH) ? h[k] : 0;
+      j = n - k;
+      xv = (j >= 0 && j < NX) ? x[j] : 0;
+      if (hv) { hvals.push(hv); }
+      if (xv) { xvals.push(xv); }
+      if (hv && xv) {
+        prods.push({ k: k, v: hv * xv });
+        sum += hv * xv;
+      }
+    }
+
+    var r1 = vrange(hvals.concat(xvals));
+    var ax = mkAx(topB, kMin, kMax, r1[0], r1[1]);
+    var ctx = P.ctx;
+    var step = ax.X(1) - ax.X(0);
+
+    for (i = 0; i < prods.length; i++) {
+      ctx.fillStyle = col('--chip');
+      ctx.fillRect(ax.X(prods[i].k) - step / 2, topB.t, step, topB.b - topB.t);
+    }
+    axisLine(P, ax);
+    ticks(P, ax);
+
+    for (k = kMin; k <= kMax; k++) {
+      hv = (k >= 0 && k < NH) ? h[k] : 0;
+      xv = (n - k >= 0 && n - k < NX) ? x[n - k] : 0;
+      if (hv) {
+        stemAt(P, ax, k - 0.16, hv, col('--accent'));
+        label(P, fmt(hv), ax.X(k) - 4, ax.Y(hv) + (hv >= 0 ? -7 : 7), col('--accent'), 'right', hv >= 0 ? 'bottom' : 'top');
+      }
+      if (xv) {
+        stemAt(P, ax, k + 0.16, xv, col('--accent2'));
+        label(P, fmt(xv), ax.X(k) + 4, ax.Y(xv) + (xv >= 0 ? -7 : 7), col('--accent2'), 'left', xv >= 0 ? 'bottom' : 'top');
+      }
+    }
+
+    var pv = [], pmin = 0, pmax = 0;
+    for (i = 0; i < prods.length; i++) {
+      pv.push(prods[i].v);
+      if (prods[i].v < pmin) { pmin = prods[i].v; }
+      if (prods[i].v > pmax) { pmax = prods[i].v; }
+    }
+    var pspan = (pmax - pmin) || 1;
+    var r2 = [pmin < 0 ? pmin - pspan * 0.4 : 0, pmax > 0 ? pmax + pspan * 0.4 : 0];
+    var ax2 = mkAx(botB, kMin, kMax, r2[0], r2[1]);
+    axisLine(P, ax2);
+    ticks(P, ax2);
+    for (i = 0; i < prods.length; i++) {
+      var prd = prods[i];
+      var y0 = ax2.Y(0), y1 = ax2.Y(prd.v);
+      var bh = Math.abs(y1 - y0);
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.fillStyle = col('--accent');
+      ctx.fillRect(ax2.X(prd.k) - step * 0.28, Math.min(y0, y1), step * 0.56, bh < 1 ? 1 : bh);
+      ctx.restore();
+      var lly = prd.v >= 0 ? (y1 - 5) : (y1 + 5);
+      var lbase = prd.v >= 0 ? 'bottom' : 'top';
+      if (lly > botB.b - 2) { lly = botB.b - 2; lbase = 'bottom'; }
+      if (lly < botB.t + 12) { lly = botB.t + 12; lbase = 'top'; }
+      label(P, fmt(prd.v), ax2.X(prd.k), lly, col('--fg'), 'center', lbase);
+    }
+
+    label(P, 'h[k]', topB.l + 2, 15, col('--accent'), 'left', 'bottom');
+    label(P, 'x[n\u2212k]', topB.l + 42, 15, col('--accent2'), 'left', 'bottom');
+    label(P, '乘积 h[k]\u00b7x[n\u2212k]', botB.l + 2, botB.t - 9, col('--muted'), 'left', 'bottom');
+    label(P, '\u03a3 = y[' + n + '] = ' + fmt(sum), botB.r, botB.t - 9, col('--accent'), 'right', 'bottom');
+    if (!prods.length) {
+      label(P, '没有重叠：y[' + n + '] = 0', botB.l + 2, botB.t + 14, col('--warn'), 'left', 'top');
+    }
+  }
+
+  function A_drawY() {
+    var P = prep($('cv-a-y'), 158);
+    if (!P) { return; }
+    var pr = A_pair(), y = A_y(), NT = y.length;
+    var x = pr.x, h = pr.h;
+    var box = { l: 34, r: P.w - 14, t: 28, b: P.h - 28 };
+    var r = vrange(y);
+    var ax = mkAx(box, 0, NT - 1, r[0], r[1]);
+    var ctx = P.ctx, i;
+    var step = ax.X(1) - ax.X(0);
+
+    ctx.save();
+    ctx.fillStyle = col('--chip');
+    ctx.fillRect(ax.X(A.n) - step / 2, box.t, step, box.b - box.t);
+    ctx.restore();
+    axisLine(P, ax);
+    ticks(P, ax);
+
+    for (i = 0; i < NT; i++) {
+      var done = i <= A.n;
+      ctx.save();
+      ctx.globalAlpha = done ? 1 : 0.32;
+      stemAt(P, ax, i, y[i], done ? col('--accent') : col('--muted'));
+      label(P, fmt(y[i]), ax.X(i), ax.Y(y[i]) + (y[i] >= 0 ? -7 : 7), done ? col('--accent') : col('--muted'), 'center', y[i] >= 0 ? 'bottom' : 'top');
+      ctx.restore();
+    }
+    label(P, 'y[n]', box.l + 3, box.t - 8, col('--accent'), 'left', 'bottom');
+    label(P, '长度 M+N\u22121 = ' + x.length + '+' + h.length + '\u22121 = ' + NT, box.r, box.t - 8, col('--muted'), 'right', 'bottom');
+    label(P, 'n = ' + A.n + ' \u2192 y = ' + fmt(y[A.n]), box.l + 3, box.t + 10, col('--fg'), 'left', 'top');
+  }
+
+  function A_update() {
+    var pr = A_pair(), x = pr.x, h = pr.h, y = A_y(), n = A.n;
+    var terms = A_terms(n), sum = 0, i;
+    var sym = [], num = [];
+    for (i = 0; i < terms.length; i++) {
+      sum += terms[i].v;
+      sym.push('h[' + terms[i].k + ']\u00b7x[' + terms[i].j + ']');
+      num.push(pnum(terms[i].hv) + '\u00b7' + pnum(terms[i].xv));
+    }
+    if (terms.length) {
+      $('calc-a').textContent = 'y[' + n + '] = ' + sym.join(' + ') + ' = ' + num.join(' + ') + ' = ' + fmt(sum);
+    } else {
+      $('calc-a').textContent = 'y[' + n + '] = 0\uff08h[k] \u4e0e x[n\u2212k] \u7684\u975e\u96f6\u8303\u56f4\u4e0d\u76f8\u4ea4\uff0c\u6ca1\u6709\u4ea7\u751f\u4efb\u4f55\u4e58\u79ef\u9879\uff09';
+    }
+    var ks = [];
+    for (i = 0; i < terms.length; i++) { ks.push(String(terms[i].k).replace('-', MIN)); }
+    $('ro-a-k').textContent = ks.length ? ('k = ' + ks.join(', ')) : '\u2014';
+    $('ro-a-y').textContent = fmt(y[n]);
+    $('v-a-n').textContent = 'n = ' + n;
+    $('ro-a-len').textContent = x.length + '+' + h.length + '\u22121 = ' + y.length + '\uff0cn \u4ece 0 \u5230 ' + (y.length - 1);
+    $('cap-a-y').textContent = '\u5df2\u7b97\u51fa\u7684\u6837\u70b9\u4eae\u8d77\uff1a\u62d6\u5230 n = ' + (y.length - 1) + ' \u65f6 ' + y.length + ' \u4e2a\u6837\u70b9\u5168\u4eae\uff0cy = ' + seqTxt(y) + '\u3002';
+  }
+
+  /* ---------- ② 列表法与多项式乘法 ---------- */
+  var B = { p: 0, kind: 'row', idx: 0, rows: [], cells: [], sums: [], groups: [], coefs: [] };
+
+  function B_pair() { return A_PAIRS[B.p] || A_PAIRS[0]; }
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (txt !== undefined && txt !== null) { e.textContent = txt; }
+    return e;
+  }
+
+  function B_build() {
+    var pr = B_pair(), x = pr.x, h = pr.h;
+    var NX = x.length, NH = h.length, NT = NX + NH - 1;
+    var y = conv(x, h);
+    var wrap = $('b-table'), n, j, k;
+    wrap.innerHTML = '';
+    B.rows = []; B.cells = []; B.sums = []; B.groups = []; B.coefs = [];
+
+    var table = el('table');
+    var thead = el('thead'), trh = el('tr');
+    var th0 = el('th', 'l', '\u884c \uff3c \u5217 n');
+    trh.appendChild(th0);
+    for (n = 0; n < NT; n++) { trh.appendChild(el('th', null, String(n))); }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    var tbody = el('tbody');
+    for (j = 0; j < NH; j++) {
+      var row = el('tr');
+      var rh = el('th', 'l', 'h[' + j + ']\u00b7x[n' + (j ? '\u2212' + j : '') + ']');
+      row.appendChild(rh);
+      for (n = 0; n < NT; n++) {
+        k = n - j;
+        var td = el('td');
+        if (k >= 0 && k < NX) {
+          td.className = 'cell';
+          td.textContent = fmt(h[j] * x[k]);
+          td.setAttribute('data-n', String(n));
+          td.setAttribute('data-j', String(j));
+          (function (nn) {
+            td.addEventListener('click', function (ev) {
+              if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+              B_select({ kind: 'diag', idx: nn });
+            });
+          })(n);
+          B.cells.push({ el: td, n: n, j: j, v: h[j] * x[k] });
+        } else {
+          td.className = 'blank';
+          td.textContent = '\u00b7';
+        }
+        row.appendChild(td);
+      }
+      (function (jj) {
+        rh.addEventListener('click', function (ev) {
+          if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+          B_select({ kind: 'row', idx: jj });
+        });
+        row.addEventListener('click', function () { B_select({ kind: 'row', idx: jj }); });
+      })(j);
+      tbody.appendChild(row);
+      B.rows.push(row);
+    }
+
+    var srow = el('tr', 'sumrow');
+    srow.appendChild(el('th', 'l', '\u6309\u5217\u76f8\u52a0 y[n]'));
+    for (n = 0; n < NT; n++) {
+      var sd = el('td', 'sumcell', fmt(y[n]));
+      (function (nn) {
+        sd.addEventListener('click', function (ev) {
+          if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+          B_select({ kind: 'diag', idx: nn });
+        });
+      })(n);
+      srow.appendChild(sd);
+      B.sums.push(sd);
+    }
+    tbody.appendChild(srow);
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+
+    var poly = $('b-poly');
+    poly.innerHTML = '';
+    poly.appendChild(el('div', 'polyline head', 'X(z) = \u03a3 x[k]z\u207b\u1d4f = ' + polyStr(termsOf(x, 0))));
+    poly.appendChild(el('div', 'polyline head', 'H(z) = \u03a3 h[k]z\u207b\u1d4f = ' + polyStr(termsOf(h, 0))));
+
+    for (j = 0; j < NH; j++) {
+      var line = el('div', 'polyline');
+      var gterms = [], kk;
+      for (kk = 0; kk < NX; kk++) { gterms.push({ c: h[j] * x[kk], deg: j + kk }); }
+      line.textContent = 'H(z) \u7684 z' + (j === 0 ? '\u2070' : '\u207b' + supNum(j)) + ' \u9879 ' + fmt(h[j]) + ' \u00d7 (' + polyStr(termsOf(x, 0)) + ') = ' + polyStr(gterms);
+      (function (jj) {
+        line.addEventListener('click', function () { B_select({ kind: 'row', idx: jj }); });
+      })(j);
+      poly.appendChild(line);
+      B.groups.push(line);
+    }
+
+    var res = el('div', 'polyline result');
+    res.appendChild(el('span', null, 'Y(z) = '));
+    var first = true;
+    for (n = 0; n < NT; n++) {
+      var c = y[n];
+      if (!c) { B.coefs[n] = null; continue; }
+      var t = el('span', 'polycoef');
+      t.textContent = (first ? (c < 0 ? MIN : '') : (' ' + (c < 0 ? MIN : '+') + ' ')) + monoStr(Math.abs(c), n);
+      t.setAttribute('data-n', String(n));
+      (function (nn) {
+        t.addEventListener('click', function (ev) {
+          if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+          B_select({ kind: 'diag', idx: nn });
+        });
+      })(n);
+      res.appendChild(t);
+      B.coefs[n] = t;
+      first = false;
+    }
+    poly.appendChild(res);
+
+    $('b-len').textContent = '\u957f\u5ea6 M+N\u22121 = ' + NX + '+' + NH + '\u22121 = ' + NT + '\uff1b\u5217 0 \u5230 ' + (NT - 1) + ' \u5c31\u662f\u8f93\u51fa\u7684\u4e0b\u6807 0 \u5230 ' + (NT - 1) + '\uff0c\u6309\u5217\u76f8\u52a0\u5f97 y = ' + seqTxt(y) + '\u3002';
+    B_select({ kind: 'row', idx: 0 });
+  }
+
+  function B_select(sel) {
+    B.kind = sel.kind;
+    B.idx = sel.idx;
+    B_highlight();
+  }
+
+  function B_highlight() {
+    var i;
+    for (i = 0; i < B.rows.length; i++) { B.rows[i].classList.remove('hi'); }
+    for (i = 0; i < B.cells.length; i++) { B.cells[i].el.classList.remove('hi'); }
+    for (i = 0; i < B.sums.length; i++) { B.sums[i].classList.remove('hi'); }
+    for (i = 0; i < B.groups.length; i++) { B.groups[i].classList.remove('hi'); }
+    for (i = 0; i < B.coefs.length; i++) { if (B.coefs[i]) { B.coefs[i].classList.remove('hi'); } }
+
+    var pr = B_pair(), x = pr.x, h = pr.h;
+    if (B.kind === 'row') {
+      var j = B.idx;
+      B.rows[j].classList.add('hi');
+      B.groups[j].classList.add('hi');
+      $('b-note').textContent = '\u7b2c ' + j + ' \u884c\uff1ah[' + j + '] = ' + fmt(h[j]) + ' \u4e58\u904d\u6574\u6761 x\uff0c\u6574\u884c\u53f3\u79fb ' + j + ' \u683c\uff1b\u53f3\u8fb9\u9ad8\u4eae\u7684\u662f\u5b83\u5728\u591a\u9879\u5f0f\u91cc\u7684\u90a3\u4e00\u7ec4\uff0c\u4e24\u8fb9\u7684\u6570\u9010\u9879\u76f8\u540c\u3002';
+    } else {
+      var n = B.idx, terms = [], k;
+      for (k = 0; k < h.length; k++) {
+        var kk = n - k;
+        if (kk >= 0 && kk < x.length && h[k] !== 0 && x[kk] !== 0) {
+          terms.push('h[' + k + ']\u00b7x[' + kk + '] = ' + fmt(h[k] * x[kk]));
+        }
+      }
+      for (i = 0; i < B.cells.length; i++) {
+        if (B.cells[i].n === n) { B.cells[i].el.classList.add('hi'); }
+      }
+      B.sums[n].classList.add('hi');
+      if (B.coefs[n]) { B.coefs[n].classList.add('hi'); }
+      $('b-note').textContent = '\u7b2c ' + n + ' \u5217\uff1a\u52a0\u51fa y[' + n + '] \u7684\u90a3\u6761\u659c\u7ebf\u4e0a\u53ea\u6709\u8fd9\u51e0\u9879\uff08' + (terms.length ? terms.join('\uff0c') : '\u65e0') + '\uff09\uff0c\u5b83\u4eec\u52a0\u51fa y[' + n + ']\uff1b\u53f3\u8fb9 Y(z) \u91cc\u7684\u90a3\u4e00\u9879\u5c31\u662f\u5b83\u3002';
+    }
+  }
+
+  /* ---------- ③ 级联与并联 ---------- */
+  var C_H = [[1, 2], [1, -1], [1, 1]];
+  var C = { h1: 0, h2: 1, mode: 'serial', msg: '' };
+
+  function C_pair() {
+    return { a: C_H[C.h1] || C_H[0], b: C_H[C.h2] || C_H[0] };
+  }
+  function C_calc() {
+    var pr = C_pair();
+    return { ser: conv(pr.a, pr.b), par: addSeq(pr.a, pr.b), a: pr.a, b: pr.b };
+  }
+
+  function C_draw() {
+    var P = prep($('cv-c'), 180);
+    if (!P) { return; }
+    var d = C_calc();
+    var cur = C.mode === 'serial' ? d.ser : d.par;
+    var oth = C.mode === 'serial' ? d.par : d.ser;
+    var NT = Math.max(cur.length, oth.length);
+    var box = { l: 34, r: P.w - 12, t: 30, b: P.h - 30 };
+    var all = cur.concat(oth);
+    var r = vrange(all);
+    var ax = mkAx(box, 0, NT - 1, r[0], r[1]);
+    var ctx = P.ctx, i;
+    var step = ax.X(1) - ax.X(0);
+
+    axisLine(P, ax);
+    ticks(P, ax);
+    for (i = 0; i < oth.length; i++) {
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      stemAt(P, ax, i + 0.18, oth[i], col('--muted'));
+      ctx.restore();
+    }
+    for (i = 0; i < cur.length; i++) {
+      stemAt(P, ax, i - 0.12, cur[i], col('--accent'));
+      label(P, fmt(cur[i]), ax.X(i - 0.12), ax.Y(cur[i]) - 7, col('--accent'));
+    }
+    label(P, C.mode === 'serial' ? '\u4e32\uff1ah\u2081*h\u2082' : '\u5e76\uff1ah\u2081+h\u2082', box.l + 3, box.t - 8, col('--accent'), 'left', 'bottom');
+    label(P, '\u6de1\u8272\uff1a' + (C.mode === 'serial' ? '\u5e76\u7684 h\u2081+h\u2082' : '\u4e32\u7684 h\u2081*h\u2082'), box.r, box.t - 8, col('--muted'), 'right', 'bottom');
+    label(P, '\u957f\u5ea6 ' + (C.mode === 'serial' ? (d.a.length + '+' + d.b.length + '\u22121 = ' + cur.length) : cur.length + '\uff08\u4e0e h\u2081\u3001h\u2082 \u540c\u957f\uff09'), box.l + 3, box.t + 10, col('--fg'), 'left', 'top');
+  }
+
+  function C_update() {
+    var d = C_calc();
+    $('ro-c-ser').textContent = seqTxt(d.ser);
+    $('ro-c-par').textContent = seqTxt(d.par);
+    $('calc-c').textContent = 'h\u2081 = ' + seqTxt(d.a) + '\uff0ch\u2082 = ' + seqTxt(d.b) + '\uff1b\u4e32\uff1ah\u2081*h\u2082 = ' + seqTxt(d.ser) + '\uff08\u957f\u5ea6 ' + d.a.length + '+' + d.b.length + '\u22121 = ' + d.ser.length + '\uff09\uff1b\u5e76\uff1ah\u2081+h\u2082 = ' + seqTxt(d.par) + '\uff08\u957f\u5ea6 ' + d.par.length + '\uff0c\u53d6\u4e24\u8005\u4e2d\u957f\u7684\u90a3\u4e2a\uff09\u3002';
+    var v = $('ver-c');
+    if (C.msg) {
+      v.textContent = C.msg;
+      v.className = 'verdict ok';
+    } else {
+      v.textContent = '\u5f53\u524d\u6309\u300c' + (C.mode === 'serial' ? '\u4e32\uff08\u5377\u79ef\uff09' : '\u5e76\uff08\u76f8\u52a0\uff09') + '\u300d\u770b\u7b49\u6548 h\uff1b\u70b9\u4e0a\u9762\u7684\u300c\u4ea4\u6362 h\u2081 \u2194 h\u2082\u300d\u9a8c\u4e00\u4e0b\u987a\u5e8f\u53ef\u4e0d\u53ef\u6362\u3002';
+      v.className = 'verdict';
+    }
+    $('cap-c').textContent = '\u5b9e\u8272\u662f\u5f53\u524d\u63a5\u6cd5\u7684\u7b49\u6548 h\uff08' + (C.mode === 'serial' ? '\u4e32\uff1a\u5377\u79ef' : '\u5e76\uff1a\u76f8\u52a0') + '\uff0c' + seqTxt(C.mode === 'serial' ? d.ser : d.par) + '\uff09\uff1b\u6de1\u8272\u662f\u53e6\u4e00\u79cd\u63a5\u6cd5\u3002';
+    $('c-serial').setAttribute('aria-pressed', C.mode === 'serial' ? 'true' : 'false');
+    $('c-parallel').setAttribute('aria-pressed', C.mode === 'parallel' ? 'true' : 'false');
+  }
+
+  /* ---------- ④ 差分方程 → h[n] ---------- */
+  var D_EQ = [
+    {
+      head: ['n', 'x[n]', 'x[n\u22121]', 'h[n] = x[n] \u2212 0.5x[n\u22121]'],
+      rows: [
+        ['\u22121', '0', '0', '0\uff08\u521d\u59cb\u677e\u5f1b\uff1an < 0 \u65f6 h = 0\uff09'],
+        ['0', '1', '0', '1 \u2212 0.5\u00b70 = 1'],
+        ['1', '0', '1', '0 \u2212 0.5\u00b71 = \u22120.5'],
+        ['2', '0', '0', '0 \u2212 0 = 0'],
+        ['3', '0', '0', '0']
+      ],
+      calc: 'h[n] \u524d\u51e0\u9879\uff1ah[0] = 1\u3001h[1] = \u22120.5\uff0c\u4e4b\u540e\u5168\u4e3a 0\uff1b\u95ed\u5f0f h[n] = \u03b4[n] \u2212 0.5\u03b4[n\u22121]\uff08\u53ea\u6709\u4e24\u4e2a\u6837\u70b9\uff09\u3002',
+      kv: [
+        ['\u56e0\u679c', '\u2713 h[n] \u53ea\u5728 n = 0, 1 \u5904\u975e\u96f6\uff0cn < 0 \u5904\u5168\u4e3a 0'],
+        ['\u7a33\u5b9a', '\u2713 \u03a3|h[n]| = 1 + 0.5 = 1.5 < \u221e'],
+        ['\u7c7b\u578b', 'FIR\uff08\u975e\u9012\u5f52\uff0ch \u6709\u9650\u957f\uff09'],
+        ['h \u5224\u636e', '\u53ef\u7528\uff08\u7ebf\u6027 \u2713\u3001\u65f6\u4e0d\u53d8 \u2713\uff09']
+      ]
+    },
+    {
+      head: ['n', 'h[n\u22121]', 'x[n]', 'h[n] = 0.8h[n\u22121] + x[n]'],
+      rows: [
+        ['\u22121', '0', '0', '0\uff08\u521d\u59cb\u677e\u5f1b\uff09'],
+        ['0', '0', '1', '0.8\u00b70 + 1 = 1'],
+        ['1', '1', '0', '0.8\u00b71 + 0 = 0.8'],
+        ['2', '0.8', '0', '0.8\u00b70.8 = 0.64'],
+        ['3', '0.64', '0', '0.8\u00b70.64 = 0.512']
+      ],
+      calc: 'h[n] \u524d\u51e0\u9879\uff1a1, 0.8, 0.64, 0.512, \u2026\uff1b\u95ed\u5f0f h[n] = 0.8\u207f \u03bc[n]\uff08\u8f93\u51fa\u53cd\u9988\u628a\u5f71\u54cd\u4e00\u76f4\u5e26\u4e0b\u53bb\uff09\u3002',
+      kv: [
+        ['\u56e0\u679c', '\u2713 \u652f\u6491 n \u2265 0\uff0c\u9012\u5f52\u53ea\u5f80\u56de\u770b'],
+        ['\u7a33\u5b9a', '\u2713 \u03a3|h[n]| = 1/(1\u22120.8) = 5 < \u221e'],
+        ['\u7c7b\u578b', 'IIR\uff08\u9012\u5f52\uff0ch \u65e0\u9650\u957f\uff09'],
+        ['h \u5224\u636e', '\u53ef\u7528\uff08\u7ebf\u6027 \u2713\u3001\u65f6\u4e0d\u53d8 \u2713\uff09']
+      ]
+    },
+    {
+      head: ['n', 'x[n]', 'h[n] = x[n] \u2212 4\uff08\u786c\u5957\uff09'],
+      rows: [
+        ['\u22121', '0', '0 \u2212 4 = \u22124\u2190 \u8fd9\u91cc\u5df2\u7ecf\u51fa\u95ee\u9898'],
+        ['0', '1', '1 \u2212 4 = \u22123'],
+        ['1', '0', '0 \u2212 4 = \u22124'],
+        ['2', '0', '\u22124']
+      ],
+      calc: '\u786c\u5957 h = T{\u03b4}\uff1ah[n] = \u03b4[n] \u2212 4\uff0c\u4e8e\u662f h[\u22121] = \u22124\u3001h[0] = \u22123\u3001h[1] = h[2] = \u22124\u3002\u8fd9\u6761 h \u4e0d\u80fd\u7528\u6765\u63cf\u8ff0\u8fd9\u4e2a\u7cfb\u7edf\u3002',
+      warn: '\u8fd9\u4e2a\u7cfb\u7edf\u975e\u7ebf\u6027\uff0c\u6240\u4ee5 h[n] \u7684\u5224\u636e\u4e0d\u6210\u7acb\u3002\u786c\u5957\u4f1a\u5f97\u5230\u4e24\u4e2a\u9519\u7ed3\u8bba\uff1ah[\u22121] = \u22124 \u2260 0 \u4f1a\u5224\u6210\u975e\u56e0\u679c\uff1b\u03a3|h| \u53d1\u6563\u4f1a\u5224\u6210\u4e0d\u7a33\u5b9a\u3002\u6309\u5b9a\u4e49\u5219\u662f\u56e0\u679c\u4e14\u7a33\u5b9a\uff08\u89c1\u4e0a\u9762\u4e24\u884c\uff09\u3002',
+      kv: [
+        ['\u7ebf\u6027', '\u2717 T{ax\u2081+bx\u2082} = ax\u2081+bx\u2082 \u2212 4\uff0c\u800c ay\u2081+by\u2082 = ax\u2081+bx\u2082 \u2212 4(a+b)\uff0c\u5dee (a+b\u22121)'],
+        ['\u65f6\u4e0d\u53d8', '\u2713 \u5e38\u6570\u9879 \u22124 \u4e0d\u53d8\uff0c\u8f93\u5165\u5ef6\u8fdf\u51e0\u62cd\u8f93\u51fa\u5c31\u5ef6\u8fdf\u51e0\u62cd'],
+        ['\u56e0\u679c', '\u2713 \u53ea\u7528 x[n]\uff08\u6309\u5b9a\u4e49\uff09'],
+        ['\u7a33\u5b9a', '\u2713 |x| \u2264 Bx \u65f6 |y| \u2264 Bx + 4\uff08\u6309\u5b9a\u4e49\uff09'],
+        ['h \u5224\u636e', '\u2717 \u4e0d\u53ef\u7528\uff1a\u786c\u5957\u4f1a\u5f97\u51fa\u4e0e\u5b9a\u4e49\u76f8\u53cd\u7684\u7ed3\u8bba']
+      ]
+    },
+    {
+      head: ['n', 'x[n]', 'h[n] = n\u00b7x[n]\uff08\u786c\u5957\uff09'],
+      rows: [
+        ['0', '1', '0\u00b71 = 0'],
+        ['1', '0', '1\u00b70 = 0'],
+        ['2', '0', '2\u00b70 = 0'],
+        ['3', '0', '3\u00b70 = 0']
+      ],
+      calc: 'h[n] = n\u03b4[n]\uff1an \u2260 0 \u65f6 \u03b4[n] = 0\uff0cn = 0 \u65f6\u56e0\u5b50 n = 0\uff0c\u6240\u4ee5 h[n] \u6052\u4e3a 0\u3002',
+      warn: '\u8fd9\u4e2a\u7cfb\u7edf\u7ebf\u6027\u4f46\u65f6\u53d8\uff0c\u4e5f\u4e0d\u662f LTI\u3002h[n] \u6052\u4e3a 0 \u8ba9 \u03a3 x[k]h[n\u2212k] \u6052\u4e3a 0\uff0c\u4e0e\u771f\u5b9e\u8f93\u51fa n\u00b7x[n] \u5bf9\u4e0d\u4e0a\uff1b\u786c\u5957 \u03a3|h| = 0 \u8fd8\u4f1a\u628a\u5b83\u5224\u6210\u7a33\u5b9a\u3002',
+      kv: [
+        ['\u7ebf\u6027', '\u2713 T{ax\u2081+bx\u2082} = n(ax\u2081+bx\u2082) = aT{x\u2081}+bT{x\u2082}'],
+        ['\u65f6\u4e0d\u53d8', '\u2717 y_D[n] = n\u00b7x[n\u2212n\u2080]\uff0c\u800c y[n\u2212n\u2080] = (n\u2212n\u2080)x[n\u2212n\u2080]\uff0c\u5dee n\u2080'],
+        ['\u56e0\u679c', '\u2713 \u53ea\u7528 x[n]'],
+        ['\u7a33\u5b9a', '\u2717 \u53d6 x[n] = \u03bc[n] \u6709\u754c\uff0cy[n] = n\u03bc[n] \u65e0\u754c'],
+        ['h \u5224\u636e', '\u2717 \u4e0d\u53ef\u7528\uff1a\u7ebf\u6027\u4e0d\u591f\uff0c\u8fd8\u5dee\u65f6\u4e0d\u53d8']
+      ]
+    }
+  ];
+  var D = { eq: 0 };
+
+  function D_update() {
+    var q = D_EQ[D.eq];
+    var wrap = $('d-rec');
+    wrap.innerHTML = '';
+    var table = el('table');
+    var thead = el('thead'), trh = el('tr'), i, j;
+    for (i = 0; i < q.head.length; i++) {
+      var th = el('th', i === 0 ? 'l' : null, q.head[i]);
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    for (i = 0; i < q.rows.length; i++) {
+      var tr = el('tr');
+      for (j = 0; j < q.rows[i].length; j++) {
+        tr.appendChild(el(j === 0 ? 'th' : 'td', j === 0 ? 'l' : null, q.rows[i][j]));
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+
+    $('d-h').textContent = q.calc;
+    var kv = $('d-kv');
+    kv.innerHTML = '';
+    for (i = 0; i < q.kv.length; i++) {
+      kv.appendChild(el('div', 'k', q.kv[i][0]));
+      kv.appendChild(el('div', 'v', q.kv[i][1]));
+    }
+    var warn = $('d-warn');
+    if (q.warn) {
+      warn.hidden = false;
+      $('d-warn-text').textContent = q.warn;
+    } else {
+      warn.hidden = true;
+      $('d-warn-text').textContent = '';
+    }
+  }
+
+  function D_fam() {
+    var a = parseFloat($('in-d-a').value);
+    var n0 = parseInt($('in-d-n0').value, 10);
+    if (!isFinite(a)) { a = 3; }
+    if (!isFinite(n0)) { n0 = 0; }
+    var nMin = -(n0 + 8), nMax = 2;
+    var P = prep($('cv-da'), 200);
+    if (P) {
+      var vals = [], n;
+      for (n = nMin; n <= nMax; n++) {
+        vals.push(n <= -n0 ? Math.pow(a, n) : 0);
+      }
+      var r = vrange(vals);
+      var box = { l: 38, r: P.w - 12, t: 30, b: P.h - 42 };
+      var ax = mkAx(box, nMin, nMax, r[0], r[1]);
+      var ctx = P.ctx;
+      axisLine(P, ax);
+      ticks(P, ax);
+      ctx.save();
+      ctx.fillStyle = col('--chip');
+      ctx.fillRect(ax.X(-n0 + 0.5), box.t, ax.X(nMax + 0.6) - ax.X(-n0 + 0.5), box.b - box.t);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = col('--accent2');
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ax.X(-n0 + 0.5), box.t);
+      ctx.lineTo(ax.X(-n0 + 0.5), box.b);
+      ctx.stroke();
+      ctx.restore();
+      var step = ax.X(1) - ax.X(0);
+      var showVals = step >= 30;
+      for (n = nMin; n <= nMax; n++) {
+        var v = n <= -n0 ? Math.pow(a, n) : 0;
+        if (v !== 0) { stemAt(P, ax, n, v, col('--accent')); }
+        if (showVals && v !== 0 && v >= 0.01) {
+          label(P, fmt(v, 2), ax.X(n), ax.Y(v) - 7, col('--muted'));
+        }
+      }
+      label(P, 'h[n] = a\u207f \u03bc[\u2212n\u2212n\u2080]', box.l + 3, box.t - 9, col('--accent'), 'left', 'bottom');
+      label(P, '\u865a\u7ebf\uff1a\u652f\u6491\u53f3\u7aef n = \u2212n\u2080', box.l + 2, P.h - 6, col('--accent2'), 'left', 'bottom');
+      label(P, '\u53f3\u8fb9\u5168\u4e3a 0', box.r, box.t - 9, col('--muted'), 'right', 'bottom');
+    }
+
+    var sumFinite = a > 1 + 1e-6;
+    var sumTxt, sumVal = '\u221e';
+    if (sumFinite) {
+      var sv = Math.pow(a, -n0) * a / (a - 1);
+      sumVal = fmt(sv, 3);
+      sumTxt = '\u03a3|h[n]| = \u03a3_{n\u2264\u2212n\u2080} a\u207f = a^(\u2212n\u2080)\u00b7a/(a\u22121) = ' + sumVal + ' < \u221e \u2192 \u7a33\u5b9a';
+    } else {
+      sumTxt = '\u03a3|h[n]| = \u03a3_{n\u2264\u2212n\u2080} a\u207f \u53d1\u6563\uff08|a| \u2264 1 \u65f6 a\u207f \u5728 n \u2192 \u2212\u221e \u4e0d\u8870\u51cf\uff09\u2192 \u4e0d\u7a33\u5b9a';
+    }
+    $('v-d-a').textContent = 'a = ' + fmt(a, 2);
+    $('v-d-n0').textContent = 'n\u2080 = ' + n0;
+    $('ro-da-sup').textContent = 'n \u2264 ' + (n0 === 0 ? '0' : String(-n0).replace('-', MIN));
+    $('ro-da-causal').textContent = '\u975e\u56e0\u679c\uff08n < 0 \u5904\u6709\u975e\u96f6\u6837\u70b9\uff09';
+    $('ro-da-sum').textContent = sumFinite ? ('\u6709\u9650 = ' + sumVal) : '\u53d1\u6563';
+    $('calc-da').textContent = sumTxt + '\uff1b\u56e0\u679c\u770b\u652f\u6491\uff1ah[n] \u5728 n \u2264 ' + (n0 === 0 ? '0' : String(-n0).replace('-', MIN)) + ' \u4e0a\u975e\u96f6\uff0c\u603b\u6709 n < 0 \u7684\u6837\u70b9\uff0c\u6240\u4ee5\u4e0d\u7ba1 a \u53d6\u4ec0\u4e48\u90fd\u975e\u56e0\u679c\u3002';
+    $('cap-da').textContent = 'a = ' + fmt(a, 2) + '\uff0cn\u2080 = ' + n0 + '\uff1a\u652f\u6491\u5230 n = ' + (n0 === 0 ? '0' : String(-n0).replace('-', MIN)) + ' \u4e3a\u6b62\uff1b' + (sumFinite ? '|a| > 1 \u8ba9\u7b49\u6bd4\u7ea7\u6570\u5411\u5de6\u6536\u655b\uff0c\u6240\u4ee5\u7a33\u5b9a\u3002' : '|a| \u2264 1 \u65f6\u5f80\u5de6\u53d1\u6563\uff0c\u4e0d\u7a33\u5b9a\u3002');
+  }
+
+  /* ---------- ⑤ 四性质判定机 ---------- */
+  var E_PROPS = ['\u7ebf\u6027', '\u65f6\u4e0d\u53d8', '\u56e0\u679c', '\u7a33\u5b9a'];
+  var E_SYS = [
+    {
+      name: 'S1', expr: 'y[n] = x[n] + x[n\u22121]', ans: [true, true, true, true],
+      why: '\u7ebf\u6027\uff1a\u7cfb\u6570\u662f\u5e38\u6570\uff0cT{ax\u2081+bx\u2082} = a(x\u2081+x\u2081\u5ef6\u8fdf) + b(\u2026) \u9010\u9879\u62c6\u5f00\u5373\u6210\u7acb\u3002\u65f6\u4e0d\u53d8\uff1a\u8f93\u5165\u5ef6\u8fdf n\u2080\uff0c\u8f93\u51fa\u5c31\u662f (x[n\u2212n\u2080]+x[n\u22121\u2212n\u2080])\uff0c\u4e0e y[n\u2212n\u2080] \u9010\u9879\u76f8\u7b49\u3002\u56e0\u679c\uff1a\u53ea\u7528 n \u4e0e n\u22121 \u7684\u8f93\u5165\u3002\u7a33\u5b9a\uff1ah = {1, 1}\uff0c\u03a3|h| = 2 < \u221e\u3002\u8fd9\u662f LTI\uff0ch \u5224\u636e\u53ef\u7528\u3002'
+    },
+    {
+      name: 'S2', expr: 'y[n] = x[n] + 1', ans: [false, true, true, true],
+      why: '\u975e\u7ebf\u6027\uff1aT{ax\u2081+bx\u2082} = ax\u2081+bx\u2082 + 1\uff0c\u800c ay\u2081+by\u2082 = ax\u2081+bx\u2082 + (a+b)\uff0c\u5dee (a+b\u22121)\uff0c\u53ea\u6709 a+b = 1 \u624d\u76f8\u7b49\u3002\u65f6\u4e0d\u53d8\uff1a\u5e38\u6570\u9879\u4e0d\u52a8\uff0c\u63a8\u8fdf\u8f93\u5165\u5f97\u5230\u540c\u4e00\u4e2a +1\u3002\u56e0\u679c\uff1a\u53ea\u770b x[n]\u3002\u7a33\u5b9a\uff1a|x| \u2264 Bx \u65f6 |y| \u2264 Bx + 1\u3002'
+    },
+    {
+      name: 'S3', expr: 'y[n] = n\u00b7x[n]', ans: [true, false, true, false],
+      why: '\u7ebf\u6027\uff1aT{ax\u2081+bx\u2082} = n(ax\u2081+bx\u2082) = aT{x\u2081}+bT{x\u2082}\u3002\u65f6\u53d8\uff1ay_D[n] = n\u00b7x[n\u2212n\u2080]\uff0c\u800c y[n\u2212n\u2080] = (n\u2212n\u2080)x[n\u2212n\u2080]\uff0c\u4e24\u8005\u5dee n\u2080\uff1b\u7cfb\u6570\u91cc\u76f4\u63a5\u6709 n\uff0c\u4e00\u505a\u56db\u6b65\u5c31\u9732\u3002\u56e0\u679c\uff1a\u53ea\u7528 x[n]\u3002\u4e0d\u7a33\u5b9a\uff1a\u53d6 x[n] = \u03bc[n]\uff08\u6709\u754c\u4e3a 1\uff09\uff0cy[n] = n\u03bc[n] \u65e0\u754c\u3002'
+    },
+    {
+      name: 'S4', expr: 'y[n] = x[n/2]\uff08\u4e0a\u91c7\u6837\uff0cn \u4e3a\u5947\u6570\u65f6\u53d6 0\uff09', ans: [true, false, true, true],
+      why: '\u7ebf\u6027\uff1a\u63d2\u96f6\u4e0e\u4fdd\u7559\u539f\u6837\u70b9\u90fd\u662f\u7ebf\u6027\u8fd0\u7b97\u3002\u65f6\u53d8\uff1a\u8f93\u5165\u6574\u4f53\u5ef6\u8fdf 1 \u62cd\u540e\uff0c\u8f93\u51fa\u5e76\u4e0d\u662f\u539f\u8f93\u51fa\u5ef6\u8fdf 1 \u62cd\uff08\u539f\u6765\u5728\u5076\u6570\u4f4d\u3001\u73b0\u5728\u8dd1\u5230\u5947\u6570\u4f4d\u88ab\u4e58 0\uff09\uff0c\u6240\u4ee5\u65f6\u53d8\u3002\u56e0\u679c\uff1an/2 \u2264 n\uff08\u5076\u6570\u4f4d\uff09\uff0c\u5947\u6570\u4f4d\u8f93\u51fa 0\u3002\u7a33\u5b9a\uff1a|y[n]| \u2264 Bx\u3002'
+    },
+    {
+      name: 'S5', expr: 'y[n] = med{x[n], x[n\u22121], x[n\u22122]}\uff08\u4e09\u70b9\u4e2d\u503c\uff09', ans: [false, true, true, true],
+      why: '\u975e\u7ebf\u6027\uff1a\u4e2d\u503c\u4e0d\u662f\u52a0\u6743\u548c\uff0cT{ax\u2081+bx\u2082} \u2260 aT{x\u2081}+bT{x\u2082}\uff08\u53d6 x\u2081 \u662f\u4e00\u6761\u5c16\u5cf0\u3001x\u2082 \u662f\u5e38\u6570\u5c31\u80fd\u770b\u51fa\uff09\u3002\u65f6\u4e0d\u53d8\uff1a\u7a97\u53e3\u53ea\u662f\u6574\u4f53\u6ed1\u8fc7\u53bb\uff0c\u8f93\u5165\u5ef6\u8fdf\u4e00\u62cd\u7a97\u53e3\u8ddf\u7740\u5ef6\u8fdf\u3002\u56e0\u679c\uff1a\u7a97\u53e3\u53ea\u5f80\u56de\u770b 2 \u4e2a\u6837\u70b9\u3002\u7a33\u5b9a\uff1a\u4e2d\u503c\u5fc5\u662f\u7a97\u53e3\u91cc\u4e09\u4e2a\u6709\u754c\u503c\u4e4b\u4e00\uff0c|y| \u2264 Bx\u3002'
+    },
+    {
+      name: 'S6', expr: 'y[n] = x[2\u2212n] + 1', ans: [false, false, false, true],
+      why: '\u975e\u7ebf\u6027\uff1a\u5e38\u6570\u9879 +1 \u8ba9\u53e0\u52a0\u6027\u5dee (a+b\u22121)\u3002\u65f6\u53d8\uff1ay_D[n] = x[2\u2212n\u2212n\u2080]+1\uff0c\u800c y[n\u2212n\u2080] = x[2\u2212n+n\u2080]+1\uff0c\u4e24\u4e2a\u4e0b\u6807\u76f8\u5dee 2n\u2080\u3002\u975e\u56e0\u679c\uff1an = \u22121 \u65f6 y[\u22121] = x[3]+1\uff0c\u7528\u5230\u4e86\u672a\u6765\u7684\u8f93\u5165\u3002\u7a33\u5b9a\uff1a|y| \u2264 Bx+1\u3002'
+    }
+  ];
+  var E_state = [];
+
+  function E_build() {
+    var grid = $('e-grid');
+    grid.innerHTML = '';
+    E_state = [];
+    var i, p;
+    for (i = 0; i < E_SYS.length; i++) {
+      var st = { v: [null, null, null, null], btns: [], why: null };
+      E_state.push(st);
+      var card = el('div', 'syscard');
+      var head = el('div', 'syshead');
+      head.appendChild(el('span', 'sysname', E_SYS[i].name));
+      head.appendChild(el('span', 'sysexpr', E_SYS[i].expr));
+      card.appendChild(head);
+      var jrow = el('div', 'jrow');
+      for (p = 0; p < 4; p++) {
+        var b = el('button', 'jbtn', E_PROPS[p] + ' ?');
+        b.type = 'button';
+        (function (ii, pp, bb) {
+          bb.addEventListener('click', function () { E_toggle(ii, pp); });
+        })(i, p, b);
+        jrow.appendChild(b);
+        st.btns.push(b);
+      }
+      card.appendChild(jrow);
+      var why = el('p', 'why', E_SYS[i].why);
+      why.hidden = true;
+      card.appendChild(why);
+      st.why = why;
+      grid.appendChild(card);
+      E_paint(i);
+    }
+    E_summary();
+  }
+
+  function E_paint(i) {
+    var st = E_state[i], p, done = true;
+    for (p = 0; p < 4; p++) {
+      var b = st.btns[p];
+      b.classList.remove('y', 'n');
+      if (st.v[p] === 'y') {
+        b.textContent = E_PROPS[p] + ' \u2713';
+        b.classList.add('y');
+      } else if (st.v[p] === 'n') {
+        b.textContent = E_PROPS[p] + ' \u2717';
+        b.classList.add('n');
+      } else {
+        b.textContent = E_PROPS[p] + ' ?';
+        done = false;
+      }
+    }
+    st.why.hidden = !done;
+  }
+
+  function E_toggle(i, p) {
+    var st = E_state[i], cur = st.v[p];
+    st.v[p] = cur === null ? 'y' : (cur === 'y' ? 'n' : null);
+    E_paint(i);
+    E_summary();
+  }
+
+  function E_summary() {
+    var i, p, doneSys = 0, right = 0, total = 0;
+    for (i = 0; i < E_state.length; i++) {
+      var full = true;
+      for (p = 0; p < 4; p++) {
+        if (E_state[i].v[p] === null) { full = false; }
+      }
+      if (full) { doneSys++; }
+    }
+    $('e-score').textContent = '已判 ' + doneSys + ' / ' + E_SYS.length + ' 个系统';
+    var wrap = $('e-summary');
+    wrap.innerHTML = '';
+    if (doneSys < E_SYS.length) {
+      return;
+    }
+    var table = el('table');
+    var thead = el('thead'), trh = el('tr');
+    trh.appendChild(el('th', 'l', '\u5bf9\u9519\u8868'));
+    for (p = 0; p < 4; p++) { trh.appendChild(el('th', null, E_PROPS[p])); }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    for (i = 0; i < E_SYS.length; i++) {
+      var tr = el('tr');
+      tr.appendChild(el('th', 'l', E_SYS[i].name));
+      for (p = 0; p < 4; p++) {
+        var userYes = E_state[i].v[p] === 'y';
+        var ok = userYes === E_SYS[i].ans[p];
+        total++;
+        if (ok) { right++; }
+        var td = el('td', ok ? 'hit' : 'miss', ok ? '\u2713' : ('\u2717 \u5e94 ' + (E_SYS[i].ans[p] ? '\u2713' : '\u2717')));
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    var line = el('p', 'calc');
+    line.textContent = total + ' \u9879\u91cc\u5224\u5bf9 ' + right + ' \u9879' + (right === total ? '\uff0c\u56db\u6761\u5224\u636e\u90fd\u5bf9\u4e0a\u4e86\u3002' : '\uff1b\u9519\u7684\u90a3\u51e0\u683c\u56de\u5934\u770b\u4e00\u4e0b\u5b83\u4eec\u7684\u5224\u636e\u4e0e\u53cd\u4f8b\u3002');
+    wrap.appendChild(line);
+  }
+
+  function E_reset() {
+    for (var i = 0; i < E_state.length; i++) {
+      E_state[i].v = [null, null, null, null];
+      E_paint(i);
+    }
+    E_summary();
+  }
+
+  /* ---------- ⑥ 稳定 vs 因果四象限 ---------- */
+  var F_Q = [
+    {
+      t: '\u56e0\u679c + \u7a33\u5b9a', ex: 'h[n] = 0.8\u207f \u03bc[n]',
+      n0: 0, n1: 12,
+      f: function (n) { return Math.pow(0.8, n); },
+      sup: '\u652f\u6491 n \u2265 0\uff0cn < 0 \u5904\u5168\u4e3a 0 \u2192 \u56e0\u679c',
+      sum: '\u03a3|h[n]| = 1/(1\u22120.8) = 5 < \u221e \u2192 \u7a33\u5b9a',
+      note: '\u9012\u63a8 y[n] = 0.8y[n\u22121] + x[n] \u7684\u51b2\u6fc0\u54cd\u5e94\uff1b\u7cfb\u6570 0.8 < 1\uff0c\u7b49\u6bd4\u7ea7\u6570\u6536\u655b\u3002'
+    },
+    {
+      t: '\u975e\u56e0\u679c + \u7a33\u5b9a', ex: 'h[n] = 3\u207f \u03bc[\u2212n]',
+      n0: -8, n1: 1,
+      f: function (n) { return n <= 0 ? Math.pow(3, n) : 0; },
+      sup: 'n < 0 \u5904\u6709\u975e\u96f6\u6837\u70b9 \u2192 \u975e\u56e0\u679c',
+      sum: '\u03a3|h[n]| = \u03a3_{n\u22640}3\u207f = 1/(1\u22121/3) = 3/2 < \u221e \u2192 \u7a33\u5b9a',
+      note: '\u8bfe\u4ef6\u91cc\u7684\u90a3\u6761\u53cd\u4f8b\uff1a\u975e\u56e0\u679c\uff0c\u5374\u7edd\u5bf9\u53ef\u548c\u3002'
+    },
+    {
+      t: '\u56e0\u679c + \u4e0d\u7a33\u5b9a', ex: 'h[n] = 2\u207f \u03bc[n]',
+      n0: 0, n1: 6,
+      f: function (n) { return Math.pow(2, n); },
+      sup: '\u652f\u6491 n \u2265 0 \u2192 \u56e0\u679c',
+      sum: '\u03a3|h[n]| = 1 + 2 + 4 + \u2026 \u53d1\u6563 \u2192 \u4e0d\u7a33\u5b9a',
+      note: '\u628a 0.8 \u6362\u6210 2\uff1a\u56e0\u679c\u4e0d\u53d8\uff0c\u7a33\u5b9a\u6ca1\u4e86\u3002'
+    },
+    {
+      t: '\u975e\u56e0\u679c + \u4e0d\u7a33\u5b9a', ex: 'h[n] = \u03bc[\u2212n]',
+      n0: -8, n1: 1,
+      f: function (n) { return n <= 0 ? 1 : 0; },
+      sup: 'n < 0 \u5904\u6709\u975e\u96f6\u6837\u70b9 \u2192 \u975e\u56e0\u679c',
+      sum: '\u03a3|h[n]| = 1 + 1 + 1 + \u2026 \u53d1\u6563 \u2192 \u4e0d\u7a33\u5b9a',
+      note: '\u628a 3\u207f \u6362\u6210 1\uff1a\u7a33\u5b9a\u4e5f\u6ca1\u4e86\u3002'
+    }
+  ];
+  var F = { sel: 0 };
+
+  function F_update() {
+    var q = F_Q[F.sel], i;
+    $('q-name').textContent = q.ex;
+    $('q-sup').textContent = q.sup;
+    $('q-sum').textContent = q.sum;
+    $('q-note').textContent = q.note;
+    $('cap-q').textContent = '\u8fd9\u662f\u300c' + q.t + '\u300d\u90a3\u4e00\u683c\uff1a' + q.ex + '\uff1b\u865a\u7ebf\u662f n = 0\uff0c\u5b83\u5de6\u8fb9\u6709\u6837\u70b9\u5c31\u975e\u56e0\u679c\u3002';
+    for (i = 0; i < F_Q.length; i++) {
+      var c = $('qf-' + i);
+      if (c) { c.setAttribute('aria-pressed', i === F.sel ? 'true' : 'false'); }
+    }
+  }
+
+  function F_draw() {
+    var P = prep($('cv-q'), 200);
+    if (!P) { return; }
+    var q = F_Q[F.sel], n, vals = [];
+    for (n = q.n0; n <= q.n1; n++) { vals.push(q.f(n)); }
+    var r = vrange(vals);
+    var box = { l: 38, r: P.w - 12, t: 30, b: P.h - 42 };
+    var ax = mkAx(box, q.n0, q.n1, r[0], r[1]);
+    var ctx = P.ctx;
+    axisLine(P, ax);
+    ticks(P, ax);
+    ctx.save();
+    ctx.strokeStyle = col('--accent2');
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ax.X(0.5), box.t);
+    ctx.lineTo(ax.X(0.5), box.b);
+    ctx.stroke();
+    ctx.restore();
+    var step = ax.X(1) - ax.X(0);
+    var showVals = step >= 28;
+    for (n = q.n0; n <= q.n1; n++) {
+      var v = q.f(n);
+      if (v === 0) { continue; }
+      stemAt(P, ax, n, v, col('--accent'));
+      if (showVals && v >= 0.01) { label(P, fmt(v, 2), ax.X(n), ax.Y(v) - 7, col('--muted')); }
+    }
+    label(P, q.ex, box.l + 3, box.t - 9, col('--accent'), 'left', 'bottom');
+    label(P, '\u865a\u7ebf\uff1an = 0', box.l + 2, P.h - 6, col('--accent2'), 'left', 'bottom');
+    label(P, q.t, box.r, box.t - 9, col('--fg'), 'right', 'bottom');
+  }
+
+  /* ---------- 绑定与总装 ---------- */
+  function drawAll() {
+    if (typeof A_draw === 'function') { A_draw(); }
+    if (typeof A_drawY === 'function') { A_drawY(); }
+    if (typeof C_draw === 'function') { C_draw(); }
+    if (typeof D_fam === 'function') { D_fam(); }
+    if (typeof F_draw === 'function') { F_draw(); }
+  }
+
+  function boot() {
+    var aSel = $('sel-a-seq'), bSel = $('sel-b-seq'), c1 = $('sel-c-h1'), c2 = $('sel-c-h2'), dSel = $('sel-d-eq');
+    var nSlider = $('in-a-n');
+    var i;
+
+    aSel.value = '0';
+    bSel.value = '0';
+    c1.value = '0';
+    c2.value = '1';
+    dSel.value = '0';
+    nSlider.value = '0';
+    nSlider.max = String(A_y().length - 1);
+
+    refreshColors();
+
+    aSel.addEventListener('change', function (e) {
+      A.p = parseInt(e.target.value, 10) || 0;
+      A.n = 0;
+      nSlider.max = String(A_y().length - 1);
+      nSlider.value = '0';
+      A_draw();
+      A_drawY();
+      A_update();
+    });
+    nSlider.addEventListener('input', function (e) {
+      A.n = clamp(parseInt(e.target.value, 10) || 0, 0, A_y().length - 1);
+      A_draw();
+      A_drawY();
+      A_update();
+    });
+
+    bSel.addEventListener('change', function (e) {
+      B.p = parseInt(e.target.value, 10) || 0;
+      B_build();
+    });
+
+    c1.addEventListener('change', function (e) {
+      C.h1 = parseInt(e.target.value, 10) || 0;
+      C.msg = '';
+      C_draw();
+      C_update();
+    });
+    c2.addEventListener('change', function (e) {
+      C.h2 = parseInt(e.target.value, 10) || 0;
+      C.msg = '';
+      C_draw();
+      C_update();
+    });
+    $('c-serial').addEventListener('click', function () {
+      C.mode = 'serial';
+      C.msg = '';
+      C_draw();
+      C_update();
+    });
+    $('c-parallel').addEventListener('click', function () {
+      C.mode = 'parallel';
+      C.msg = '';
+      C_draw();
+      C_update();
+    });
+    $('c-swap').addEventListener('click', function () {
+      var before = C_calc();
+      var t = C.h1; C.h1 = C.h2; C.h2 = t;
+      c1.value = String(C.h1);
+      c2.value = String(C.h2);
+      var after = C_calc();
+      var sameSer = seqTxt(before.ser) === seqTxt(after.ser);
+      var samePar = seqTxt(before.par) === seqTxt(after.par);
+      C.msg = '交换 h\u2081 \u2194 h\u2082 \u540e\uff1a\u4e32 ' + seqTxt(before.ser) + ' \u2192 ' + seqTxt(after.ser) + '\uff0c\u5e76 ' + seqTxt(before.par) + ' \u2192 ' + seqTxt(after.par) + '\uff1b\u4e24\u7ec4\u6570\u9010\u9879' + (sameSer && samePar ? '\u76f8\u540c \u2713\uff08\u5377\u79ef\u4e0e\u52a0\u6cd5\u90fd\u53ef\u4ea4\u6362\uff0c\u7ea7\u8054\u6b21\u5e8f\u53ef\u6362\uff09\u3002' : '\u4e0d\u540c\u3002');
+      C_draw();
+      C_update();
+    });
+
+    dSel.addEventListener('change', function (e) {
+      D.eq = parseInt(e.target.value, 10) || 0;
+      D_update();
+    });
+    $('in-d-a').addEventListener('input', function () { D_fam(); });
+    $('in-d-n0').addEventListener('input', function () { D_fam(); });
+
+    $('e-reset').addEventListener('click', function () { E_reset(); });
+
+    for (i = 0; i < F_Q.length; i++) {
+      (function (ii) {
+        var c = $('qf-' + ii);
+        if (!c) { return; }
+        c.addEventListener('click', function () {
+          F.sel = ii;
+          F_draw();
+          F_update();
+        });
+      })(i);
+    }
+
+    A_draw();
+    A_drawY();
+    A_update();
+    B_build();
+    C_draw();
+    C_update();
+    D_update();
+    D_fam();
+    E_build();
+    F_draw();
+    F_update();
+
+    if (typeof window !== 'undefined') {
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) { clearTimeout(rt); }
+        rt = setTimeout(function () { refreshColors(); drawAll(); }, 140);
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { refreshColors(); drawAll(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+      window.addEventListener('beforeprint', function () {
+        PRINT = true;
+        refreshColors();
+        drawAll();
+      });
+      window.addEventListener('afterprint', function () {
+        PRINT = false;
+        refreshColors();
+        drawAll();
+      });
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

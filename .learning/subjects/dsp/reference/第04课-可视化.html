@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 04 课伴读 · 抽样、混叠与重建</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:.84rem; letter-spacing:.08em; color:var(--muted)}
+  h1{font-size:1.46rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.14rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:.94rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:.76rem; line-height:1.7; padding:.05em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  .cv-wrap{margin:.35em 0 0}
+  .legend{display:flex; flex-wrap:wrap; gap:.15em 1.15em; font-size:.85rem; color:var(--muted); margin:.15em 0 .55em}
+  .legend span{display:inline-flex; align-items:center; gap:.4em}
+  .legend i{display:inline-block; width:1.5em; border-top:2px solid currentColor}
+  .legend i.solid{color:var(--accent)}
+  .legend i.dash{color:var(--accent2); border-top-style:dashed}
+  .legend i.dot{width:.66em; height:.66em; border:0; border-radius:50%; background:var(--fg); align-self:center}
+  .cap{font-size:.85rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.6}
+  .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
+  .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.92rem; flex-wrap:wrap}
+  .ctrl-head span{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ctrl input[type=range]{width:100%; margin:0; accent-color:var(--accent)}
+  .readout{display:flex; flex-wrap:wrap; gap:.3em 1.6em; margin:.75em 0 .1em; padding-top:.65em; border-top:1px dashed var(--line)}
+  .readout div{display:flex; gap:.45em; align-items:baseline; font-size:.92rem; flex-wrap:wrap}
+  .readout .k{color:var(--muted)}
+  .readout .v{font-variant-numeric:tabular-nums; font-weight:600; word-break:break-word}
+  .verdict{margin:.6em 0 0; font-size:.93rem; line-height:1.65}
+  .verdict.warn{color:var(--warn)}
+  .verdict.ok{color:var(--ok)}
+  .detail{margin-top:.75em; padding:.7em .9em; border-left:3px solid var(--accent); background:var(--chip); border-radius:0 8px 8px 0; font-size:.93rem; line-height:1.7}
+  .detail strong{display:block; margin-bottom:.2em; font-size:.98rem}
+  .formula{margin:0 0 .7em; padding:.55em .8em; background:var(--chip); border-radius:6px; font-family:"STIX Two Math","Latin Modern Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.06rem; line-height:1.9; overflow-x:auto; white-space:nowrap}
+  sup,sub{font-size:.7em; line-height:0}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:.93rem; line-height:1.7}
+  .trap{margin:.7em 0; padding:.6em .9em; border-left:3px solid var(--warn); background:var(--chip); border-radius:0 8px 8px 0; font-size:.92rem; line-height:1.7}
+  .trap strong{display:block; margin-bottom:.15em; color:var(--warn)}
+  .presets{display:flex; flex-wrap:wrap; gap:.4em; margin:.55em 0 .2em}
+  .preset{font:inherit; font-size:.86rem; padding:.26em .8em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .preset:hover{border-color:var(--accent2)}
+  .preset[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .preset:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .toggle{display:flex; align-items:center; gap:.5em; font-size:.93rem; margin:.5em 0}
+  .toggle input{accent-color:var(--accent); width:1.05em; height:1.05em}
+  table{width:100%; border-collapse:collapse; font-size:.91rem; margin:.5em 0 .2em}
+  th,td{padding:.34em .45em; text-align:center; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  th{color:var(--muted); font-weight:600; font-size:.87rem}
+  th:first-child,td:first-child{white-space:nowrap}
+  td.l,th.l{text-align:left}
+  tr.hi{background:var(--chip)}
+  tr.hi td{outline:1px solid var(--accent); outline-offset:-1px}
+  .calc{margin:.55em 0; padding:.6em .85em; background:var(--chip); border-radius:8px; font-size:.92rem; line-height:1.8; font-variant-numeric:tabular-nums; word-break:break-word}
+  .calc .lbl{color:var(--muted)}
+  .calc b{color:var(--accent); font-weight:600}
+  .numin{display:grid; grid-template-columns:9em minmax(0,1fr); gap:.4em .9em; align-items:center; margin:.5em 0 .2em; font-size:.93rem}
+  .numin label{color:var(--muted)}
+  .numin input{font:inherit; font-size:.95rem; padding:.22em .5em; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--fg); font-variant-numeric:tabular-nums; min-width:0}
+  .numin input:focus-visible{outline:2px solid var(--accent2); outline-offset:1px}
+  ol.steps{margin:.5em 0; padding-left:1.4em}
+  ol.steps li{margin:.45em 0}
+  ul.check{margin:.5em 0; padding-left:1.3em}
+  ul.check li{margin:.4em 0}
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:.87rem; color:var(--muted); line-height:1.75}
+  a{color:var(--accent2)}
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    table{font-size:.85rem}
+    th,td{padding:.3em .25em}
+    .numin{grid-template-columns:minmax(0,1fr); gap:.15em}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    body{font-size:10.5pt; line-height:1.6}
+    main{max-width:none; padding:0}
+    .card{box-shadow:none; border-color:#888}
+    h2{break-after:avoid}
+    .cv-wrap,.detail,.trap,table{break-inside:avoid}
+    .calc{break-inside:avoid}
+    .presets{display:none}
+    .ctrl input[type=range]{display:none}
+    .toggle{display:none}
+    .numin input{border-color:#999}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 04 课伴读</p>
+  <h1>抽样、混叠与重建：从 ω<sub>0</sub> = 2πf/f<sub>s</sub> 到 sinc 插值</h1>
+  <p class="sub">对应课件：第 04 课 · 抽样、混叠与重建</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
+  <p>这一课的算术都不长，难的是「同一个数在不同的频率轴上位置不同」：ω 落在 (−π, π] 的哪一段、f 折进 0 到 f<sub>s</sub>/2 的哪一格、复本在谱上叠到哪一段。这一页把六处做成能拖、能点、能对照的：① 是 ω<sub>0</sub> 的换算与折叠频率，② 是频率族的折回三角形，③ 是三个分量并成一条序列，④ 是谱的周期延拓与重叠，⑤ 是重建低通与 sinc 插值，⑥ 是卷面上那套「采样率、点数、谱线间隔」的接口。</p>
+  <p>建议的顺序：先把 ① 的两个滑块（信号频率 f 与采样率 f<sub>s</sub>）拨到「样本把它记成了另一个频率」；再拖 ② 的 f，看折回三角形怎么把高频送回基带；③④⑤ 看混叠在算术上、在谱上、在重建里各长什么样；⑥ 三分钟扫一遍，把四个数对上。</p>
+  <p class="cap" style="margin-top:.1em">本页所有图都是页面自己用 canvas 画的，不加载任何外部文件；数字与课件一致，个别地方把课件的 kHz 例子按同比例换成 Hz 的小数字，方便拖动（比例一样，ω<sub>0</sub> 不变）。</p>
+</header>
+
+<section id="s-omega">
+  <h2>① 采样与频率换算：ω<sub>0</sub> 只是一个比值</h2>
+  <p>设连续正弦 <i>x</i><sub>a</sub>(<i>t</i>) = A cos(2π<i>ft</i> + φ)，以周期 <i>T</i> 等间隔取点，取 <i>t</i> = <i>nT</i>，得 <i>x</i>[<i>n</i>] = A cos(2π<i>fnT</i> + φ)。把乘积 <i>Ω</i><sub>0</sub><i>T</i> 记作 <b>ω<sub>0</sub></b>，得到这一课的入口公式：</p>
+  <div class="formula">ω<sub>0</sub> = Ω<sub>0</sub>T = 2πf / f<sub>s</sub> = 2πν，&nbsp;&nbsp;ν = f / f<sub>s</sub></div>
+  <p>ω<sub>0</sub> 是「每个采样间隔走多少弧度」，ν 是「每个采样点走多少周」，两者差一个 2π。一整圈 2π 恰好对应 <i>f</i> = <i>f</i><sub>s</sub>；能区分的频率只有 0 到 <i>f</i><sub>s</sub>/2，这条界叫<strong>折叠频率</strong>（也叫奈奎斯特频率）。下面两条滑块一动，正弦、样本点、重建正弦和下面那行读数同时变。</p>
+
+  <div class="card">
+    <div class="legend">
+      <span><i class="solid"></i>连续正弦 x<sub>a</sub>(t)</span>
+      <span><i class="dash"></i>由样本重建出的正弦</span>
+      <span><i class="dot"></i>样本点 x[n]</span>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-sine" role="img" aria-label="连续正弦、等间隔的样本点，以及穿过这些样本点重建出来的正弦；信号频率越过折叠频率时，重建出来的是一条更低频的正弦"></canvas></div>
+    <p class="cap" id="cap-a">横轴 t / ms，竖线是采样时刻。</p>
+    <div class="cv-wrap"><canvas id="cv-faxis" role="img" aria-label="频率轴，标出信号频率 f、折叠频率 f_s/2 以及折回后的频率 f_a 各自的位置"></canvas></div>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-a-f">信号频率 f（100–3000 Hz）</label><span id="v-a-f">300 Hz</span></div>
+      <input id="in-a-f" type="range" min="100" max="3000" step="10" value="300">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-a-fs">采样率 f<sub>s</sub>（500–3000 Hz）</label><span id="v-a-fs">1000 Hz</span></div>
+      <input id="in-a-fs" type="range" min="500" max="3000" step="50" value="1000">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">ω<sub>0</sub> = 2πf/f<sub>s</sub></span><span class="v" id="ro-a-w">1.885 rad</span></div>
+      <div><span class="k">ω<sub>0</sub>（按 π 记）</span><span class="v" id="ro-a-wpi">0.600π</span></div>
+      <div><span class="k">归一化频率 ν = f/f<sub>s</sub></span><span class="v" id="ro-a-nu">0.300</span></div>
+      <div><span class="k">折叠频率 f<sub>s</sub>/2</span><span class="v" id="ro-a-nyq">500 Hz</span></div>
+      <div><span class="k">样本记成 f<sub>a</sub></span><span class="v" id="ro-a-fa">300 Hz</span></div>
+      <div><span class="k">折回（减 2π）次数</span><span class="v" id="ro-a-fold">0 次</span></div>
+    </div>
+    <p class="verdict" id="a-verdict"></p>
+  </div>
+
+  <div class="note"><strong>换算别漏 2π</strong>：ν = <i>f</i>/<i>f</i><sub>s</sub> 是归一化频率，不是数字角频率。f = 300 Hz、f<sub>s</sub> = 1000 Hz 时 ν = 0.3，而 ω<sub>0</sub> = 2π·0.3 = 0.6π rad/采样。判法：让 <i>f</i> 追上 <i>f</i><sub>s</sub>（把 ① 的 f 拖到 1000 Hz 附近），ω<sub>0</sub> 应当走到 2π 一整圈——算出来在 f = f<sub>s</sub> 时不到 2π，就是少乘了一个 2π。</div>
+</section>
+
+<section id="s-fold">
+  <h2>② 混叠与折回：差 f<sub>s</sub> 整数倍才混</h2>
+  <p>两条余弦采样后相等，要求幅角差 2π 的整数倍，取 <i>n</i> = 1 就得 <i>f</i><sub>2</sub> = <i>f</i><sub>1</sub> + <i>kf</i><sub>s</sub>（另一支 <i>f</i><sub>2</sub> = −<i>f</i><sub>1</sub> + <i>kf</i><sub>s</sub> 并进来就是折回）。所以：<strong>一组频率相差采样频率整数倍的连续正弦，采样后得到同一条序列</strong>。反过来算，给定 <i>f</i> 与 <i>f</i><sub>s</sub>，先把 ω = 2π<i>f</i>/<i>f</i><sub>s</sub> 折进 (−π, π]，再用 cos(−θ) = cos θ、sin(−θ) = −sin θ 写回正频率，折回的模拟频率是 <i>f</i><sub>a</sub> = |<i>f</i> − <i>kf</i><sub>s</sub>|（<i>k</i> 取使结果落进 [0, <i>f</i><sub>s</sub>/2] 的那个整数）。</p>
+  <p>这里 <i>f</i><sub>s</sub> 固定为 1000 Hz，只拖 <i>f</i>。下图的三角形就是这条映射：每段 <i>f</i><sub>s</sub> 一格，峰在 <i>f</i><sub>s</sub>/2、谷在 <i>kf</i><sub>s</sub>，所有频率都被折进 0 到 <i>f</i><sub>s</sub>/2。</p>
+
+  <div class="card">
+    <div class="cv-wrap"><canvas id="cv-fold" role="img" aria-label="折返三角形：横轴是连续的模拟频率，纵轴是折回后的频率 0 到 f_s/2；当前频率 f 竖直落到三角形上，再水平映到纵轴，标出折回后的 f_a 与折叠次数"></canvas></div>
+    <p class="cap" id="cap-b">横轴 f / Hz，纵轴是折回后的频率 f<sub>a</sub>；竖网格每 1000 Hz 一格，横向虚线是折叠频率 500 Hz。</p>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-b-f">信号频率 f（50–3000 Hz）</label><span id="v-b-f">700 Hz</span></div>
+      <input id="in-b-f" type="range" min="50" max="3000" step="10" value="700">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">ω = 2πf/f<sub>s</sub></span><span class="v" id="ro-b-w">1.400π rad</span></div>
+      <div><span class="k">折进 (−π, π] 的主值</span><span class="v" id="ro-b-wp">−0.600π rad</span></div>
+      <div><span class="k">记成的频率 f<sub>a</sub></span><span class="v" id="ro-b-fa">300 Hz</span></div>
+      <div><span class="k">减了几个 2π</span><span class="v" id="ro-b-k">1 次</span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>k</th><th>f + k·f<sub>s</sub>（Hz）</th><th>ω = 2πf/f<sub>s</sub></th><th>折回后 f<sub>a</sub>（Hz）</th><th>采样后</th></tr>
+      </thead>
+      <tbody id="fold-rows"></tbody>
+    </table>
+    <p class="cap">中间三列是同一个动作对每个候选频率各算一遍：ω 折进 (−π, π]，再取绝对值换回 Hz。五行落点相同，说明这五个频率采样后是同一串数。</p>
+    <p class="verdict" id="b-verdict"></p>
+  </div>
+
+  <div class="note"><strong>判法两条</strong>：折回后的模拟频率必须不超过 <i>f</i><sub>s</sub>/2（ω 必须落在 [0, π]）；把 <i>f</i> 减去若干个 <i>f</i><sub>s</sub>，直到结果进 [0, <i>f</i><sub>s</sub>/2]，减了几次、剩下多少，写出来就能对上。<br><strong>别推成「高频必混低频」</strong>：混淆发生在高频与它相差 <i>f</i><sub>s</sub> 整数倍的那个低频之间。把 <i>f</i> 拖到 900 Hz（与 700 差 200 Hz，不是 1000 的整数倍），样本立刻不同；差 1000 的 1700 Hz 才和 700 Hz 落在同一串样本上。</div>
+</section>
+
+<section id="s-multi">
+  <h2>③ 多分量：逐项折回，再合并成一条序列</h2>
+  <p>卷面上的填空常常给一条多分量信号。做法是逐项折回、各自写成 <i>x</i>[<i>n</i>] 里的项、最后按同类项合并。这一节的例子是自编的一条：</p>
+  <div class="formula">x<sub>a</sub>(t) = 2cos(2π·200t) + 3sin(2π·600t) − 4cos(2π·1000t)，&nbsp;f<sub>s</sub> = 800 Hz</div>
+  <p>三项折回时走的是两支：200 Hz 本来就在基带里；1000 Hz 与它差一个 <i>f</i><sub>s</sub>（1000 = 200 + 800），是「差 <i>f</i><sub>s</sub> 整数倍」那一支；600 Hz 是 200 Hz 关于 <i>f</i><sub>s</sub>/2 = 400 Hz 的镜像（600 = −200 + 800），是 <i>f</i><sub>2</sub> = −<i>f</i><sub>1</sub> + <i>kf</i><sub>s</sub> 那一支。两支都折回 200 Hz，所以三项最后落到同一个频率上。点下面的按钮，看每个分量在「折回前」与「折回后」两条轴上的位置怎么对上。</p>
+
+  <div class="card">
+    <div class="presets" role="group" aria-label="三个分量">
+      <button type="button" class="preset" id="cp-0" data-k="0" aria-pressed="true">① 2cos(2π·200t)</button>
+      <button type="button" class="preset" id="cp-1" data-k="1" aria-pressed="false">② 3sin(2π·600t)</button>
+      <button type="button" class="preset" id="cp-2" data-k="2" aria-pressed="false">③ −4cos(2π·1000t)</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-multi" role="img" aria-label="上排是三个分量在原始频率轴上的位置，下排是折回后 0 到 f_s/2 的可用频带；箭头把每个分量从折回前指到折回后的位置，被选中的分量高亮"></canvas></div>
+    <p class="cap" id="cap-c1">上排：折回前的连续频率；下排：折回后的主值频率（阴影是 0 到 f_s/2 这一段可用频带）。</p>
+    <div class="detail" id="c-detail" aria-live="polite"></div>
+
+    <div class="cv-wrap"><canvas id="cv-multiseq" role="img" aria-label="合并后序列 x[n] 的茎叶图，每四个样点重复一次"></canvas></div>
+    <p class="cap" id="cap-c2">合并后的 x[n]，横轴是整数下标 n；ω = 0.5π，序列周期 <i>N</i> = 2π/ω = 4 个样点。</p>
+
+    <div class="readout">
+      <div><span class="k">合并后的序列</span><span class="v" id="ro-c-merged">—</span></div>
+      <div><span class="k">共同的主值频率</span><span class="v" id="ro-c-fa">200 Hz</span></div>
+      <div><span class="k">序列周期</span><span class="v" id="ro-c-per">4 点</span></div>
+    </div>
+    <p class="verdict" id="c-verdict"></p>
+  </div>
+
+  <div class="note"><strong>合并这一步为什么能并</strong>：三项折回后频率都是 200 Hz（幅角 ±0.5π，cos 的符号把 ± 并掉了），于是只剩两类同类项——cos 的系数与 sin 的系数各自相加，得 −2cos(0.5πn) − 3sin(0.5πn)。原信号里三个不同的频率，采样之后只剩一组数，事后无法判断当初是 200、600 还是 1000 Hz 里的哪一个。</div>
+</section>
+
+<section id="s-period">
+  <h2>④ 频谱周期延拓：复本叠不叠</h2>
+  <p>理想采样把连续信号乘上冲激串，冲激串展成复指数之后，采样后的谱是原谱一份一份搬开再相加：</p>
+  <div class="formula">G<sub>p</sub>(jΩ) = (1/T) Σ<sub>k</sub> G<sub>a</sub>( j(Ω − kΩ<sub>T</sub>) )，&nbsp;Ω<sub>T</sub> = 2π/T = 2πf<sub>s</sub></div>
+  <p>每一份幅度是原来的 1/T，相邻两份的中心差 <i>f</i><sub>s</sub>。原谱只占 |<i>f</i>| ≤ <i>f</i><sub>m</sub>，相邻复本之间的空隙是 <i>f</i><sub>s</sub> − 2<i>f</i><sub>m</sub>；空隙消失时，同一段频率上叠着两个不同的原始成分，这就是频域里的混叠。拖 <i>f</i><sub>s</sub> 看复本靠近，拖 <i>f</i><sub>m</sub> 看原谱变宽。</p>
+
+  <div class="card">
+    <div class="toggle">
+      <input id="in-rep" type="checkbox" checked>
+      <label for="in-rep">画出 ±2 个复本（不勾就只画基带）</label>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-pd" role="img" aria-label="上排是原谱以及以 f_s 为周期搬移出来的复本，复本重叠的那一段涂红；下排是这些复本相加得到的谱"></canvas></div>
+    <p class="cap" id="cap-d">上排：原谱与复本（中心在 k·f<sub>s</sub>）；红色的带子是两份叠在一起的频段。下排：复本相加之后的谱。</p>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-d-fs">采样率 f<sub>s</sub>（600–2200 Hz）</label><span id="v-d-fs">1400 Hz</span></div>
+      <input id="in-d-fs" type="range" min="600" max="2200" step="50" value="1400">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-d-fm">原谱的带宽上限 f<sub>m</sub>（200–900 Hz）</label><span id="v-d-fm">500 Hz</span></div>
+      <input id="in-d-fm" type="range" min="200" max="900" step="50" value="500">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">复本中心</span><span class="v" id="ro-d-centers">0、±1400、±2800 Hz</span></div>
+      <div><span class="k">相邻复本空隙 f<sub>s</sub> − 2f<sub>m</sub></span><span class="v" id="ro-d-gap">400 Hz</span></div>
+      <div><span class="k">重叠频段</span><span class="v" id="ro-d-ovl">无</span></div>
+    </div>
+    <p class="verdict" id="d-verdict"></p>
+  </div>
+
+  <div class="note"><strong>时域与频域是同一件事的两面</strong>：时域推出的「差 <i>f</i><sub>s</sub> 整数倍才混」，与频域推出的「复本重叠就混」是一回事——重叠的那一段频率位置上叠着两个原始成分，而这两个成分恰好差 <i>f</i><sub>s</sub> 的整数倍。不混的条件直接写出来是 Ω<sub>s</sub> &gt; 2Ω<sub>m</sub>，即 <i>f</i><sub>s</sub> &gt; 2<i>f</i><sub>m</sub>；2<i>f</i><sub>m</sub> 叫奈奎斯特速率。</div>
+</section>
+
+<section id="s-recon">
+  <h2>⑤ 重建：低通滤掉复本，sinc 把点连起来</h2>
+  <p>把 |Ω| &lt; Ω<sub>s</sub>/2 以内那一份留下、其余滤掉，谱就回到原样。做这件事的理想重建滤波器是一个矩形：</p>
+  <div class="formula">H<sub>r</sub>(jΩ) = T（|Ω| &lt; Ω<sub>s</sub>/2），&nbsp; 0（|Ω| ≥ Ω<sub>s</sub>/2）</div>
+  <p>增益取 <i>T</i> 是为了抵消搬移时乘上的 1/<i>T</i>。把矩形换回时域是 <i>h</i><sub>r</sub>(<i>t</i>) = sinc(<i>t</i>/<i>T</i>)（sinc <i>u</i> = sin π<i>u</i> / π<i>u</i>，非零整数点上取零、峰值 1），代回卷积就是重建公式：</p>
+  <div class="formula">ĝ<sub>a</sub>(t) = Σ<sub>n</sub> g[n] · sinc( (t − nT) / T )</div>
+  <p>每个样点带一支 sinc，峰在自己那个采样时刻、在别的采样时刻恰好取零，总和精确穿过所有样点；样点之间由各支 sinc 的尾巴填出来。下面上图是谱：矩形是 H<sub>r</sub>，竖线是谱线，落在矩形以外的复本被滤掉；下图是重建出来的波形与原波形。</p>
+
+  <div class="card">
+    <div class="cv-wrap"><canvas id="cv-rc" role="img" aria-label="上排是采样后的谱与截止在正负 f_s/2 的重建低通；下排是样点、理想低通的 sinc 插值得到的重建波形，以及原连续波形，两者在采样时刻重合"></canvas></div>
+    <p class="cap" id="cap-e">上排：谱线（实线是留下的、虚线是被滤掉的）与重建低通 H<sub>r</sub>；下排：重建波形（实线）、原波形（虚线）与样点。</p>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-e-f">信号频率 f（100–2000 Hz）</label><span id="v-e-f">300 Hz</span></div>
+      <input id="in-e-f" type="range" min="100" max="2000" step="50" value="300">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-e-fs">采样率 f<sub>s</sub>（800–2000 Hz）</label><span id="v-e-fs">1600 Hz</span></div>
+      <input id="in-e-fs" type="range" min="800" max="2000" step="50" value="1600">
+    </div>
+
+    <div class="readout">
+      <div><span class="k">重建低通截止 ±f<sub>s</sub>/2</span><span class="v" id="ro-e-fc">±800 Hz</span></div>
+      <div><span class="k">信号频率 f</span><span class="v" id="ro-e-fm">300 Hz</span></div>
+      <div><span class="k">样本记成 f<sub>a</sub></span><span class="v" id="ro-e-fa">300 Hz</span></div>
+      <div><span class="k">重建与原波形的最大偏差</span><span class="v" id="ro-e-err">—</span></div>
+    </div>
+    <p class="verdict" id="e-verdict"></p>
+  </div>
+
+  <div class="note"><strong>截止取 f<sub>s</sub>/2，不取 f<sub>m</sub></strong>：重建滤波器的任务是把 <i>f</i><sub>s</sub> 附近的复本滤掉；样本里装的是谱的一个 2π 周期，主值区间正好是 |ω| ≤ π，换回模拟频率就是 |<i>f</i>| ≤ <i>f</i><sub>s</sub>/2。所以卷面给 <i>f</i><sub>s</sub> 问截止，答案就是 <i>f</i><sub>s</sub>/2（ω = π 那一处）；只有题里给 <i>f</i><sub>m</sub> 时，问的才是采样率下限 2<i>f</i><sub>m</sub>。抗混叠滤波器与重建滤波器截在同一处，一头一尾对称。</div>
+</section>
+
+<section id="s-calc">
+  <h2>⑥ 卷面接口：四个数互相牵着</h2>
+  <p>采样率、数据点数、DFT 点数定下来，四个量就全定了。改任意一个输入，下面几行立刻跟着变。</p>
+
+  <div class="card">
+    <div class="numin">
+      <label for="in-cfs">采样率 f<sub>s</sub>（Hz）</label><input id="in-cfs" type="number" min="100" max="200000" step="100" value="10000">
+      <label for="in-cn">数据点数 N</label><input id="in-cn" type="number" min="1" max="1048576" step="1" value="1000">
+      <label for="in-cm">DFT 点数 M</label><input id="in-cm" type="number" min="1" max="1048576" step="1" value="2000">
+    </div>
+    <div class="presets" role="group" aria-label="两组现成参数">
+      <button type="button" class="preset" id="cpf-1" aria-pressed="false">课件例：10000 / 1000 / 2000</button>
+      <button type="button" class="preset" id="cpf-2" aria-pressed="false">练习：4000 / 500 / 1000</button>
+    </div>
+
+    <p class="calc"><span class="lbl">抗混叠滤波器的截止频率：</span>f<sub>c</sub> = f<sub>s</sub>/2 = <b id="c-fc">5000 Hz</b></p>
+    <p class="calc"><span class="lbl">谱线间隔（相邻频点的模拟频率差）：</span>Δf = f<sub>s</sub>/M = <b id="c-df">5 Hz</b></p>
+    <p class="calc"><span class="lbl">频率分辨率（能分开的最小间隔）：</span>f<sub>s</sub>/N = 1/τ = <b id="c-res">10 Hz</b></p>
+    <p class="calc"><span class="lbl">采样时长：</span>τ = N/f<sub>s</sub> = <b id="c-tau">0.1 s</b></p>
+    <p class="calc"><span class="lbl">谱线间隔 ÷ 频率分辨率：</span>N/M = <b id="c-ratio">0.5</b>，其中 M/N = <b id="c-mn">2</b></p>
+    <p class="verdict" id="f-verdict"></p>
+
+    <div class="trap"><strong>陷阱一：截止不是 f<sub>m</sub></strong>题里给 <i>f</i><sub>s</sub>，抗混叠预滤波器的截止答 <i>f</i><sub>s</sub>/2；给 <i>f</i><sub>m</sub> 才答 2<i>f</i><sub>m</sub>，而那是采样率的下限（奈奎斯特速率），不是截止频率。例：采样率 8 kHz，截止是 4 kHz，与信号最高频是 1 kHz 还是 3 kHz 无关。</div>
+    <div class="trap"><strong>陷阱二：谱线间隔不是 f<sub>s</sub>/N</strong>谱线间隔由 DFT 点数 <i>M</i> 定，是 <i>f</i><sub>s</sub>/<i>M</i>；<i>f</i><sub>s</sub>/<i>N</i> 是频率分辨率，由真正采到的时长 τ = <i>N</i>/<i>f</i><sub>s</sub> 定。补零只增大 <i>M</i>：谱线画得更密，<i>N</i> 不变，所以谱线间隔会变、频率分辨率不会变——补零改变的是对 DTFT 的采样密度，不能提高频率分辨率。</div>
+  </div>
+
+  <div class="note"><strong>两组数字自己验一遍</strong>：课件例（10000 Hz / 1000 / 2000）给出截止 5000 Hz、谱线间隔 5 Hz、分辨率 10 Hz、时长 0.1 s；练习（4000 Hz / 500 / 1000）给出截止 2000 Hz、谱线间隔 4 Hz、分辨率 8 Hz、时长 0.125 s。两组的共同点是 <i>M</i> = 2<i>N</i>，谱线间隔正好是分辨率的一半。</div>
+</section>
+
+<section id="s-exam">
+  <h2>卷面上这几处怎么落</h2>
+  <p>这一课的真题落点集中，一道题通常只要一个动作：</p>
+  <table>
+    <thead>
+      <tr><th class="l">卷面在哪</th><th class="l">问什么</th><th class="l">用这一课哪个动作</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="l">选择</td><td class="l">给采样率与几个频率，问哪一个与它混叠</td><td class="l">② 每个频率减若干个 f<sub>s</sub>，看谁落回原频率（差 f<sub>s</sub> 整数倍才混）</td></tr>
+      <tr><td class="l">填空</td><td class="l">给 f<sub>s</sub> 与若干频率，求采样后的序列</td><td class="l">③ ω = 2πf/f<sub>s</sub>，折进 (−π, π]，cos 偶、sin 奇</td></tr>
+      <tr><td class="l">填空</td><td class="l">采样率为 8 kHz 时抗混叠预滤波器的截止</td><td class="l">⑥ 答 f<sub>s</sub>/2 = 4 kHz，不取信号最高频</td></tr>
+      <tr><td class="l">画图</td><td class="l">画出采样后信号的频谱</td><td class="l">④ 原谱按 f<sub>s</sub> 搬移叠加，看复本是否重叠</td></tr>
+      <tr><td class="l">计算</td><td class="l">由采样后的序列与 f<sub>s</sub> 反推原来的信号</td><td class="l">② 反过来折：f 加上 f<sub>s</sub> 的整数倍都是候选，取落在 [0, f<sub>s</sub>/2] 的那个当最低频率</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s-doit">
+  <h2>动手试</h2>
+  <ol class="steps">
+    <li>在 ① 保持 f<sub>s</sub> = 1000 Hz，把信号频率 f 从 300 Hz 慢慢推到 1200 Hz。盯住「样本记成 f<sub>a</sub>」：从 500 Hz 开始它不再等于你拨的数；到 700 Hz 时它写着 300 Hz，到 1200 Hz 时写着 200 Hz。</li>
+    <li>停在 f = 700 Hz、f<sub>s</sub> = 1000 Hz，看那条虚线：它穿过每一个黑点，频率却只有 300 Hz。然后把 f<sub>s</sub> 拉到 2000 Hz——虚线消失、与实线重合。</li>
+    <li>在 ② 把 f 拖到 1700 Hz：ω = 1.700π，减掉一个 2π 落在 −0.300π，折回 300 Hz，与 700 Hz 是同一串样本。再拖到 900 Hz：它和 700 Hz 差 200 Hz，不进同一族。</li>
+    <li>在 ③ 依次点三个分量，每次读一行「折回前 → 折回后」：② 是 sin，折回时多一个负号，这是这一节唯一容易写错的地方。</li>
+    <li>在 ④ 把 f<sub>m</sub> 定在 500 Hz，把 f<sub>s</sub> 从 1400 Hz 往下拖过 1000 Hz：红色重叠带从无到有，复本开始互相压住；停住之后回到 ①，把 f 设成重叠带里的频率，看时域怎么变。</li>
+    <li>在 ⑤ 保持 f<sub>s</sub> = 1600 Hz，把 f 从 300 Hz 推到 1000 Hz：重建波形先与原波形重合，越过 800 Hz 之后开始认错人，最大偏差跳到 1 以上。</li>
+    <li>在 ⑥ 把 M 从 2000 改成 4000：谱线间隔减半、分辨率与时长不动；再把 N 改成 500，看分辨率与时长一起变。</li>
+  </ol>
+
+  <h3>自查清单</h3>
+  <ul class="check">
+    <li>f<sub>s</sub> = 1000 Hz 时，把 f 从 300 Hz 拖到 700 Hz：ω<sub>0</sub> 从多少变到多少？f<sub>a</sub> 各是多少？两处的样本串一样吗？</li>
+    <li>f = 1300 Hz、f<sub>s</sub> = 1000 Hz，它和 300 Hz 是同一条序列吗？差了几个 f<sub>s</sub>？折回后的 ω 落在 [0, π] 里吗？</li>
+    <li>④ 里把 f<sub>s</sub> 降到 600 Hz（f<sub>m</sub> 仍是 500 Hz）：复本从哪个频段开始叠？这时 ⑤ 的重建还能还原原波形吗？</li>
+    <li>⑥ 里把 M 从 2000 改成 4000：截止、谱线间隔、分辨率、时长四行里，哪一行会变？为什么补零提高不了频率分辨率？</li>
+  </ul>
+</section>
+
+<footer>
+  <p>对应课件：第 04 课 · 抽样、混叠与重建</p>
+  <p>本页是伴读可视化，正式课件在阅读端；这里只做「拖一拖、看一眼」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
+</footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var META = {
+    '--fg': '#1b1b1b', '--bg': '#fbfaf7', '--panel': '#ffffff', '--muted': '#5f5f5f', '--line': '#d8d4cc',
+    '--accent': '#b8451f', '--accent2': '#1f6f8b', '--warn': '#b3261e',
+    '--ok': '#2e7d32', '--chip': '#f1ede5'
+  };
+  var PRINT_META = {
+    '--fg': '#000000', '--bg': '#ffffff', '--panel': '#ffffff', '--muted': '#333333', '--line': '#a8a8a8',
+    '--accent': '#8c2f12', '--accent2': '#14506a', '--warn': '#8a1f19',
+    '--ok': '#215c26', '--chip': '#efefef'
+  };
+  var PRINT = false;
+  var C = {};
+  var PI = Math.PI, TAU = PI * 2;
+  var MINUS = '\u2212';
+
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel) { return document.querySelectorAll(sel); }
+  function col(k) { return C[k] || META[k]; }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function refreshColors() {
+    for (var k in META) {
+      var v = '';
+      if (!PRINT) {
+        try { v = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); } catch (e) { v = ''; }
+      }
+      C[k] = v || (PRINT ? PRINT_META[k] : META[k]);
+    }
+  }
+
+  function prep(cv, height) {
+    var w = cv.clientWidth || 640;
+    if (w < 260) { w = 260; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    cv.style.height = height + 'px';
+    var ctx = cv.getContext('2d');
+    if (!ctx) { return null; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height, dpr: dpr };
+  }
+
+  /* ---------- 数值与文本 ---------- */
+
+  function trimZeros(s) {
+    if (s.indexOf('.') < 0) { return s; }
+    return s.replace(/0+$/, '').replace(/\.$/, '');
+  }
+  function fix(v, d) {
+    if (Math.abs(v) < Math.pow(10, -d) / 2) { v = 0; }
+    return v.toFixed(d).replace('-', MINUS);
+  }
+  function num(v) {
+    var a = Math.abs(v);
+    var s;
+    if (Math.abs(a - Math.round(a)) < 1e-9) { s = String(Math.round(v)); }
+    else if (a >= 100) { s = v.toFixed(1); }
+    else { s = trimZeros(v.toFixed(3)); }
+    return s.replace('-', MINUS);
+  }
+  function piShort(w) {
+    var q = w / PI;
+    if (Math.abs(q) < 1e-9) { q = 0; }
+    return trimZeros(q.toFixed(3)).replace('-', MINUS) + '\u03c0';
+  }
+  function secTxt(t) {
+    if (!(t > 0)) { return '\u2014'; }
+    if (t >= 0.1) { return trimZeros(fix(t, 3)) + ' s'; }
+    if (t >= 0.001) { return trimZeros(fix(t * 1000, 3)) + ' ms'; }
+    return trimZeros(fix(t * 1e6, 1)) + ' \u03bcs';
+  }
+  function hzTxt(v) { return num(v) + ' Hz'; }
+
+  function niceStep(raw) {
+    if (!(raw > 0)) { return 1; }
+    var e = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var n = raw / e;
+    var m = n <= 1 ? 1 : (n <= 2 ? 2 : (n <= 5 ? 5 : 10));
+    return m * e;
+  }
+
+  /* 折回：ω 折进 (−π, π]，f_a 落进 [0, f_s/2] */
+  function wrapPi(w) {
+    var t = (w + PI) % TAU;
+    if (t < 0) { t += TAU; }
+    return t - PI;
+  }
+  function foldInfo(f, fs) {
+    var w = TAU * f / fs;
+    var wp = wrapPi(w);
+    var nfold = Math.abs(w) <= PI ? 0 : Math.ceil((Math.abs(w) - PI) / TAU - 1e-9);
+    var fa = Math.abs(f - nfold * fs);
+    if (fa < 1e-9) { fa = 0; }
+    return { f: f, fs: fs, w: w, wp: wp, nfold: nfold, fa: fa, folded: Math.abs(fa - f) > 1e-6 };
+  }
+  function foldTri(f, fs) {
+    var r = f % fs;
+    return fs / 2 - Math.abs(r - fs / 2);
+  }
+
+  /* ---------- 画图小工具 ---------- */
+
+  function strokePts(ctx, pts, color, width, dash) {
+    var i, started = false, p;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    for (i = 0; i < pts.length; i++) {
+      p = pts[i];
+      if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+      else { ctx.lineTo(p.x, p.y); }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function dotAt(ctx, x, y, r, fill, ring) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+
+  function txtBg(ctx, text, x, y, o) {
+    o = o || {};
+    ctx.font = o.font || ('11px ' + FONT);
+    var align = o.align || 'left';
+    var base = o.base || 'top';
+    var tw = ctx.measureText(text).width;
+    var hh = 14;
+    var bx = x, by = y;
+    if (align === 'center') { bx = x - tw / 2; }
+    else if (align === 'right') { bx = x - tw; }
+    if (base === 'middle') { by = y - hh / 2; }
+    else if (base === 'bottom') { by = y - hh; }
+    ctx.fillStyle = o.bg || col('--panel') || col('--bg');
+    ctx.globalAlpha = 0.94;
+    ctx.fillRect(bx - 3, by - 1, tw + 6, hh + 2);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = o.color || col('--muted');
+    ctx.textAlign = align;
+    ctx.textBaseline = base;
+    ctx.fillText(text, x, y);
+  }
+
+  function arrowHead(ctx, x, y, ang, size, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - size * Math.cos(ang - 0.42), y - size * Math.sin(ang - 0.42));
+    ctx.lineTo(x - size * Math.cos(ang + 0.42), y - size * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function sinc(u) {
+    if (Math.abs(u) < 1e-9) { return 1; }
+    var x = PI * u;
+    return Math.sin(x) / x;
+  }
+
+  /* ---------- 状态 ---------- */
+
+  var A = { f: 300, fs: 1000 };
+  var B = { f: 700 };
+  var B_FS = 1000;
+  var C_FS = 800;
+  var CS = { sel: 0 };
+  var COMPS = [
+    { f: 200, amp: 2, kind: 'cos', src: '2cos(2\u03c0\u00b7200t)' },
+    { f: 600, amp: 3, kind: 'sin', src: '3sin(2\u03c0\u00b7600t)' },
+    { f: 1000, amp: -4, kind: 'cos', src: MINUS + '4cos(2\u03c0\u00b71000t)' }
+  ];
+  var D = { fs: 1400, fm: 500, rep: true };
+  var D_FMAX = 5400;
+  var E = { f: 300, fs: 1600 };
+  var E_FMAX = 3000;
+  var F = { fs: 10000, N: 1000, M: 2000 };
+
+  function compInfo(c) {
+    var inf = foldInfo(c.f, C_FS);
+    var flip = (c.kind === 'sin' && inf.wp < -1e-9) ? -1 : 1;
+    return { inf: inf, coef: c.amp * flip, fa: inf.fa, flip: flip };
+  }
+
+  function mergedInfo() {
+    var cc = 0, sc = 0, i, ci, w = TAU * 200 / C_FS;
+    for (i = 0; i < COMPS.length; i++) {
+      ci = compInfo(COMPS[i]);
+      if (COMPS[i].kind === 'cos') { cc += ci.coef; } else { sc += ci.coef; }
+    }
+    return { cos: cc, sin: sc, w: w };
+  }
+
+  function termTxt(coef, fn, w, first) {
+    if (Math.abs(coef) < 1e-9) { return ''; }
+    var sign = coef < 0 ? MINUS : '+';
+    var a = Math.abs(coef);
+    var cs = Math.abs(a - 1) < 1e-9 ? '' : num(a);
+    return (first && coef > 0 ? '' : sign) + cs + fn + '(' + piShort(w) + 'n)';
+  }
+
+  /* ---------- ① 采样与频率换算 ---------- */
+
+  function drawSine() {
+    var cv = $('cv-sine');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 218 : 272);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var info = foldInfo(A.f, A.fs);
+    var fLow = Math.min(info.f, info.fa > 1 ? info.fa : info.f);
+    if (!(fLow > 0)) { fLow = info.f; }
+    var nS = clamp(Math.round(3 * A.fs / fLow), 10, 40);
+    var tw = nS / A.fs;
+    var b = { x0: 46, x1: p.w - 14, y0: 16, y1: p.h - 26 };
+    b.w = b.x1 - b.x0;
+    b.h = b.y1 - b.y0;
+    var yMax = 1.24;
+    var X = function (t) { return b.x0 + (t / tw) * b.w; };
+    var Y = function (v) { return b.y0 + ((yMax - v) / (2 * yMax)) * b.h; };
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    for (var i = 0; i <= nS; i++) {
+      var xs = Math.round(X(i / A.fs)) + 0.5;
+      ctx.moveTo(xs, b.y0);
+      ctx.lineTo(xs, b.y1);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    var levels = [1, 0, -1];
+    for (var li = 0; li < levels.length; li++) {
+      var py = Math.round(Y(levels[li])) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.globalAlpha = levels[li] === 0 ? 0.9 : 0.4;
+      ctx.beginPath();
+      ctx.moveTo(b.x0, py);
+      ctx.lineTo(b.x1, py);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col('--muted');
+      ctx.fillText(levels[li] > 0 ? '1' : (levels[li] < 0 ? MINUS + '1' : '0'), b.x0 - 8, py);
+    }
+
+    function wave(freq, stroke, width, dash) {
+      var cycles = Math.max(0.15, tw * freq);
+      var steps = Math.round(clamp(cycles * 28, 320, 4200));
+      var pts = [];
+      for (var j = 0; j <= steps; j++) {
+        var t = tw * j / steps;
+        pts.push({ x: X(t), y: Y(Math.cos(TAU * freq * t)) });
+      }
+      strokePts(ctx, pts, stroke, width, dash);
+    }
+
+    wave(info.f, col('--accent'), 2, []);
+    if (info.folded) { wave(info.fa, col('--accent2'), 2, [6, 5]); }
+
+    for (var s = 0; s <= nS; s++) {
+      var ts = s / A.fs;
+      dotAt(ctx, X(ts), Y(Math.cos(TAU * info.f * ts)), narrow ? 3 : 3.5, col('--fg'), null);
+    }
+
+    txtBg(ctx, 'T = ' + fix(1000 / A.fs, 3) + ' ms', b.x1 - 4, b.y0 + 2, { align: 'right', base: 'top' });
+
+    ctx.fillStyle = col('--muted');
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    var tt = [0, tw / 2, tw];
+    var ta = ['left', 'center', 'right'];
+    for (var k = 0; k < 3; k++) {
+      ctx.textAlign = ta[k];
+      ctx.fillText(fix(tt[k] * 1000, 2) + (k === 2 ? ' ms' : ''), X(tt[k]), b.y1 + 6);
+    }
+
+    if ($('v-a-f')) { $('v-a-f').textContent = hzTxt(A.f); }
+    if ($('v-a-fs')) { $('v-a-fs').textContent = hzTxt(A.fs); }
+    if ($('cap-a')) {
+      $('cap-a').textContent = '横轴 t / ms，一个窗 ' + nS + ' 个采样间隔；竖线是采样时刻（T = ' +
+        fix(1000 / A.fs, 3) + ' ms）。' +
+        (info.folded ? '虚线是穿过这些样点的重建正弦，频率 ' + num(info.fa) + ' Hz。' : '没有越界时，虚线与实线重合。');
+    }
+    if ($('ro-a-w')) { $('ro-a-w').textContent = fix(info.w, 3) + ' rad'; }
+    if ($('ro-a-wpi')) { $('ro-a-wpi').textContent = piShort(info.w); }
+    if ($('ro-a-nu')) { $('ro-a-nu').textContent = fix(A.f / A.fs, 3); }
+    if ($('ro-a-nyq')) { $('ro-a-nyq').textContent = hzTxt(A.fs / 2); }
+    if ($('ro-a-fa')) { $('ro-a-fa').textContent = hzTxt(info.fa); }
+    if ($('ro-a-fold')) { $('ro-a-fold').textContent = String(info.nfold) + ' 次'; }
+
+    var vd = $('a-verdict');
+    if (vd) {
+      if (info.folded) {
+        vd.className = 'verdict warn';
+        vd.innerHTML = 'f = ' + num(info.f) + ' Hz 越过了折叠频率 f<sub>s</sub>/2 = ' + num(A.fs / 2) +
+          ' Hz：ω<sub>0</sub> = ' + piShort(info.w) + '，减掉 ' + info.nfold + ' 个 2π 后落在 ' +
+          piShort(info.wp) + '，这一串样本对应的是 <strong>' + num(info.fa) +
+          ' Hz</strong> 的正弦。原来那个 ' + num(info.f) + ' Hz 事后分不出来——混叠不可逆。';
+      } else {
+        vd.className = 'verdict ok';
+        vd.innerHTML = 'f = ' + num(info.f) + ' Hz 在 f<sub>s</sub>/2 = ' + num(A.fs / 2) +
+          ' Hz 以内：ω<sub>0</sub> = ' + piShort(info.w) + ' 已在 (−π, π] 里，ν = ' + fix(A.f / A.fs, 3) +
+          '。样本与信号一一对应，重建正弦与原正弦重合。';
+      }
+    }
+  }
+
+  function drawFreqAxis() {
+    var cv = $('cv-faxis');
+    if (!cv) { return; }
+    var p = prep(cv, 108);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var info = foldInfo(A.f, A.fs);
+    var fTop = Math.max(info.f, A.fs, info.fa) * 1.1;
+    var step = niceStep(fTop / 3.2);
+    var fMax = Math.max(step, Math.ceil(fTop / step) * step);
+    var b = { x0: 46, x1: p.w - 16, yA: p.h - 32 };
+    b.w = b.x1 - b.x0;
+    var X = function (f) { return b.x0 + (f / fMax) * b.w; };
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(b.x0, b.yA + 0.5);
+    ctx.lineTo(b.x1, b.yA + 0.5);
+    ctx.stroke();
+
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = col('--muted');
+    for (var f = 0; f <= fMax + 1e-6; f += step) {
+      var px = Math.round(X(f)) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, b.yA);
+      ctx.lineTo(px, b.yA + 4);
+      ctx.stroke();
+      ctx.fillStyle = col('--muted');
+      if (px < b.x0 + 12) { ctx.textAlign = 'left'; }
+      else if (px > b.x1 - 12) { ctx.textAlign = 'right'; }
+      else { ctx.textAlign = 'center'; }
+      ctx.fillText(num(f), px, b.yA + 7);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = col('--muted');
+    ctx.fillText('频率 / Hz', b.x0, 4);
+
+    var xn = X(A.fs / 2);
+    ctx.strokeStyle = col('--fg');
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xn, 24);
+    ctx.lineTo(xn, b.yA + 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    txtBg(ctx, 'f_s/2 = ' + num(A.fs / 2), clamp(xn, b.x0 + 44, b.x1 - 44), 22,
+      { align: 'center', base: 'top', color: col('--muted') });
+
+    var xf = X(info.f);
+    ctx.fillStyle = col('--accent');
+    ctx.beginPath();
+    ctx.moveTo(xf, b.yA - 1);
+    ctx.lineTo(xf - 5, b.yA - 10);
+    ctx.lineTo(xf + 5, b.yA - 10);
+    ctx.closePath();
+    ctx.fill();
+    var fLab = info.folded ? ('f = ' + num(info.f)) : ('f = f_a = ' + num(info.f));
+    txtBg(ctx, fLab, clamp(xf, b.x0 + 32, b.x1 - 32), b.yA - 13,
+      { align: 'center', base: 'bottom', color: col('--accent') });
+
+    if (info.folded) {
+      var xa = X(info.fa);
+      dotAt(ctx, xa, b.yA - 5, 4, col('--accent2'), col('--panel'));
+      var close = Math.abs(xa - xf) < 62;
+      txtBg(ctx, 'f_a = ' + num(info.fa), clamp(xa, b.x0 + 32, b.x1 - 32), close ? b.yA - 29 : b.yA - 13,
+        { align: 'center', base: 'bottom', color: col('--accent2') });
+    }
+  }
+
+  /* ---------- ② 折回三角形 ---------- */
+
+  function drawFold() {
+    var cv = $('cv-fold');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 264 : 308);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var fs = B_FS;
+    var fMax = 3200;
+    var b = { x0: 58, x1: p.w - 16, y0: 26, y1: p.h - 30 };
+    b.w = b.x1 - b.x0;
+    b.h = b.y1 - b.y0;
+    var X = function (f) { return b.x0 + (f / fMax) * b.w; };
+    var Y = function (fa) { return b.y1 - (fa / (fs / 2)) * b.h; };
+
+    var pts = [], j, f;
+    for (j = 0; j <= 420; j++) {
+      f = fMax * j / 420;
+      pts.push({ x: X(f), y: Y(foldTri(f, fs)) });
+    }
+    ctx.beginPath();
+    ctx.moveTo(X(0), b.y1);
+    for (j = 0; j < pts.length; j++) { ctx.lineTo(pts[j].x, pts[j].y); }
+    ctx.lineTo(X(fMax), b.y1);
+    ctx.closePath();
+    ctx.fillStyle = col('--chip');
+    ctx.globalAlpha = 0.9;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    for (var k = 0; k <= 3; k++) {
+      var xg = Math.round(X(k * fs)) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xg, b.y0);
+      ctx.lineTo(xg, b.y1);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      var lab = k === 0 ? '0' : (k === 1 ? 'f_s' : k + 'f_s');
+      ctx.fillStyle = col('--muted');
+      ctx.textAlign = 'center';
+      ctx.fillText(lab, clamp(xg, b.x0 + 10, b.x1 - 10), b.y1 + 6);
+    }
+
+    var yn = Math.round(Y(fs / 2)) + 0.5;
+    ctx.strokeStyle = col('--fg');
+    ctx.globalAlpha = 0.45;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(b.x0, yn);
+    ctx.lineTo(b.x1, yn);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(num(fs / 2), b.x0 - 7, yn);
+    ctx.textAlign = 'left';
+    ctx.fillText('f_s/2', b.x0 + 5, yn - 12);
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'right';
+    ctx.fillText('0', b.x0 - 7, b.y1 - 5);
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(b.x0, b.y1 + 0.5);
+    ctx.lineTo(b.x1, b.y1 + 0.5);
+    ctx.moveTo(b.x0 + 0.5, b.y0);
+    ctx.lineTo(b.x0 + 0.5, b.y1);
+    ctx.stroke();
+
+    strokePts(ctx, pts, col('--accent2'), 2, []);
+
+    var info = foldInfo(B.f, fs);
+    var xf = X(info.f);
+    var xa = X(info.fa);
+    var yfa = Y(info.fa);
+
+    ctx.strokeStyle = col('--accent');
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xf, b.y1);
+    ctx.lineTo(xf, yfa);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(b.x0, yfa);
+    ctx.lineTo(xf, yfa);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    dotAt(ctx, xf, yfa, 4.4, col('--accent'), col('--panel'));
+    dotAt(ctx, b.x0, yfa, 3.4, col('--accent2'), null);
+
+    var rightSide = xf > (b.x0 + b.x1) / 2;
+    txtBg(ctx, 'f = ' + num(info.f), clamp(xf + (rightSide ? -8 : 8), b.x0 + 30, b.x1 - 30), b.y1 - 4,
+      { align: rightSide ? 'right' : 'left', base: 'bottom', color: col('--accent') });
+    txtBg(ctx, 'f_a = ' + num(info.fa), b.x0 + 26, yfa,
+      { align: 'left', base: 'middle', color: col('--accent2') });
+
+    if (info.nfold > 0) {
+      txtBg(ctx, '减掉 ' + info.nfold + ' 个 2π', clamp(xf + 8, b.x0 + 40, b.x1 - 46), b.y0 + 2,
+        { align: 'left', base: 'top', color: col('--muted') });
+    }
+
+    if ($('v-b-f')) { $('v-b-f').textContent = hzTxt(info.f); }
+    if ($('ro-b-w')) { $('ro-b-w').textContent = piShort(info.w) + ' rad'; }
+    if ($('ro-b-wp')) { $('ro-b-wp').textContent = piShort(info.wp) + ' rad'; }
+    if ($('ro-b-fa')) { $('ro-b-fa').textContent = hzTxt(info.fa); }
+    if ($('ro-b-k')) { $('ro-b-k').textContent = String(info.nfold) + ' 次'; }
+    if ($('cap-b')) {
+      $('cap-b').textContent = '横轴 f / Hz，纵轴是折回后的频率 f_a；竖网格每 ' + num(fs) +
+        ' Hz 一格，横向虚线是折叠频率 ' + num(fs / 2) + ' Hz。当前 f = ' + num(info.f) +
+        ' Hz 折回 ' + num(info.fa) + ' Hz。';
+    }
+
+    var vd = $('b-verdict');
+    if (vd) {
+      vd.className = info.folded ? 'verdict warn' : 'verdict ok';
+      vd.innerHTML = 'f = ' + num(info.f) + ' Hz 以 f_s = ' + num(fs) + ' Hz 采样后记成 <strong>' +
+        num(info.fa) + ' Hz</strong>：ω = ' + piShort(info.w) + ' 折进 (−π, π] 得到 ' + piShort(info.wp) +
+        '（|ω| 换回 Hz 就是 ' + num(info.fa) + ' Hz）。表格五行的落点相同——差 f_s 整数倍的频率才共用同一串样本；' +
+        '把它们换成 900 Hz 这种与 ' + num(info.f) + ' Hz 差 200 Hz 的频率，样本立刻不同。';
+    }
+  }
+
+  function renderFoldTable() {
+    var host = $('fold-rows');
+    if (!host) { return; }
+    var info = foldInfo(B.f, B_FS);
+    var html = '', k, fk, om, inf, kTxt;
+    for (k = -2; k <= 2; k++) {
+      fk = B.f + k * B_FS;
+      om = TAU * fk / B_FS;
+      inf = foldInfo(Math.abs(fk), B_FS);
+      kTxt = k === 0 ? '0' : (k > 0 ? '+' + k : MINUS + String(Math.abs(k)));
+      html += '<tr' + (k === 0 ? ' class="hi"' : '') + '>' +
+        '<td>' + kTxt + '</td>' +
+        '<td>' + num(fk) + '</td>' +
+        '<td>' + piShort(om) + '</td>' +
+        '<td>' + num(inf.fa) + '</td>' +
+        '<td>' + (Math.abs(inf.fa - info.fa) < 1e-6 ? '\u2713 同一条' : '\u2014') + '</td>' +
+        '</tr>';
+    }
+    host.innerHTML = html;
+  }
+
+  /* ---------- ③ 多分量合并 ---------- */
+
+  function drawMulti() {
+    var cv = $('cv-multi');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 306 : 336);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var b = { x0: 46, x1: p.w - 16 };
+    b.w = b.x1 - b.x0;
+    var row1A = 118;
+    var row2A = 274;
+    var fMax = 1200;
+    var X = function (f) { return b.x0 + (f / fMax) * b.w; };
+
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = col('--muted');
+    ctx.fillText('折回前：连续分量的频率 f', b.x0, 4);
+    ctx.fillText('折回后：主值频率 f_a', b.x0, 170);
+
+    ctx.fillStyle = col('--chip');
+    ctx.globalAlpha = 0.75;
+    ctx.fillRect(b.x0, row2A - 84, X(C_FS / 2) - b.x0, 84);
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(b.x0, row1A + 0.5);
+    ctx.lineTo(b.x1, row1A + 0.5);
+    ctx.moveTo(b.x0, row2A + 0.5);
+    ctx.lineTo(b.x1, row2A + 0.5);
+    ctx.stroke();
+
+    var ticks = [0, 200, 400, 600, 800, 1000, 1200], ti, tx;
+    ctx.fillStyle = col('--muted');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (ti = 0; ti < ticks.length; ti++) {
+      tx = Math.round(X(ticks[ti])) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.beginPath();
+      ctx.moveTo(tx, row2A);
+      ctx.lineTo(tx, row2A + 4);
+      ctx.stroke();
+      ctx.fillText(String(ticks[ti]), clamp(tx, b.x0 + 12, b.x1 - 12), row2A + 7);
+    }
+
+    var xhalf = X(C_FS / 2);
+    ctx.strokeStyle = col('--warn');
+    ctx.globalAlpha = 0.55;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xhalf, 202);
+    ctx.lineTo(xhalf, row2A + 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    txtBg(ctx, 'f_s/2 = ' + num(C_FS / 2), clamp(xhalf, b.x0 + 44, b.x1 - 44), 188,
+      { align: 'center', base: 'top', color: col('--warn') });
+
+    var i, ci, c, x1, hgt, sel, color, lvl, y2;
+    for (i = 0; i < COMPS.length; i++) {
+      c = COMPS[i];
+      ci = compInfo(c);
+      sel = (i === CS.sel);
+      color = sel ? col('--accent') : col('--muted');
+      x1 = X(c.f);
+      hgt = 22 + 11 * Math.abs(c.amp);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = sel ? 4 : 2.4;
+      ctx.globalAlpha = sel ? 1 : 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, row1A);
+      ctx.lineTo(x1, row1A - hgt);
+      ctx.stroke();
+      dotAt(ctx, x1, row1A - hgt, sel ? 4.4 : 3.2, color, null);
+      ctx.globalAlpha = 1;
+      txtBg(ctx, c.src, clamp(x1, b.x0 + 44, b.x1 - 44), row1A - hgt - 4,
+        { align: 'center', base: 'bottom', color: color });
+    }
+
+    for (i = 0; i < COMPS.length; i++) {
+      c = COMPS[i];
+      ci = compInfo(c);
+      sel = (i === CS.sel);
+      color = sel ? col('--accent') : col('--muted');
+      lvl = row2A - 18 - i * 21;
+      x1 = X(c.f);
+      var x2 = X(ci.fa);
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = sel ? 0.95 : 0.32;
+      ctx.lineWidth = sel ? 1.8 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x1, row1A + 6);
+      ctx.quadraticCurveTo(x1, row1A + 46, x2, lvl + 4);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      var ang = Math.atan2((lvl + 4) - (row1A + 46), x2 - x1);
+      arrowHead(ctx, x2, lvl + 4, ang, sel ? 6 : 4, color);
+
+      dotAt(ctx, x2, lvl, sel ? 4.4 : 3, color, col('--panel'));
+      var wAbs = TAU * ci.fa / C_FS;
+      var expr = (ci.coef < 0 ? MINUS : '') +
+        (Math.abs(Math.abs(ci.coef) - 1) < 1e-9 ? '' : num(Math.abs(ci.coef))) +
+        (c.kind === 'cos' ? 'cos' : 'sin') + '(' + piShort(wAbs) + 'n)';
+      txtBg(ctx, '\u2460\u2461\u2462'.charAt(i) + ' ' + expr, x2 + 9, lvl,
+        { align: 'left', base: 'middle', color: color });
+      dotAt(ctx, x2, row2A, 3, color, null);
+    }
+  }
+
+  function drawMultiSeq() {
+    var cv = $('cv-multiseq');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 200 : 228);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var m = mergedInfo();
+    var nMax = 15;
+    var b = { x0: 46, x1: p.w - 16, y0: 16, y1: p.h - 26 };
+    b.w = b.x1 - b.x0;
+    b.h = b.y1 - b.y0;
+    var yMax = 4.4;
+    var X = function (n) { return b.x0 + 6 + (n / nMax) * (b.w - 12); };
+    var Y = function (v) { return b.y0 + ((yMax - v) / (2 * yMax)) * b.h; };
+
+    for (var k = 0; k * 4 < nMax; k++) {
+      if (k % 2 === 1) {
+        var xa = X(k * 4);
+        var xb = X(Math.min(nMax, (k + 1) * 4));
+        ctx.fillStyle = col('--chip');
+        ctx.fillRect(xa, b.y0, xb - xa, b.h);
+      }
+    }
+
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    var yl = [4, 2, 0, -2, -4], li, py;
+    for (li = 0; li < yl.length; li++) {
+      py = Math.round(Y(yl[li])) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.globalAlpha = yl[li] === 0 ? 0.9 : 0.35;
+      ctx.beginPath();
+      ctx.moveTo(b.x0, py);
+      ctx.lineTo(b.x1, py);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col('--muted');
+      ctx.fillText(yl[li] === 0 ? '0' : num(yl[li]), b.x0 - 8, py);
+    }
+
+    for (var n = 0; n <= nMax; n++) {
+      var v = m.cos * Math.cos(m.w * n) + m.sin * Math.sin(m.w * n);
+      var px = X(n);
+      ctx.strokeStyle = col('--accent');
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, Y(0));
+      ctx.lineTo(px, Y(v));
+      ctx.stroke();
+      dotAt(ctx, px, Y(v), 3.4, col('--accent'), null);
+    }
+
+    ctx.fillStyle = col('--muted');
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'center';
+    for (var t = 0; t <= nMax; t += 4) {
+      ctx.fillText(String(t), clamp(X(t), b.x0 + 8, b.x1 - 8), b.y1 + 6);
+    }
+    ctx.textAlign = 'right';
+    ctx.fillText('n', b.x1, b.y1 + 6);
+  }
+
+  function updateMultiText() {
+    var m = mergedInfo();
+    var i, c, ci, lines = [], signTxt;
+    for (i = 0; i < COMPS.length; i++) {
+      c = COMPS[i];
+      ci = compInfo(c);
+      signTxt = ci.flip < 0 ? '，sin 是奇函数所以取负号' : '';
+      var wAbs2 = TAU * ci.fa / C_FS;
+      lines.push('<strong>' + '\u2460\u2461\u2462'.charAt(i) + ' ' + c.src + '</strong>' +
+        'ω = ' + piShort(ci.inf.w) + '，减 ' + ci.inf.nfold + ' 个 2π 得 ' + piShort(ci.inf.wp) + signTxt +
+        '，折回 ' + num(ci.fa) + ' Hz，记作 ' +
+        (ci.coef < 0 ? MINUS : '') +
+        (Math.abs(Math.abs(ci.coef) - 1) < 1e-9 ? '' : num(Math.abs(ci.coef))) +
+        (c.kind === 'cos' ? 'cos' : 'sin') + '(' + piShort(wAbs2) + 'n)。');
+    }
+    var box = $('c-detail');
+    if (box) { box.innerHTML = lines[CS.sel]; }
+    if ($('ro-c-merged')) {
+      $('ro-c-merged').textContent = 'x[n] = ' +
+        termTxt(m.cos, 'cos', m.w, true) + ' ' + termTxt(m.sin, 'sin', m.w, false);
+    }
+    if ($('ro-c-fa')) { $('ro-c-fa').textContent = hzTxt(200); }
+    if ($('ro-c-per')) { $('ro-c-per').textContent = '4 点'; }
+    var vd = $('c-verdict');
+    if (vd) {
+      vd.className = 'verdict ok';
+      vd.innerHTML = '200 Hz 就在基带里，1000 Hz 与它差一个 f<sub>s</sub>，600 Hz 是它关于 f<sub>s</sub>/2 的镜像——' +
+        '两支都折回 200 Hz：' +
+        '两项 cos 并成 ' + termTxt(m.cos, 'cos', m.w, true) + '，sin 项留下 ' + termTxt(m.sin, 'sin', m.w, false) +
+        '。合并只是一次同类项相加，混叠本身不可逆——原来三个频率事后分不开。';
+    }
+  }
+
+  /* ---------- ④ 频谱周期延拓 ---------- */
+
+  function drawPeriod() {
+    var cv = $('cv-pd');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 330 : 372);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var b = { x0: 50, x1: p.w - 16 };
+    b.w = b.x1 - b.x0;
+    var top1 = 30, base1 = 152, top2 = 196, base2 = p.h - 46;
+    var fs = D.fs, fm = D.fm;
+    var X = function (f) { return b.x0 + ((f + D_FMAX) / (2 * D_FMAX)) * b.w; };
+    var Y1 = function (v) { return base1 - v * (base1 - top1) / 1.1; };
+    var Y2 = function (v) { return base2 - v * (base2 - top2) / 2.2; };
+
+    var ks = D.rep ? [0, -1, 1, -2, 2] : [0];
+    var i, k, center, lo, hi;
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(b.x0, base1 + 0.5);
+    ctx.lineTo(b.x1, base1 + 0.5);
+    ctx.moveTo(b.x0, base2 + 0.5);
+    ctx.lineTo(b.x1, base2 + 0.5);
+    ctx.stroke();
+
+    ctx.strokeStyle = col('--line');
+    ctx.globalAlpha = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(X(0) + 0.5, top1);
+    ctx.lineTo(X(0) + 0.5, base2 + 4);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    var sorted = ks.slice().sort(function (a2, b2) { return a2 - b2; });
+    for (i = 0; i < sorted.length - 1; i++) {
+      lo = sorted[i + 1] * fs - fm;
+      hi = sorted[i] * fs + fm;
+      if (hi > lo + 1e-6) {
+        ctx.fillStyle = col('--warn');
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(X(lo), top1, X(hi) - X(lo), base1 - top1);
+        ctx.fillRect(X(lo), top2, X(hi) - X(lo), base2 - top2);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    for (i = 0; i < ks.length; i++) {
+      k = ks[i];
+      center = k * fs;
+      if (center - fm > D_FMAX || center + fm < -D_FMAX) { continue; }
+      ctx.beginPath();
+      ctx.moveTo(X(center - fm), base1);
+      ctx.lineTo(X(center), Y1(1));
+      ctx.lineTo(X(center + fm), base1);
+      ctx.closePath();
+      ctx.fillStyle = col('--accent2');
+      ctx.globalAlpha = i === 0 ? 0.16 : 0.09;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = col('--accent2');
+      ctx.lineWidth = i === 0 ? 2.2 : 1.5;
+      ctx.globalAlpha = i === 0 ? 1 : 0.75;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      var lab = k === 0 ? '0' : (k === 1 ? 'f_s' : (k === -1 ? MINUS + 'f_s' : (k === 2 ? '2f_s' : MINUS + '2f_s')));
+      txtBg(ctx, lab, X(center), Y1(1) - 2, { align: 'center', base: 'bottom', color: col('--muted') });
+    }
+
+    var sumPts = [], f, v, j2;
+    for (j2 = 0; j2 <= 560; j2++) {
+      f = -D_FMAX + (2 * D_FMAX) * j2 / 560;
+      v = 0;
+      for (i = 0; i < ks.length; i++) {
+        var d = Math.abs(f - ks[i] * fs);
+        if (d < fm) { v += 1 - d / fm; }
+      }
+      sumPts.push({ x: X(f), y: Y2(Math.min(v, 2.15)) });
+    }
+    strokePts(ctx, sumPts, col('--accent'), 2.2, []);
+
+    ctx.strokeStyle = col('--warn');
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 4]);
+    var xs1 = X(fs / 2), xs2 = X(-fs / 2);
+    ctx.beginPath();
+    ctx.moveTo(xs1, top1);
+    ctx.lineTo(xs1, base1);
+    ctx.moveTo(xs2, top1);
+    ctx.lineTo(xs2, base1);
+    ctx.moveTo(xs1, top2);
+    ctx.lineTo(xs1, base2);
+    ctx.moveTo(xs2, top2);
+    ctx.lineTo(xs2, base2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    txtBg(ctx, 'f_s/2', clamp(xs1, b.x0 + 20, b.x1 - 20), top1 - 14,
+      { align: 'center', base: 'bottom', color: col('--warn') });
+
+    var step = niceStep(2 * D_FMAX / 8), fx;
+    ctx.font = '11px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = col('--muted');
+    for (fx = -Math.floor(D_FMAX / step) * step; fx <= D_FMAX + 1e-6; fx += step) {
+      var px2 = Math.round(X(fx)) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.beginPath();
+      ctx.moveTo(px2, base2);
+      ctx.lineTo(px2, base2 + 4);
+      ctx.stroke();
+      ctx.fillText(num(fx), clamp(px2, b.x0 + 14, b.x1 - 14), base2 + 7);
+    }
+    ctx.textAlign = 'right';
+    ctx.fillText('Hz', b.x1, base2 + 7);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = col('--muted');
+    ctx.fillText('原谱的复本（中心在 k·f_s）', b.x0, 6);
+    ctx.fillText('复本相加后的谱', b.x0, top2 - 12);
+
+    if ($('v-d-fs')) { $('v-d-fs').textContent = hzTxt(fs); }
+    if ($('v-d-fm')) { $('v-d-fm').textContent = hzTxt(fm); }
+    var gap = fs - 2 * fm;
+    if ($('ro-d-gap')) {
+      $('ro-d-gap').textContent = (gap >= 0 ? num(gap) : MINUS + num(-gap)) + ' Hz';
+    }
+    if ($('ro-d-centers')) {
+      $('ro-d-centers').textContent = D.rep
+        ? '0、±' + num(fs) + '、±' + num(2 * fs) + ' Hz'
+        : '只画基带（中心 0）';
+    }
+    if ($('ro-d-ovl')) {
+      $('ro-d-ovl').textContent = gap < 0
+        ? '[' + num(fs - fm) + ', ' + num(fm) + '] Hz'
+        : '无（空隙 ' + num(fm) + ' 到 ' + num(fs - fm) + ' Hz）';
+    }
+
+    var vd = $('d-verdict');
+    if (vd) {
+      if (gap < 0) {
+        vd.className = 'verdict warn';
+        vd.innerHTML = '<strong>已混叠</strong>：f_s = ' + num(fs) + ' Hz，2f_m = ' + num(2 * fm) +
+          ' Hz，f_s &lt; 2f_m。相邻两份复本在 ' + num(fs - fm) + ' 到 ' + num(fm) +
+          ' Hz 这一段叠在一起（红色带子）：这一段上同时装着两个原始成分，下面那排谱读到的是两份相加的值——' +
+          '原本各占 0.4 的两份成分，在这里读出来是 0.8，事后分不开。' +
+          '要让复本分开，采样率至少要到 2f_m = ' + num(2 * fm) + ' Hz。';
+      } else {
+        vd.className = 'verdict ok';
+        vd.innerHTML = '不混叠：f_s = ' + num(fs) + ' Hz ≥ 2f_m = ' + num(2 * fm) +
+          ' Hz。相邻复本之间留着 ' + num(fs - 2 * fm) + ' Hz 的空隙（从 ' + num(fm) +
+          ' Hz 到 ' + num(fs - fm) + ' Hz），下面那排谱的高度始终不超过 1。';
+      }
+    }
+  }
+
+  /* ---------- ⑤ 重建 ---------- */
+
+  function drawRecon() {
+    var cv = $('cv-rc');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 384 : 432);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var b = { x0: 50, x1: p.w - 16 };
+    b.w = b.x1 - b.x0;
+    var spTop = 30, spBase = 146;
+    var tmTop = 202, tmBase = p.h - 36;
+    var fs = E.fs, f = E.f;
+    var X = function (fq) { return b.x0 + ((fq + E_FMAX) / (2 * E_FMAX)) * b.w; };
+
+    ctx.strokeStyle = col('--line');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(b.x0, spBase + 0.5);
+    ctx.lineTo(b.x1, spBase + 0.5);
+    ctx.moveTo(b.x0, tmBase + 0.5);
+    ctx.lineTo(b.x1, tmBase + 0.5);
+    ctx.stroke();
+
+    var hL = X(-fs / 2), hR = X(fs / 2);
+    var hTop = spBase - (spBase - spTop) * 0.74;
+    ctx.fillStyle = col('--accent');
+    ctx.globalAlpha = 0.1;
+    ctx.fillRect(hL, hTop, hR - hL, spBase - hTop);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = col('--accent');
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(hL, spBase);
+    ctx.lineTo(hL, hTop);
+    ctx.lineTo(hR, hTop);
+    ctx.lineTo(hR, spBase);
+    ctx.stroke();
+    txtBg(ctx, 'H_r', hL + 6, hTop + 3, { align: 'left', base: 'top', color: col('--accent') });
+
+    ctx.strokeStyle = col('--warn');
+    ctx.globalAlpha = 0.75;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(hL, spTop + 2);
+    ctx.lineTo(hL, spBase);
+    ctx.moveTo(hR, spTop + 2);
+    ctx.lineTo(hR, spBase);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    txtBg(ctx, '±f_s/2', hR, spBase - 4, { align: 'center', base: 'bottom', color: col('--warn') });
+
+    var ks = [-1, 0, 1], i, k, sgn, fq, inside, hh;
+    for (i = 0; i < ks.length; i++) {
+      k = ks[i];
+      for (sgn = -1; sgn <= 1; sgn += 2) {
+        fq = k * fs + sgn * f;
+        if (Math.abs(fq) > E_FMAX) { continue; }
+        inside = Math.abs(fq) <= fs / 2 + 1e-6;
+        hh = (spBase - spTop) * (inside ? 0.6 : 0.4);
+        ctx.strokeStyle = inside ? col('--accent2') : col('--muted');
+        ctx.globalAlpha = inside ? 0.95 : 0.5;
+        ctx.lineWidth = inside ? 2 : 1.3;
+        ctx.setLineDash(inside ? [] : [3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(X(fq), spBase);
+        ctx.lineTo(X(fq), spBase - hh);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        arrowHead(ctx, X(fq), spBase - hh, -PI / 2, 4.6, inside ? col('--accent2') : col('--muted'));
+      }
+    }
+    txtBg(ctx, 'f', X(f), spBase - (spBase - spTop) * 0.6 - 3,
+      { align: 'center', base: 'bottom', color: col('--accent2') });
+    txtBg(ctx, 'f_s−f', X(fs - f), spBase - (spBase - spTop) * 0.6 - 3,
+      { align: 'center', base: 'bottom', color: col('--accent2') });
+    txtBg(ctx, '采样后的谱：f_m = ' + num(f) + ' Hz，复本中心在 k·f_s', b.x0, spTop - 22,
+      { align: 'left', base: 'top', color: col('--muted') });
+
+    var nS = clamp(Math.round(4 * fs / Math.max(f, 60)), 8, 44);
+    var tw = nS / fs;
+    var T = 1 / fs;
+    var XT = function (t) { return b.x0 + (t / tw) * b.w; };
+    var yMid = (tmTop + tmBase) / 2;
+    var yHalf = (tmBase - tmTop) / 2 - 8;
+    var YV = function (v) { return yMid - v * yHalf; };
+    var N = Math.ceil(tw * fs) + 40;
+    var rec = function (t) {
+      var s = 0, n;
+      for (n = -N; n <= N; n++) {
+        s += Math.cos(TAU * f * n * T) * sinc(t / T - n);
+      }
+      return s;
+    };
+
+    for (var n2 = 0; n2 <= nS; n2++) {
+      var tn = n2 * T;
+      var vn = Math.cos(TAU * f * tn);
+      ctx.strokeStyle = col('--line');
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(XT(tn), yMid);
+      ctx.lineTo(XT(tn), YV(vn));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    var gpts = [], g, t2;
+    for (g = 0; g <= 460; g++) {
+      t2 = tw * g / 460;
+      gpts.push({ x: XT(t2), y: YV(rec(t2)) });
+    }
+    strokePts(ctx, gpts, col('--accent'), 2.2, []);
+
+    var opts = [];
+    for (g = 0; g <= 460; g++) {
+      t2 = tw * g / 460;
+      opts.push({ x: XT(t2), y: YV(Math.cos(TAU * f * t2)) });
+    }
+    strokePts(ctx, opts, col('--accent2'), 1.8, [6, 5]);
+
+    for (var n3 = 0; n3 <= nS; n3++) {
+      var ts3 = n3 * T;
+      dotAt(ctx, XT(ts3), YV(Math.cos(TAU * f * ts3)), narrow ? 2.9 : 3.3, col('--fg'), col('--panel'));
+    }
+
+    ctx.font = '11px ' + FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    var yl = [1, 0, -1], li, py;
+    for (li = 0; li < yl.length; li++) {
+      py = Math.round(YV(yl[li])) + 0.5;
+      ctx.strokeStyle = col('--line');
+      ctx.globalAlpha = yl[li] === 0 ? 0.9 : 0.35;
+      ctx.beginPath();
+      ctx.moveTo(b.x0, py);
+      ctx.lineTo(b.x1, py);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col('--muted');
+      ctx.fillText(yl[li] === 0 ? '0' : (yl[li] > 0 ? '1' : MINUS + '1'), b.x0 - 8, py);
+    }
+    ctx.fillStyle = col('--muted');
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.fillText('t / ms', b.x0, tmBase + 6);
+    ctx.textAlign = 'right';
+    ctx.fillText(fix(tw * 1000, 2) + ' ms', b.x1, tmBase + 6);
+
+    var err = 0, v1, v2, e;
+    for (e = 0; e <= 160; e++) {
+      t2 = tw * (0.15 + 0.7 * e / 160);
+      v1 = Math.cos(TAU * f * t2);
+      v2 = rec(t2);
+      if (!isFinite(v2)) { continue; }
+      if (Math.abs(v1 - v2) > err) { err = Math.abs(v1 - v2); }
+    }
+
+    var info = foldInfo(f, fs);
+    if ($('v-e-f')) { $('v-e-f').textContent = hzTxt(f); }
+    if ($('v-e-fs')) { $('v-e-fs').textContent = hzTxt(fs); }
+    if ($('ro-e-fc')) { $('ro-e-fc').textContent = '±' + num(fs / 2) + ' Hz'; }
+    if ($('ro-e-fm')) { $('ro-e-fm').textContent = hzTxt(f); }
+    if ($('ro-e-fa')) { $('ro-e-fa').textContent = hzTxt(info.fa); }
+    if ($('ro-e-err')) { $('ro-e-err').textContent = fix(err, 3); }
+    if ($('cap-e')) {
+      $('cap-e').textContent = '上排：谱线（实线是被 H_r 留下的、虚线是被滤掉的）与重建低通；下排：重建波形（实线，由 ' +
+        nS + ' 个样点各带一支 sinc 相加）、原波形（虚线）与样点。窗长 ' + fix(tw * 1000, 2) + ' ms。';
+    }
+    var vd = $('e-verdict');
+    if (vd) {
+      if (info.folded) {
+        vd.className = 'verdict warn';
+        vd.innerHTML = 'f = ' + num(f) + ' Hz 越过 f_s/2 = ' + num(fs / 2) + ' Hz：重建出来的是 <strong>' +
+          num(info.fa) + ' Hz</strong> 的正弦——它在采样时刻与原波形重合，样点之间完全不同（最大偏差 ' +
+          fix(err, 3) + '）。滤掉复本也救不回来：混叠发生在采样那一刻，信息已经丢了。';
+      } else {
+        vd.className = 'verdict ok';
+        vd.innerHTML = 'f = ' + num(f) + ' Hz 在 f_s/2 = ' + num(fs / 2) +
+          ' Hz 以内：截止在 ±f_s/2 的低通把 f_s 附近的复本滤掉，sinc 插值精确穿过所有样点，重建波形与原波形重合（最大偏差 ' +
+          fix(err, 3) + '，只剩截断 sinc 的尾巴带来的微小差别）。';
+      }
+    }
+  }
+
+  /* ---------- ⑥ 卷面接口计算器 ---------- */
+
+  function updateCalc() {
+    var fs = F.fs, N = F.N, M = F.M;
+    var ok = fs > 0 && N > 0 && M > 0;
+    if ($('c-fc')) { $('c-fc').textContent = ok ? hzTxt(fs / 2) : '\u2014'; }
+    if ($('c-df')) { $('c-df').textContent = ok ? num(fs / M) + ' Hz' : '\u2014'; }
+    if ($('c-res')) { $('c-res').textContent = ok ? num(fs / N) + ' Hz' : '\u2014'; }
+    if ($('c-tau')) { $('c-tau').textContent = ok ? secTxt(N / fs) : '\u2014'; }
+    if ($('c-mn')) { $('c-mn').textContent = ok ? trimZeros(fix(M / N, 2)) : '\u2014'; }
+    if ($('c-ratio')) {
+      if (!ok) { $('c-ratio').textContent = '\u2014'; }
+      else { $('c-ratio').textContent = trimZeros(fix(N / M, 3)); }
+    }
+    var vd = $('f-verdict');
+    if (vd) {
+      if (!ok) {
+        vd.className = 'verdict warn';
+        vd.textContent = '三个输入都要是正数。';
+      } else if (Math.abs(M - N) < 1e-9) {
+        vd.className = 'verdict';
+        vd.innerHTML = 'M = N：没有补零，谱线间隔与分辨率相等（都是 ' + num(fs / N) + ' Hz）——谱线正好落在 DTFT 的 N 个等间隔采样点上。';
+      } else if (M > N) {
+        vd.className = 'verdict ok';
+        vd.innerHTML = 'M = ' + M + ' 比 N = ' + N + ' 大 ' + fix(M / N, 2) + ' 倍：补零把谱线画得更密（间隔 ' +
+          num(fs / M) + ' Hz），但真正采到的时长还是 τ = ' + secTxt(N / fs) + '，分辨率仍是 ' +
+          num(fs / N) + ' Hz = 1/τ。';
+      } else {
+        vd.className = 'verdict warn';
+        vd.innerHTML = 'M = ' + M + ' 比 N = ' + N + ' 小：DFT 只取了前 ' + M + ' 个点，谱线间隔 ' +
+          num(fs / M) + ' Hz 比分辨率 ' + num(fs / N) + ' Hz 还粗，会漏掉细节。';
+      }
+    }
+  }
+
+  /* ---------- 汇总 ---------- */
+
+  function drawAll() {
+    refreshColors();
+    drawSine();
+    drawFreqAxis();
+    drawFold();
+    drawMulti();
+    drawMultiSeq();
+    drawPeriod();
+    drawRecon();
+    updateCalc();
+    updateMultiText();
+  }
+
+  /* ---------- 绑定 ---------- */
+
+  function bindRange(id, obj, key, after) {
+    var el = $(id);
+    if (!el) { return; }
+    var v0 = parseFloat(el.value);
+    if (!isNaN(v0)) { obj[key] = v0; }
+    el.addEventListener('input', function () {
+      var v = parseFloat(el.value);
+      if (!isNaN(v)) { obj[key] = v; }
+      after();
+    });
+  }
+
+  function bindNumber(id, obj, key, after) {
+    var el = $(id);
+    if (!el) { return; }
+    el.addEventListener('input', function () {
+      var v = parseFloat(el.value);
+      if (!isNaN(v) && v > 0) { obj[key] = v; }
+      after();
+    });
+  }
+
+  /* 每个元素单独闭包，避免循环里共用同一个变量 */
+  function eachEl(sel, fn) {
+    var els = qsa(sel), i;
+    for (i = 0; i < els.length; i++) {
+      (function (el) { fn(el); })(els[i]);
+    }
+  }
+
+  function setPressed(sel, k) {
+    eachEl(sel, function (el) {
+      el.setAttribute('aria-pressed', el.getAttribute('data-k') === k ? 'true' : 'false');
+    });
+  }
+
+  function boot() {
+    bindRange('in-a-f', A, 'f', function () { drawSine(); drawFreqAxis(); });
+    bindRange('in-a-fs', A, 'fs', function () { drawSine(); drawFreqAxis(); });
+    bindRange('in-b-f', B, 'f', function () { drawFold(); renderFoldTable(); });
+    bindRange('in-d-fs', D, 'fs', function () { drawPeriod(); });
+    bindRange('in-d-fm', D, 'fm', function () { drawPeriod(); });
+    bindRange('in-e-f', E, 'f', function () { drawRecon(); });
+    bindRange('in-e-fs', E, 'fs', function () { drawRecon(); });
+
+    var rep = $('in-rep');
+    if (rep) {
+      D.rep = !!rep.checked;
+      rep.addEventListener('change', function () {
+        D.rep = !!rep.checked;
+        drawPeriod();
+      });
+    }
+
+    eachEl('.preset[data-k]', function (el) {
+      el.addEventListener('click', function () {
+        CS.sel = parseInt(el.getAttribute('data-k'), 10) || 0;
+        setPressed('.preset[data-k]', String(CS.sel));
+        drawMulti();
+        drawMultiSeq();
+        updateMultiText();
+      });
+    });
+
+    var b1 = $('cpf-1'), b2 = $('cpf-2');
+    function applyPreset(fs, N, M, el) {
+      F.fs = fs; F.N = N; F.M = M;
+      if ($('in-cfs')) { $('in-cfs').value = String(fs); }
+      if ($('in-cn')) { $('in-cn').value = String(N); }
+      if ($('in-cm')) { $('in-cm').value = String(M); }
+      if (b1) { b1.setAttribute('aria-pressed', el === b1 ? 'true' : 'false'); }
+      if (b2) { b2.setAttribute('aria-pressed', el === b2 ? 'true' : 'false'); }
+      updateCalc();
+    }
+    if (b1) { b1.addEventListener('click', function () { applyPreset(10000, 1000, 2000, b1); }); }
+    if (b2) { b2.addEventListener('click', function () { applyPreset(4000, 500, 1000, b2); }); }
+
+    bindNumber('in-cfs', F, 'fs', updateCalc);
+    bindNumber('in-cn', F, 'N', updateCalc);
+    bindNumber('in-cm', F, 'M', updateCalc);
+
+    drawAll();
+    renderFoldTable();
+
+    if (typeof window !== 'undefined') {
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) { clearTimeout(rt); }
+        rt = setTimeout(function () { drawAll(); }, 140);
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { drawAll(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+      window.addEventListener('beforeprint', function () { PRINT = true; drawAll(); });
+      window.addEventListener('afterprint', function () { PRINT = false; drawAll(); });
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

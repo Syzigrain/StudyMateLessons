@@ -1,0 +1,1007 @@
+nodes:
+  - id: dsp.intro
+    title: "绪论：一段录音里的问题"
+    kind: 概念
+    objective: "能从手机降噪与心电图两个案例说清这门课要解决的几类问题"
+    problem: "一段手机录音里，噪声和语音在频谱上各长什么样？这门课为什么先讲序列、再讲变换、最后讲滤波器？这课的价值在把全课地图立起来，避免后面把变换当孤立的公式背。"
+    prerequisites: []
+    concepts:
+      - 离散时间信号
+      - 数字信号处理系统
+      - 抗混叠与重建
+      - 数字滤波器
+    resources:
+      - title: "双语课件 · 第 1 次课 第 1 章绪论"
+        type: article
+        local: "reference/课件双语-1第一次课—第1章绪论ppt.md"
+        serves: dsp.intro
+      - title: "中文课件 · 绪论"
+        type: article
+        local: "reference/课件中文-绪论.md"
+        serves: dsp.intro
+    practice: "以讲为主：用手机通话降噪与心电图工频干扰两个案例开场，先画信号—系统—变换的关系图，不推公式。"
+    pitfalls:
+      - 把数字信号与离散时间信号当成同一件事
+      - 以为这门课只是连续时间信号与系统的公式换符号
+    realworld: "手机通话降噪、心电图基线漂移校正、音频均衡器，做的都是同一件事：用离散运算改变信号的频谱。"
+    status: 未开始
+
+  - id: dsp.signals
+    title: "序列、运算与圆周移位"
+    kind: 概念
+    objective: "能画序列图、做翻转平移与圆周移位，并判断正弦序列的周期"
+    problem: "同一个序列，翻转、平移、圆周移位之后到底哪个下标对哪个下标（2021/22 A 卷填空第 1 题）？这课的价值在把画图定位练成动作，而不是背运算表。"
+    prerequisites:
+      - dsp.intro
+    concepts:
+      - 序列的时域表示
+      - 翻转与平移
+      - 圆周移位
+      - 序列的周期性
+      - 共轭对称
+      - 卷积和的计算
+    resources:
+      - title: "双语课件 · 第 2 次课 第 2 章（1）"
+        type: article
+        local: "reference/课件双语-2第二次课—第2章（1）ppt.md"
+        serves: dsp.signals
+      - title: "双语课件 · 第 3 次课 第 2 章（2）"
+        type: article
+        local: "reference/课件双语-3第三次课—第2章（2）ppt.md"
+        serves: dsp.signals
+      - title: "中文课件 · Ch1 1.1 离散时间信号"
+        type: book
+        local: "reference/课件中文-Ch1_1.1离散时间信号.md"
+        serves: dsp.signals
+      - title: "作业答案 · 第 1 章 1.1-1.2"
+        type: article
+        local: "reference/作业答案-第1章1.1-1.2.md"
+        serves: dsp.signals
+      - title: "习题答案 · 第 2 章（1）"
+        type: article
+        local: "reference/习题答案-1第二章（1）习题答案.md"
+        serves: dsp.signals
+      - title: "习题答案 · 第 2 章（2）"
+        type: article
+        local: "reference/习题答案-2第二章（2）习题答案.md"
+        serves: dsp.signals
+    practice: "讲练并重：先画图看清翻转、平移、圆周移位的几何意义，再当场手算周期、对称性与有限长卷积。"
+    pitfalls:
+      - 周期判断忘记把 2π/ω0 约成最简整数比
+      - 把圆周移位当成线性移位，下标越界不取模
+      - 共轭对称与偶对称混用
+    status: 未开始
+
+  - id: dsp.dtft
+    title: "离散时间傅里叶变换"
+    kind: 概念
+    objective: "能从定义推出 DTFT 的 2π 周期性与共轭对称性"
+    problem: "为什么离散时间信号的频谱一定是 2π 周期的，而连续时间不是？卷面常给一个 X(e^{jω}) 的表达式让判断它能否是某序列的 DTFT（答疑汇总一第 8 条）——这课的价值在从定义把周期性与对称性推一遍，而不是背变换对。"
+    prerequisites:
+      - dsp.signals
+    concepts:
+      - DTFT 定义
+      - 2π 周期性
+      - 共轭对称
+      - 常用变换对
+      - Parseval 定理
+    resources:
+      - title: "双语课件 · 第 4 次课 第 3 章（1）DTFT"
+        type: article
+        local: "reference/课件双语-4第四次课—第3章（1）DTFTppt.md"
+        serves: dsp.dtft
+      - title: "中文课件 · Ch1 1.2-1 离散时间信号的傅里叶变换"
+        type: book
+        local: "reference/课件中文-Ch1_1.2-1离散时间信号的傅里叶变换.md"
+        serves: dsp.dtft
+      - title: "JOS · Discrete Time Fourier Transform"
+        type: book
+        url: "https://ccrma.stanford.edu/~jos/mdft/Discrete_Time_Fourier_Transform.html"
+        local: "sources/jos-mdft-dtft.md"
+        serves: dsp.dtft
+      - title: "习题答案 · 第 3 章 DTFT"
+        type: article
+        local: "reference/习题答案-3第三章DTFT习题答案.md"
+        serves: dsp.dtft
+    practice: "以讲为主：先用 CTFT 对照表把连续谱捡回来，再由定义推 DTFT 的 2π 周期与共轭对称，最后用变换对做计算示范。"
+    pitfalls:
+      - 把 DTFT 的 2π 周期性套到 CTFT 上
+      - 实序列的共轭对称条件写成 X(e^{jω})=X(e^{−jω})
+      - 忽略 DTFT 存在的收敛条件
+    status: 未开始
+
+  - id: dsp.sampling
+    title: "抽样、混叠与重建"
+    kind: 概念
+    objective: "能判断混叠频率、定抗混叠截止频率并写出重建公式"
+    problem: "采样频率不够时，高频正弦会变成哪个低频正弦？卷面给采样率、数据点数与 DFT 点数，问抗混叠滤波器截止频率与谱线间隔（2024/25 A 卷填空第 3 题）——这课的价值在把折叠算成条件反射。"
+    prerequisites:
+      - dsp.dtft
+    concepts:
+      - 采样定理
+      - 混叠
+      - 折叠频率
+      - 重建滤波器
+      - 频谱周期延拓
+    resources:
+      - title: "双语课件 · 第 5 次课 第 3 章（2）采样"
+        type: article
+        local: "reference/课件双语-5第五次课—第3章（2）采样ppt.md"
+        serves: dsp.sampling
+      - title: "中文课件 · Ch3 3.2 利用 DFT 做连续信号的频谱分析"
+        type: book
+        local: "reference/课件中文-Ch3_3.2 利用DFT做连续信号的频谱分析.md"
+        serves: dsp.sampling
+      - title: "答疑汇总（一）"
+        type: article
+        local: "reference/答疑汇总-1.md"
+        serves: dsp.sampling
+      - title: "JOS · Sampling Theorem"
+        type: book
+        url: "https://ccrma.stanford.edu/~jos/mdft/Sampling_Theorem.html"
+        local: "sources/jos-mdft-sampling.md"
+        serves: dsp.sampling
+      - title: "习题答案 · 第 5 次课 采样"
+        type: article
+        local: "reference/习题答案-4第五次课采样习题答案.md"
+        serves: dsp.sampling
+    practice: "讲练并重：先用频谱图讲清采样—周期延拓—低通重建，再手算混叠与谱线间隔。"
+    pitfalls:
+      - 混叠频率取模后没有折回 (−π, π]
+      - 重建滤波器截止频率取成信号最高频而不是 Fs/2
+      - 数字角频率与模拟角频率换算时漏掉 2π
+    realworld: "CD 的 44.1 kHz、示波器采样率、电网 50 Hz 工频干扰，都是采样定理与抗混叠滤波器的现场。"
+    status: 未开始
+
+  - id: dsp.lti
+    title: "卷积和与差分方程"
+    kind: 概念
+    objective: "能由差分方程求单位脉冲响应，并算卷积和、判因果稳定"
+    problem: "一个差分方程，怎样一眼看出它对应的系统是否线性、时不变、因果、稳定（2024/25 A 卷选择第 6、7 题）？这课的价值在把卷积和与系统性质接成一条判断链。"
+    prerequisites:
+      - dsp.signals
+    concepts:
+      - LTI 系统
+      - 卷积和
+      - 差分方程
+      - 因果性
+      - 稳定性
+      - 级联与并联
+    resources:
+      - title: "双语课件 · 第 6 次课 第 4 章（1）系统时域分析"
+        type: article
+        local: "reference/课件双语-6第六次课—第4章(1)系统时域分析ppt.md"
+        serves: dsp.lti
+      - title: "中文课件 · Ch1 1.3 离散时间系统"
+        type: book
+        local: "reference/课件中文-Ch1_1.3离散时间系统.md"
+        serves: dsp.lti
+      - title: "作业答案 · 第 1 章 1.3-1.4"
+        type: article
+        local: "reference/作业答案-第1章1.3-1.4.md"
+        serves: dsp.lti
+      - title: "习题答案 · 第 6 次课 系统时域分析"
+        type: article
+        local: "reference/习题答案-5第六次课第四章(1)系统时域分析习题答案.md"
+        serves: dsp.lti
+    practice: "讲练并重：卷积和先用翻转—平移—相乘—求和的图景，再走列表法与多项式乘法；系统性质用反例判。"
+    pitfalls:
+      - 把任何系统输出都是 x[n] 与 h[n] 的卷积当成普遍成立
+      - 因果性与稳定性判据混用
+      - 差分方程的初始条件与零输入响应漏掉
+    status: 未开始
+
+  - id: dsp.freq-response
+    title: "系统频响与零极点几何"
+    kind: 概念
+    objective: "能由系统函数的零极点草图判断滤波器类型与频响形状"
+    problem: "只给 H(z) 的表达式，怎么在卷面上快速判它是低通、高通还是带阻（2024/25 A 卷选择第 10 题、答疑汇总一第 1 条）？这课的价值在把零极点几何与 H(e^{jω}) 的公式对上。"
+    prerequisites:
+      - dsp.lti
+      - dsp.dtft
+    concepts:
+      - 频率响应
+      - 零极点几何
+      - 幅度响应
+      - 相位与群延迟
+      - 滤波概念
+    resources:
+      - title: "双语课件 · 第 7 次课 第 4 章（2）系统频域分析"
+        type: article
+        local: "reference/课件双语-7第七次课—第4章(2)系统频域分析ppt.md"
+        serves: dsp.freq-response
+      - title: "中文课件 · Ch1 1.4 系统频响及系统函数"
+        type: book
+        local: "reference/课件中文-Ch1_1.4系统频响及系统函数.md"
+        serves: dsp.freq-response
+      - title: "答疑汇总（一）"
+        type: article
+        local: "reference/答疑汇总-1.md"
+        serves: dsp.freq-response
+      - title: "作业答案 · 第 1 章 1.3-1.4"
+        type: article
+        local: "reference/作业答案-第1章1.3-1.4.md"
+        serves: dsp.freq-response
+      - title: "习题答案 · 第 7 次课 系统频域分析"
+        type: article
+        local: "reference/习题答案-6第七次课第四章(2)系统频域分析习题答案.md"
+        serves: dsp.freq-response
+    practice: "讲练并重：先看零极点图判低通、高通、带通、带阻，再回到 H(e^{jω}) 的公式验证，最后补群延迟。"
+    pitfalls:
+      - 只看 ω=0 一个点就下结论
+      - 把幅频与相频的对称性混在一起
+      - 群延迟与相位斜率混用
+    realworld: "耳机均衡器的低切、高切旋钮，本质就是移动系统函数的零极点。"
+    status: 未开始
+
+  - id: dsp.dft
+    title: "DFT 与 DFS"
+    kind: 概念
+    objective: "能写出 N 点 DFT 的矩阵形式并手算 4 点 DFT"
+    problem: "DFT 是 DTFT 的采样，还是另一个变换？卷面要求写矩阵形式、补全对称性并算 4 点 DFT（2021/22 A 卷五.1、二.1）——这课的价值在把三者的关系讲清。"
+    prerequisites:
+      - dsp.dtft
+      - dsp.sampling
+    concepts:
+      - DFS
+      - DFT 定义
+      - DFT 矩阵
+      - DTFT 与 DFT 的关系
+      - DFT 对称性
+    resources:
+      - title: "双语课件 · 第 8 次课 第 5 章（1）DFT"
+        type: article
+        local: "reference/课件双语-8第八次课—第5章(1)DFTppt.md"
+        serves: dsp.dft
+      - title: "中文课件 · Ch3 3.1.1 离散傅里叶级数 DFS"
+        type: book
+        local: "reference/课件中文-Ch3_3.1.1离散傅里叶级数DFS.md"
+        serves: dsp.dft
+      - title: "复习 PPT · 第 1 章到第 6 章"
+        type: article
+        local: "reference/复习PPT-宋浩然_DSP_复习shr(第1章_第6章).md"
+        serves: dsp.dft
+      - title: "作业答案 · 第 3 章"
+        type: article
+        local: "reference/作业答案-第3章.md"
+        serves: dsp.dft
+      - title: "习题答案 · 第 8 次课 DFT"
+        type: article
+        local: "reference/习题答案-7第八次课第五章(1)DFT习题答案.md"
+        serves: dsp.dft
+    practice: "讲练并重：先由 DFS 的周期延拓讲清 DFT 的来历，再用矩阵形式手算 4 点 DFT 与性质题。"
+    pitfalls:
+      - 把 N 点 DFT 当成 DTFT 的连续谱
+      - DFT 对称性里实序列的共轭对称条件记反
+      - 补零后把谱线间隔与频率分辨率混为一谈
+    status: 未开始
+
+  - id: dsp.circular
+    title: "圆周卷积与快速卷积"
+    kind: 概念
+    objective: "能算圆周卷积、判混叠并用补零实现线性卷积"
+    problem: "两个长度 4 的序列做 4 点圆周卷积，结果和线性卷积差在哪；要补零到多长才不混叠（2021/22 A 卷六.1、2024/25 A 卷选择第 5 题）？这课的价值在把卷积长度与混叠算准。"
+    prerequisites:
+      - dsp.dft
+      - dsp.lti
+    concepts:
+      - 圆周卷积
+      - 圆周移位
+      - 线性卷积与圆周卷积的关系
+      - 补零
+      - 重叠相加与重叠保留
+    resources:
+      - title: "双语课件 · 第 9 次课 第 5 章（2）圆周卷积"
+        type: article
+        local: "reference/课件双语-9第九次课—第5章(2)循环卷积ppt.md"
+        serves: dsp.circular
+      - title: "双语课件 · 第 10 次课 第 5 章（3）长序列卷积"
+        type: article
+        local: "reference/课件双语-10第十次课—第5章(3)长序列卷积.md"
+        serves: dsp.circular
+      - title: "复习 PPT · 第 1 章到第 6 章"
+        type: article
+        local: "reference/复习PPT-宋浩然_DSP_复习shr(第1章_第6章).md"
+        serves: dsp.circular
+      - title: "答疑汇总（二）"
+        type: article
+        local: "reference/答疑汇总-2.md"
+        serves: dsp.circular
+      - title: "习题答案 · 第 9 次课 圆周卷积"
+        type: article
+        local: "reference/习题答案-8第九次课第五章(2)循环卷积习题答案.md"
+        serves: dsp.circular
+    practice: "讲练并重：列表法算一遍，再用 DFT 算一遍，最后对比两种结果找混叠。"
+    pitfalls:
+      - 圆周卷积点数不足导致混叠
+      - 把圆周移位的范围写成线性范围
+      - 重叠相加法的分块长度与滤波器阶数关系算错
+    status: 未开始
+
+  - id: dsp.lab1
+    title: "实验一：时域到 DFT 纸面验收"
+    kind: 实验
+    objective: "40 分钟内交出 1-5 章闭卷手算卷，五类题型各有可核对答案"
+    problem: "真题里的时域、DTFT、采样、DFT 题，脱离书本限时做，你还能写出几步？这课的价值在暴露会看不会算的缺口。"
+    prerequisites:
+      - dsp.signals
+      - dsp.dtft
+      - dsp.sampling
+      - dsp.lti
+      - dsp.freq-response
+      - dsp.dft
+      - dsp.circular
+    concepts:
+      - 时域运算
+      - DTFT
+      - 抽样与混叠
+      - DFT
+      - 圆周卷积
+    resources:
+      - title: "真题 · 2021/22 A 卷"
+        type: article
+        local: "reference/期末试卷-2021-2022A卷.md"
+        serves: dsp.lab1
+      - title: "真题 · 2024/25 A 卷"
+        type: article
+        local: "reference/期末试卷-数字信号处理期末试卷.md"
+        serves: dsp.lab1
+      - title: "习题课 · 第 14 次课（1-6 章）"
+        type: article
+        local: "reference/习题课-第14次课（双语版）.md"
+        serves: dsp.lab1
+    practice: "以练为主（验收为主）：闭卷手算一套推导与计算题，交卷后按 objective 逐题标能算出什么，不查书。"
+    pitfalls:
+      - 只写答案不写步骤，步骤分全丢
+      - 验收时翻书查公式，时间不够
+      - 把验收当复习，不按 objective 逐题对档
+    status: 未开始
+
+  - id: dsp.zt
+    title: "z 变换与收敛域"
+    kind: 概念
+    objective: "能由定义算 z 变换，并据序列类型写出收敛域"
+    problem: "同一个 X(z)，为什么必须配一个 ROC 才算完整？卷面填空直接问 μ[n+2]−μ[n−3] 与有限长序列的 ROC（2021/22 A 卷填空第 3 题）——这课的价值在把序列类型与 ROC 的对应推出来。"
+    prerequisites:
+      - dsp.signals
+      - dsp.dtft
+    concepts:
+      - z 变换定义
+      - 收敛域
+      - 右边序列与左边序列
+      - 有限长序列
+      - z 变换定理
+    resources:
+      - title: "双语课件 · 第 11 次课 第 6 章 z 变换（1）"
+        type: article
+        local: "reference/课件双语-11第十一次课—第6章z变换（1）ppt.md"
+        serves: dsp.zt
+      - title: "中文课件 · Ch1 1.2-2 离散时间信号的 z 变换"
+        type: book
+        local: "reference/课件中文-Ch1_1.2-2离散时间信号的z变换.md"
+        serves: dsp.zt
+      - title: "JOS · The Z Transform"
+        type: book
+        url: "https://ccrma.stanford.edu/~jos/filters/Z_Transform.html"
+        local: "sources/jos-filters-z-transform.md"
+        serves: dsp.zt
+      - title: "习题答案 · 第 11 次课 z 变换（1）"
+        type: article
+        local: "reference/习题答案-9第十一次课第六章(1)Z变换（1）习题答案.md"
+        serves: dsp.zt
+    practice: "讲练并重：先看 z 平面与单位圆的关系，再用定义和移位性质算几类序列的 X(z) 与 ROC。"
+    pitfalls:
+      - ROC 的边界含不含等号写错
+      - 有限长序列的 ROC 写成整个 z 平面
+      - 用移位性质时忘记同时移动 ROC
+    status: 未开始
+
+  - id: dsp.inverse-zt
+    title: "逆 z 变换与系统分析"
+    kind: 概念
+    objective: "能用部分分式求逆变换，并由 ROC 判系统的因果稳定"
+    problem: "同一个 H(z)，因果与稳定两个条件为什么会给出两个不同的 h[n]（2021/22 A 卷五.2、2024/25 A 卷三.1）？这课的价值在练熟由 ROC 定序列这个动作。"
+    prerequisites:
+      - dsp.zt
+      - dsp.lti
+    concepts:
+      - 部分分式展开
+      - 长除法
+      - 逆 z 变换
+      - 系统函数
+      - 零极点图
+      - 因果与稳定判据
+    resources:
+      - title: "双语课件 · 第 12 次课 第 6 章 z 变换（2）"
+        type: article
+        local: "reference/课件双语-12第十二次课—第6章z变换（2）ppt.md"
+        serves: dsp.inverse-zt
+      - title: "双语课件 · 第 13 次课 第 6 章（3）系统 z 域分析"
+        type: article
+        local: "reference/课件双语-13第十三次课—第6章(3)系统z域分析ppt.md"
+        serves: dsp.inverse-zt
+      - title: "中文课件 · Ch1 1.2-2 离散时间信号的 z 变换"
+        type: book
+        local: "reference/课件中文-Ch1_1.2-2离散时间信号的z变换.md"
+        serves: dsp.inverse-zt
+      - title: "JOS · Inverting the Z Transform"
+        type: book
+        url: "https://ccrma.stanford.edu/~jos/filters/Inverting_Z_Transform.html"
+        local: "sources/jos-filters-inverting-z.md"
+        serves: dsp.inverse-zt
+      - title: "作业答案 · 第 1 章 1.3-1.4"
+        type: article
+        local: "reference/作业答案-第1章1.3-1.4.md"
+        serves: dsp.inverse-zt
+      - title: "习题答案 · 第 12 次课 z 变换（2）"
+        type: article
+        local: "reference/习题答案-10第十二次课第六章(2)Z变换（2）习题答案.md"
+        serves: dsp.inverse-zt
+      - title: "习题答案 · 第 13 次课 系统 z 域分析"
+        type: article
+        local: "reference/习题答案-11第十三次课第六章(3)系统z域分析习题答案.md"
+        serves: dsp.inverse-zt
+    practice: "讲练并重：先按 ROC 定左右序列，再走长除、部分分式、查表三步算 h[n]，最后回判因果与稳定。"
+    pitfalls:
+      - 部分分式前没有先把 X(z)/z 展开
+      - 同一个 H(z) 不说明 ROC 就写 h[n]
+      - 假分式忘记先做长除
+    status: 未开始
+
+  - id: dsp.linear-phase
+    title: "线性相位与简单滤波器"
+    kind: 概念
+    objective: "能判 FIR 的线性相位类型，并由一个零点补齐其余零点"
+    problem: "已知线性相位 FIR 的一个零点，另外三个零点为什么必须出现（2021/22 A 卷填空第 4 题、2024/25 A 卷三.4）？这课的价值在把零点镜像条件推成可用的清单。"
+    prerequisites:
+      - dsp.inverse-zt
+      - dsp.freq-response
+    concepts:
+      - 线性相位条件
+      - 四类线性相位 FIR
+      - 零点镜像
+      - 群延迟
+      - 简单 FIR 与 IIR 滤波器
+    resources:
+      - title: "双语课件 · 第 15 次课 第 7 章（1）线性相位"
+        type: article
+        local: "reference/课件双语-15第十五次课—第7章（1）线性相位ppt.md"
+        serves: dsp.linear-phase
+      - title: "双语课件 · 第 16 次课 第 7 章（2）简单滤波器"
+        type: article
+        local: "reference/课件双语-16第十六次课—第7章(2)简单滤波器与逆滤波器.md"
+        serves: dsp.linear-phase
+      - title: "中文课件 · Ch5 5.1 线性相位"
+        type: book
+        local: "reference/课件中文-Ch5_5.1线性相位.md"
+        serves: dsp.linear-phase
+      - title: "习题课 · 第 23 次课（7-11 章）"
+        type: article
+        local: "reference/习题课-7-11章（双语版）.md"
+        serves: dsp.linear-phase
+      - title: "习题答案 · 第 15 次课 线性相位"
+        type: article
+        local: "reference/习题答案-12第十五次课第七章(1)线性相位习题答案.md"
+        serves: dsp.linear-phase
+      - title: "习题答案 · 第 16 次课 简单滤波器"
+        type: article
+        local: "reference/习题答案-13第十六次课第七章(2)简单滤波器习题答案.md"
+        serves: dsp.linear-phase
+    practice: "讲练并重：先用相位斜率图讲清四类线性相位的由来，再练零点镜像与简单滤波器的判别。"
+    pitfalls:
+      - 四类线性相位的 h[n] 对称条件记混
+      - 零点四元组漏掉 1/z 或共轭项
+      - 把线性相位当成零相位
+    realworld: "线性相位 FIR 在音频与通信里用来避免波形失真，代价是固定的群延迟。"
+    status: 未开始
+
+  - id: dsp.block
+    title: "框图实现与转置结构"
+    kind: 概念
+    objective: "能把系统函数画成直接型、级联型与并联型框图"
+    problem: "同一个 H(z)，直接型、级联型、并联型画出来为什么延时单元数不同（2021/22 A 卷五.2(3)、2024/25 A 卷四.1(2)）？这课的价值在把框图当代数变形而不是背图。"
+    prerequisites:
+      - dsp.inverse-zt
+      - dsp.linear-phase
+    concepts:
+      - 直接 I 型
+      - 直接 II 型
+      - 级联型
+      - 并联型
+      - 线性相位结构
+      - 转置
+    resources:
+      - title: "双语课件 · 第 22 次课 第 8 章 框图实现"
+        type: article
+        local: "reference/课件双语-22第二十二次课—第8章框图实现ppt.md"
+        serves: dsp.block
+      - title: "中文课件 · Ch6 6.1 实现结构"
+        type: book
+        local: "reference/课件中文-Ch6_6.1实现结构.md"
+        serves: dsp.block
+      - title: "习题汇总 · 8-11 章（基础版）"
+        type: article
+        local: "reference/习题汇总-8-11章基础版.md"
+        serves: dsp.block
+      - title: "作业答案 · 第 6 章"
+        type: article
+        local: "reference/作业答案-第6章.md"
+        serves: dsp.block
+      - title: "习题答案 · 第 20 次课 系统框图"
+        type: article
+        local: "reference/习题答案-16第二十次课系统框图习题答案.md"
+        serves: dsp.block
+    practice: "讲练并重：从差分方程直接搭直接 II 型，再把同一个 H(z) 拆成级联与并联，画图对一遍。"
+    pitfalls:
+      - 直接 I 型与直接 II 型的延时单元数记反
+      - 级联型分解后系数没有乘回增益
+      - 转置结构画错支路方向
+    realworld: "同一系统函数的直接型、级联型、并联型在 DSP 芯片上的乘法次数与数值稳定性不同。"
+    status: 未开始
+
+  - id: dsp.iir
+    title: "IIR 设计与双线性变换"
+    kind: 概念
+    objective: "能按指标用双线性变换设计巴特沃思低通并写出系统函数"
+    problem: "双线性变换把整个左半 s 平面压进单位圆，频率轴为什么会被压缩（2021/22 A 卷六.3、2024/25 A 卷四.1）？这课的价值在把预畸变公式的来历讲清。"
+    prerequisites:
+      - dsp.inverse-zt
+      - dsp.block
+      - dsp.sampling
+    concepts:
+      - 双线性变换
+      - 预畸变
+      - 巴特沃思原型
+      - 模拟滤波器指标
+      - 频率畸变
+    resources:
+      - title: "双语课件 · 第 17 次课 第 9 章 IIR 滤波器设计（1）"
+        type: article
+        local: "reference/课件双语-17第十七次课—第9章IIR滤波器设计(1).md"
+        serves: dsp.iir
+      - title: "双语课件 · 第 18 次课 第 9 章 IIR 滤波器设计（2）"
+        type: article
+        local: "reference/课件双语-18第十八次课—第9章IIR滤波器设计(2).md"
+        serves: dsp.iir
+      - title: "中文课件 · Ch4 IIR 滤波器设计"
+        type: book
+        local: "reference/课件中文-Ch4_IIR滤波器设计.md"
+        serves: dsp.iir
+      - title: "作业答案 · 第 4 章"
+        type: article
+        local: "reference/作业答案-第4章.md"
+        serves: dsp.iir
+      - title: "习题汇总 · 8-11 章（提高版）"
+        type: article
+        local: "reference/习题汇总-8-11章提高版.md"
+        serves: dsp.iir
+      - title: "习题答案 · 第 17-18 次课 IIR 滤波器"
+        type: article
+        local: "reference/习题答案-14第十七&十八次课第九章IIR滤波器习题答案.md"
+        serves: dsp.iir
+    practice: "讲练并重：先画 s 平面到 z 平面的映射图，再按预畸变、定阶、查表、代换完整走一遍。"
+    pitfalls:
+      - 预畸变公式用错，把 tan 写成 sin
+      - 阶数 N 取整方向错
+      - 双线性变换后代换 s=2(z−1)/(T(z+1)) 写错
+    realworld: "双线性变换是 MATLAB 与 Scipy 里 butter、filterDesigner 背后的标准流程。"
+    status: 未开始
+
+  - id: dsp.fir
+    title: "FIR 设计与窗函数法"
+    kind: 概念
+    objective: "能按阻带衰减与过渡带指标选窗，算出最小长度与 h[n]"
+    problem: "阻带衰减要求 50 dB、过渡带 0.16π，窗函数表里该选哪一个、长度取多少（2021/22 A 卷六.2、2024/25 A 卷四.2）？这课的价值在把指标、窗、长度的换算练成流程。"
+    prerequisites:
+      - dsp.linear-phase
+      - dsp.block
+      - dsp.freq-response
+    concepts:
+      - 理想滤波器冲激响应
+      - 矩形窗
+      - 吉布斯现象
+      - 固定窗函数
+      - 过渡带与阻带衰减
+    resources:
+      - title: "双语课件 · 第 19 次课 第 10 章 FIR 滤波器设计"
+        type: article
+        local: "reference/课件双语-19第十九次课—第10章FIR滤波器设计.md"
+        serves: dsp.fir
+      - title: "中文课件 · Ch5 5.2 窗口法"
+        type: book
+        local: "reference/课件中文-Ch5_5.2窗口法.md"
+        serves: dsp.fir
+      - title: "中文课件 · Ch5 5.3-5.6 频率采样法"
+        type: book
+        local: "reference/课件中文-Ch5_5.3-5.6频率采样法.md"
+        serves: dsp.fir
+      - title: "作业答案 · 第 5 章"
+        type: article
+        local: "reference/作业答案-第5章.md"
+        serves: dsp.fir
+      - title: "习题汇总 · 8-11 章（基础版）"
+        type: article
+        local: "reference/习题汇总-8-11章基础版.md"
+        serves: dsp.fir
+      - title: "习题答案 · 第 19 次课 FIR 滤波器"
+        type: article
+        local: "reference/习题答案-15第十九次课FIR滤波器习题答案.md"
+        serves: dsp.fir
+    practice: "讲练并重：先看矩形窗的吉布斯现象，再按选窗、定长、截断、移位四步写出 h[n]。"
+    pitfalls:
+      - 窗长度 N=2M+1 与过渡带公式里的 M 混用
+      - 选窗时只看主瓣宽度不看阻带衰减
+      - 理想低通 h_d[n] 的移位中心算错
+    realworld: "窗函数法是最容易在纸上手算、也最容易在工程里快速原型的一种 FIR 设计。"
+    status: 未开始
+
+  - id: dsp.lab2
+    title: "实验二：z 域到滤波器纸面验收"
+    kind: 实验
+    objective: "40 分钟内交出 z 域、线性相位、框图与 FIR 设计的闭卷手算卷"
+    problem: "把 z 域、线性相位、框图和 FIR 设计混在一张卷上，你能在多长时间内写完步骤？这课的价值在暴露跨章综合的断点。"
+    prerequisites:
+      - dsp.zt
+      - dsp.inverse-zt
+      - dsp.linear-phase
+      - dsp.block
+      - dsp.fir
+    concepts:
+      - 逆 z 变换
+      - 线性相位
+      - 框图实现
+      - FIR 窗函数法
+    resources:
+      - title: "真题 · 2021/22 A 卷"
+        type: article
+        local: "reference/期末试卷-2021-2022A卷.md"
+        serves: dsp.lab2
+      - title: "真题 · 2024/25 A 卷"
+        type: article
+        local: "reference/期末试卷-数字信号处理期末试卷.md"
+        serves: dsp.lab2
+      - title: "习题课 · 第 23 次课（7-11 章）"
+        type: article
+        local: "reference/习题课-7-11章（双语版）.md"
+        serves: dsp.lab2
+      - title: "作业答案 · 第 4 章"
+        type: article
+        local: "reference/作业答案-第4章.md"
+        serves: dsp.lab2
+      - title: "作业答案 · 第 6 章"
+        type: article
+        local: "reference/作业答案-第6章.md"
+        serves: dsp.lab2
+    practice: "以练为主（验收为主）：闭卷手算一套推导与计算题，交卷后按 objective 逐题标能算出什么，不查书。"
+    pitfalls:
+      - 只写答案不写步骤
+      - 把不同章节的公式混用
+      - 验收时翻书查表
+    status: 未开始
+
+  - id: dsp.fft
+    title: "基 2 FFT 与蝶形流图"
+    kind: 概念
+    objective: "能画 8 点 DIT/DIF 蝶形图，并用流图算出 4 点 DFT"
+    problem: "8 点 DFT 直接算要多少次复乘，基 2 FFT 只要多少次（2021/22 A 卷五.1(3)、2024/25 A 卷三.3）？这课的价值在把蝶形图与运算量估计一起练熟。"
+    prerequisites:
+      - dsp.dft
+      - dsp.circular
+    concepts:
+      - 基 2 DIT
+      - 基 2 DIF
+      - 蝶形运算
+      - 原位运算
+      - 运算量
+      - 用 FFT 算 IDFT
+    resources:
+      - title: "双语课件 · 第 20 次课 第 11 章 FFT（1）"
+        type: article
+        local: "reference/课件双语-20第二十次课—第11章FFT（1）.md"
+        serves: dsp.fft
+      - title: "双语课件 · 第 21 次课 第 11 章 FFT（2）"
+        type: article
+        local: "reference/课件双语-21第二十一次课—第11章FFT（2）.md"
+        serves: dsp.fft
+      - title: "中文课件 · Ch3 3.3 快速傅立叶变换"
+        type: book
+        local: "reference/课件中文-Ch3_3.3快速傅立叶变换.md"
+        serves: dsp.fft
+      - title: "中文课件 · Ch3 3.4 FFT 应用"
+        type: book
+        local: "reference/课件中文-Ch3_3.4FFT应用.md"
+        serves: dsp.fft
+      - title: "习题汇总 · 8-11 章（提高版）"
+        type: article
+        local: "reference/习题汇总-8-11章提高版.md"
+        serves: dsp.fft
+      - title: "习题答案 · FFT（1）"
+        type: article
+        local: "reference/习题答案-17FFT(1)习题答案.md"
+        serves: dsp.fft
+      - title: "习题答案 · FFT（2）"
+        type: article
+        local: "reference/习题答案-18FFT(2)习题答案.md"
+        serves: dsp.fft
+    practice: "讲练并重：先用分半、蝶形、原位三步讲清 DIT，再自己画 DIF 对照，最后算复乘次数。"
+    pitfalls:
+      - DIT 输入倒序、DIF 输出倒序搞反
+      - 复乘次数写成 N log2 N 而不是 (N/2)log2 N
+      - 蝶形图的旋转因子下标算错
+    realworld: "FFT 是 OFDM、雷达、医学成像共同的计算内核。"
+    status: 未开始
+
+  - id: dsp.lab3
+    title: "实验三：FFT 与全课综合验收"
+    kind: 实验
+    objective: "40 分钟内交出 FFT 手算与一道综合设计题的闭卷答卷"
+    problem: "真题最后两道大题常把 FFT 与滤波器设计串在一起，你能在多长时间内写完步骤？这课的价值在检验识别题型、写步骤、算对结果的整条链。"
+    prerequisites:
+      - dsp.dtft
+      - dsp.sampling
+      - dsp.dft
+      - dsp.circular
+      - dsp.zt
+      - dsp.inverse-zt
+      - dsp.linear-phase
+      - dsp.block
+      - dsp.iir
+      - dsp.fir
+      - dsp.fft
+    concepts:
+      - FFT 流图
+      - 快速卷积
+      - 双线性变换设计
+      - 窗函数法
+      - 综合计算
+    resources:
+      - title: "真题 · 2021/22 A 卷"
+        type: article
+        local: "reference/期末试卷-2021-2022A卷.md"
+        serves: dsp.lab3
+      - title: "真题 · 2024/25 A 卷"
+        type: article
+        local: "reference/期末试卷-数字信号处理期末试卷.md"
+        serves: dsp.lab3
+      - title: "复习课 · 24 秋"
+        type: article
+        local: "reference/复习课-24秋.md"
+        serves: dsp.lab3
+      - title: "习题汇总 · 8-11 章（提高版）"
+        type: article
+        local: "reference/习题汇总-8-11章提高版.md"
+        serves: dsp.lab3
+    practice: "以练为主（验收为主）：闭卷手算一套 FFT 与综合设计题，交卷后按 objective 逐题标能算出什么，不查书。"
+    pitfalls:
+      - 综合题只做第一问
+      - FFT 流图画到一半放弃
+      - 设计题忘记回代验证
+    status: 未开始
+
+  - id: dsp.review
+    title: "复习课：按题型串讲"
+    kind: 概念
+    objective: "能按真题题型清单限时解题，并说出每步依据"
+    problem: "真题的题型清单里，哪几类你还没有把握？这课的价值在按题型补洞，而不是再从头讲一遍。"
+    prerequisites:
+      - dsp.lab1
+      - dsp.lab2
+      - dsp.lab3
+    concepts:
+      - 题型清单
+      - 步骤分
+      - 时间分配
+      - 易错点
+    resources:
+      - title: "复习课 · 第 24 次课"
+        type: article
+        local: "reference/复习课-第二十四次课.md"
+        serves: dsp.review
+      - title: "复习课 · 第 24 次课（完整版）"
+        type: article
+        local: "reference/复习课-第二十四次课完整版.md"
+        serves: dsp.review
+      - title: "复习课 · 24 秋"
+        type: article
+        local: "reference/复习课-24秋.md"
+        serves: dsp.review
+      - title: "复习 PPT · 第 1 章到第 6 章"
+        type: article
+        local: "reference/复习PPT-宋浩然_DSP_复习shr(第1章_第6章).md"
+        serves: dsp.review
+      - title: "复习 PPT · 第 7 章到第 11 章"
+        type: article
+        local: "reference/复习PPT-宋浩然_DSP_复习shr(第7章_第11章).md"
+        serves: dsp.review
+      - title: "习题课 · 第 14 次课（1-6 章）"
+        type: article
+        local: "reference/习题课-第14次课（双语版）.md"
+        serves: dsp.review
+      - title: "习题课 · 第 14 次课（2-6 章）"
+        type: article
+        local: "reference/习题课-第14次课（2-6章）.md"
+        serves: dsp.review
+      - title: "习题课 · 第 23 次课（7-11 章）"
+        type: article
+        local: "reference/习题课-7-11章（双语版）.md"
+        serves: dsp.review
+      - title: "真题 · 2021/22 A 卷"
+        type: article
+        local: "reference/期末试卷-2021-2022A卷.md"
+        serves: dsp.review
+      - title: "真题 · 2024/25 A 卷"
+        type: article
+        local: "reference/期末试卷-数字信号处理期末试卷.md"
+        serves: dsp.review
+      - title: "期末复习试卷合订版"
+        type: article
+        local: "reference/期末复习试卷合订版.md"
+        serves: dsp.review
+      - title: "DSP 常见单词表"
+        type: article
+        local: "reference/DSP常见单词.md"
+        serves: dsp.review
+    practice: "讲练并重：按题型清单限时套卷，逐题对步骤分，错题回灌到对应节点。"
+    pitfalls:
+      - 只对答案不看步骤分
+      - 把复习课当新课听，不按题型做题
+      - 时间分配前松后紧
+    status: 未开始
+
+edges:
+  - from: dsp.intro
+    to: dsp.signals
+    reason: 绪论先建立信号、系统与变换的全课图景，再进入序列的时域表示。
+  - from: dsp.signals
+    to: dsp.dtft
+    reason: DTFT 的定义与性质要以序列运算、周期性与对称性为基础。
+  - from: dsp.dtft
+    to: dsp.sampling
+    reason: 采样定理与混叠要用 DTFT 的频谱周期延拓来解释。
+  - from: dsp.signals
+    to: dsp.lti
+    reason: 卷积和的列表法与解析式法要在序列运算之后才讲得动。
+  - from: dsp.lti
+    to: dsp.freq-response
+    reason: 频率响应是 LTI 系统对复指数的响应，先有 LTI 与卷积关系。
+  - from: dsp.dtft
+    to: dsp.freq-response
+    reason: 系统频响就是冲激响应的 DTFT，零极点几何要用 DTFT 的幅相概念。
+  - from: dsp.dtft
+    to: dsp.dft
+    reason: DFT 是 DTFT 在等间隔频点上的采样，先有 DTFT 才讲得清二者关系。
+  - from: dsp.sampling
+    to: dsp.dft
+    reason: 用 DFT 做连续信号频谱分析要先把采样、谱线间隔与折叠频率对齐。
+  - from: dsp.dft
+    to: dsp.circular
+    reason: 圆周卷积是 DFT 乘积对应的时域运算，先有 DFT 定义与性质。
+  - from: dsp.lti
+    to: dsp.circular
+    reason: 圆周卷积与线性卷积的对比要先用卷积和把线性卷积算熟。
+  - from: dsp.signals
+    to: dsp.lab1
+    reason: 实验一验收第 1-5 章的时域运算与序列基础。
+  - from: dsp.dtft
+    to: dsp.lab1
+    reason: 实验一验收 DTFT 的定义、性质与常见变换对。
+  - from: dsp.sampling
+    to: dsp.lab1
+    reason: 实验一验收抽样、混叠与频谱分析的填空计算。
+  - from: dsp.lti
+    to: dsp.lab1
+    reason: 实验一验收卷积和、差分方程与系统性质判断。
+  - from: dsp.freq-response
+    to: dsp.lab1
+    reason: 实验一验收由系统函数判断滤波器类型与频响形状。
+  - from: dsp.dft
+    to: dsp.lab1
+    reason: 实验一验收 DFT 的矩阵形式、对称性与手算。
+  - from: dsp.circular
+    to: dsp.lab1
+    reason: 实验一验收圆周卷积与线性卷积的关系。
+  - from: dsp.signals
+    to: dsp.zt
+    reason: z 变换的定义与序列类型直接建立在序列表示之上。
+  - from: dsp.dtft
+    to: dsp.zt
+    reason: z 变换与 DTFT 在单位圆上的关系要先讲清 DTFT。
+  - from: dsp.zt
+    to: dsp.inverse-zt
+    reason: 逆 z 变换先要有 X(z) 与 ROC 的完整描述。
+  - from: dsp.lti
+    to: dsp.inverse-zt
+    reason: 系统 z 域分析要用差分方程、因果性与稳定性这些时域判据。
+  - from: dsp.inverse-zt
+    to: dsp.linear-phase
+    reason: 线性相位 FIR 的零点分析写在系统函数与零极点图上。
+  - from: dsp.freq-response
+    to: dsp.linear-phase
+    reason: 线性相位与群延迟是频率响应相位特性的直接延伸。
+  - from: dsp.inverse-zt
+    to: dsp.block
+    reason: 框图实现是把系统函数 H(z) 画成运算结构。
+  - from: dsp.linear-phase
+    to: dsp.block
+    reason: 线性相位 FIR 的对称结构要先知道线性相位条件才画得对。
+  - from: dsp.inverse-zt
+    to: dsp.iir
+    reason: IIR 设计的结果要写成系统函数并用零极点判稳定。
+  - from: dsp.block
+    to: dsp.iir
+    reason: 双线性变换设计出的 H(z) 要能画成直接型或级联型结构。
+  - from: dsp.sampling
+    to: dsp.iir
+    reason: 双线性变换的预畸变与采样频率直接相关。
+  - from: dsp.linear-phase
+    to: dsp.fir
+    reason: 窗函数法设计 FIR 的目标之一就是得到线性相位。
+  - from: dsp.block
+    to: dsp.fir
+    reason: FIR 设计结果要落到直接型、级联型或线性相位结构上。
+  - from: dsp.freq-response
+    to: dsp.fir
+    reason: 窗函数法要从理想滤波器的频率响应反求冲激响应。
+  - from: dsp.zt
+    to: dsp.lab2
+    reason: 实验二验收 z 变换的定义、定理与 ROC。
+  - from: dsp.inverse-zt
+    to: dsp.lab2
+    reason: 实验二验收部分分式求逆变换与系统稳定性判断。
+  - from: dsp.linear-phase
+    to: dsp.lab2
+    reason: 实验二验收线性相位类型与零点补齐。
+  - from: dsp.block
+    to: dsp.lab2
+    reason: 实验二验收直接型、级联型与并联型框图。
+  - from: dsp.fir
+    to: dsp.lab2
+    reason: 实验二验收窗函数法设计 FIR 的完整步骤。
+  - from: dsp.dft
+    to: dsp.fft
+    reason: FFT 是 DFT 的快速算法，先有 DFT 的定义与性质。
+  - from: dsp.circular
+    to: dsp.fft
+    reason: 快速卷积与 FFT 的应用要用圆周卷积与补零条件。
+  - from: dsp.dtft
+    to: dsp.lab3
+    reason: 实验三的综合题可能回到 DTFT 与频谱关系。
+  - from: dsp.sampling
+    to: dsp.lab3
+    reason: 实验三的综合设计题要处理采样率与预畸变的换算。
+  - from: dsp.dft
+    to: dsp.lab3
+    reason: 实验三的 FFT 题以 DFT 的定义、对称性为基础。
+  - from: dsp.circular
+    to: dsp.lab3
+    reason: 实验三的快速卷积题要用圆周卷积与补零。
+  - from: dsp.zt
+    to: dsp.lab3
+    reason: 实验三的综合题可能涉及 z 变换与 ROC。
+  - from: dsp.inverse-zt
+    to: dsp.lab3
+    reason: 实验三的综合题可能要求由 H(z) 求 h[n] 并判稳定。
+  - from: dsp.linear-phase
+    to: dsp.lab3
+    reason: 实验三的综合设计题可能要求线性相位条件。
+  - from: dsp.block
+    to: dsp.lab3
+    reason: 实验三可能要求把设计结果画成直接型结构。
+  - from: dsp.iir
+    to: dsp.lab3
+    reason: 实验三的综合设计题覆盖双线性变换设计 IIR。
+  - from: dsp.fir
+    to: dsp.lab3
+    reason: 实验三的综合设计题覆盖窗函数法设计 FIR。
+  - from: dsp.fft
+    to: dsp.lab3
+    reason: 实验三的核心是 FFT 流图、运算量与用 FFT 算 IDFT。
+  - from: dsp.lab1
+    to: dsp.review
+    reason: 复习课从实验一暴露的 1-5 章缺口中选题串讲。
+  - from: dsp.lab2
+    to: dsp.review
+    reason: 复习课从实验二暴露的 6-8、10 章缺口中选题串讲。
+  - from: dsp.lab3
+    to: dsp.review
+    reason: 复习课以实验三的综合卷为底本，按真题题型收口。
