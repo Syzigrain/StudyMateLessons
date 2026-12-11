@@ -1,4 +1,4 @@
-updated_at: "2026-12-10T21:00:00+08:00"
+updated_at: "2026-12-11T15:00:00+08:00"
 nodes:
   dsp.intro:
     status: 学习中
@@ -15,6 +15,9 @@ nodes:
   dsp.lti:
     status: 学习中
     notes: 学生自述学完；作答 1 题判错（把 max 系统当线性，实际是 (-1)ⁿx[n]），已记误解；其余题未作
+  dsp.freq-response:
+    status: 学习中
+    notes: 课件、10 题与伴读页已交付；第 1 锚点是第 05 课 max 误解的变式复测
   dsp.review:
     status: 学习中
     notes: 已按学生要求先做（第 24 次课完整版），课件+7 题+伴读页已交付；待学生做限时套卷后回灌错题
