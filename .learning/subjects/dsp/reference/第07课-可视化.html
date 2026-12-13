@@ -147,7 +147,7 @@
   <h1>DFT 与 DFS：连续谱上取 N 个点，再把 N 个点当成一个周期</h1>
   <p class="sub">对应课件：第 07 课 · DFT 与 DFS</p>
   <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">七块可交互</span></p>
-  <p>这一课把「每条频率都给一个值」换成「只给 N 个频率各一个值」。DTFT 是 ω 的连续函数，<span class="mono">[−π, π]</span> 上有不可数无穷多个点；DFT 只在 <span class="mono">ω<sub>k</sub> = 2πk/N</span> 这 N 个等间隔频点上取值，代价是它把序列当成以 N 为周期的周期序列的一个周期。下面七块按这条线排：① 在连续谱上把 N 个点取出来，② 看这 N 个值等于哪个周期序列的一个周期，③ 用矩阵把这 N 个值手算一遍，④ 分清「谱线间隔看 N、分辨率看 L」，⑤ 实序列的谱怎么配对，⑥ 圆周移位在频域加了什么，⑦ 卷面三步。</p>
+  <p>这一课把「每条频率都给一个值」换成「只给 N 个频率各一个值」。DTFT 是 ω 的连续函数，<span class="mono">[−π, π]</span> 上有不可数无穷多个点；DFT 只在 <span class="mono">ω<sub>k</sub> = 2πk/N</span> 这 N 个等间隔频点上取值，代价是它把序列当成以 N 为周期的周期序列的一个周期。下面七块按这条线排：① 在连续谱上把 N 个点取出来，② 看这 N 个值等于哪个周期序列的一个周期，③ 用矩阵把这 N 个值手算一遍，④ 分清「谱线间隔看 N、分辨率看 L」，⑤ 实序列的谱怎么配对，⑥ 循环移位在频域加了什么，⑦ 卷面三步。</p>
   <p>建议顺序：先在 ① 里把 N 从 4 拖到 16（只加取样点、曲线不动），再到 ③ 点一遍「逐行点乘」把 <span class="mono">D<sub>4</sub></span> 走熟，最后去 ④ 把「N 加倍不换分辨率」拖出来。② ⑤ ⑥ 各三五分钟，对着课件里的三个算例看数字。</p>
   <p class="cap" style="margin-top:.1em">页面里的算例与课件同源：<span class="mono">{1, 0, 1, 0} → X = {2, 0, 2, 0}</span>；<span class="mono">{5, 0, −3, 4} → X = {6, 8+j4, −2, 8−j4}</span>；<span class="mono">{1, 2, 3, 4} → X = {10, −2+j2, −2, −2−j2}</span>；补零那段用 <span class="mono">f<sub>s</sub> = 8 kHz、L = 64</span>，谱线间隔与分辨率都是 125 Hz，补零到 <span class="mono">N = 512</span> 后间隔 15.6 Hz、分辨率仍是 125 Hz。图全部由页面自己用 canvas 画，不加载任何外部文件。</p>
 </header>
@@ -190,8 +190,8 @@
 
 <section id="s-b">
   <h2>② DFS → DFT：周期延拓、取主值、以及「不延拓」缺什么</h2>
-  <p>DFS 与 DFT 只差「取不取一个周期」：把 <span class="mono">x[n]</span> 以 N 为周期延拓成 <span class="mono">x̃[n]</span>，所得周期序列的 DFS 系数就是 <span class="mono">X[k]</span>；把这个周期序列的一个周期拿出来单独定义，就是 DFT。<b>DFT 隐含时域以 N 为周期</b>，这句话在 ⑥ 的圆周移位上会直接用到。</p>
-  <p>下面三档摆在同一个序列上：<b>周期延拓</b>画出三个周期并标出主值区间，<b>取主值</b>只留 0 ≤ n ≤ N−1，<b>不延拓</b>把序列外当成 0——最后一档能看出少了什么：挤出边界的那一格回不到 0 号位，圆周移位就不是「绕圈挪」而是「挪出去就没了」。</p>
+  <p>DFS 与 DFT 只差「取不取一个周期」：把 <span class="mono">x[n]</span> 以 N 为周期延拓成 <span class="mono">x̃[n]</span>，所得周期序列的 DFS 系数就是 <span class="mono">X[k]</span>；把这个周期序列的一个周期拿出来单独定义，就是 DFT。<b>DFT 隐含时域以 N 为周期</b>，这句话在 ⑥ 的循环移位上会直接用到。</p>
+  <p>下面三档摆在同一个序列上：<b>周期延拓</b>画出三个周期并标出主值区间，<b>取主值</b>只留 0 ≤ n ≤ N−1，<b>不延拓</b>把序列外当成 0——最后一档能看出少了什么：挤出边界的那一格回不到 0 号位，循环移位就不是「绕圈挪」而是「挪出去就没了」。</p>
   <div class="card">
     <div class="presets">
       <button type="button" class="preset" id="b-mode-0" aria-pressed="true">周期延拓</button>
@@ -284,7 +284,7 @@
 
 <section id="s-e">
   <h2>⑤ 实序列的共轭对称：X[N−k] = X*[k]</h2>
-  <p>实序列的谱有一半是冗余的：<span class="mono">X[N−k] = X*[k]</span>，幅度关于 k = 0 对称、相位反号；k = 0 与 k = N/2 这两个点自己配自己，所以取实值。点任意一根谱线选 k，看它和 N−k 这一对：实部相同、虚部反号。切到复序列，这个配对就不成立了——课件那条表里说，对一般复序列配对的是「共轭 + 圆周反转」。</p>
+  <p>实序列的谱有一半是冗余的：<span class="mono">X[N−k] = X*[k]</span>，幅度关于 k = 0 对称、相位反号；k = 0 与 k = N/2 这两个点自己配自己，所以取实值。点任意一根谱线选 k，看它和 N−k 这一对：实部相同、虚部反号。切到复序列，这个配对就不成立了——课件那条表里说，对一般复序列配对的是「共轭 + 循环反转」。</p>
   <div class="card">
     <div class="presets">
       <button type="button" class="preset" id="e-real" aria-pressed="true">实序列</button>
@@ -317,11 +317,11 @@
 </section>
 
 <section id="s-f">
-  <h2>⑥ 圆周移位：时域挪 n<sub>0</sub> 位，频域每点乘 W<sub>N</sub><sup>kn<sub>0</sub></sup></h2>
-  <p>DFT 隐含时域以 N 为周期，所以移位得按模 N 算：<span class="mono">x[⟨n−n<sub>0</sub>⟩<sub>N</sub>]</span> 的 DFT 是 <span class="mono">W<sub>N</sub><sup>kn<sub>0</sub></sup>X[k]</span>。拖 n<sub>0</sub>，看三张图：时域的序列绕圈挪（挤出右边的一格接到 0 号位），幅度谱两条曲线始终重合，相位谱整体平移 <span class="mono">−2πkn<sub>0</sub>/N</span>——一条过原点的直线。先点下面的「课件第 3 步」把序列换成 <span class="mono">{1, 2, 3, 4}</span>：四个 X[k] 都不为零，相位那条线才看得出整体平移。对偶的一条是「时域乘 <span class="mono">W<sub>N</sub><sup>−ln</sup></span>，频域圆周移 l 位」，把推导反过来写一遍就得到。</p>
+  <h2>⑥ 循环移位：时域挪 n<sub>0</sub> 位，频域每点乘 W<sub>N</sub><sup>kn<sub>0</sub></sup></h2>
+  <p>DFT 隐含时域以 N 为周期，所以移位得按模 N 算：<span class="mono">x[⟨n−n<sub>0</sub>⟩<sub>N</sub>]</span> 的 DFT 是 <span class="mono">W<sub>N</sub><sup>kn<sub>0</sub></sup>X[k]</span>。拖 n<sub>0</sub>，看三张图：时域的序列绕圈挪（挤出右边的一格接到 0 号位），幅度谱两条曲线始终重合，相位谱整体平移 <span class="mono">−2πkn<sub>0</sub>/N</span>——一条过原点的直线。先点下面的「课件第 3 步」把序列换成 <span class="mono">{1, 2, 3, 4}</span>：四个 X[k] 都不为零，相位那条线才看得出整体平移。对偶的一条是「时域乘 <span class="mono">W<sub>N</sub><sup>−ln</sup></span>，频域循环移 l 位」，把推导反过来写一遍就得到。</p>
   <div class="card">
     <div class="ctrl">
-      <div class="ctrl-head"><label for="in-f-n0">移位量 n<sub>0</sub>（圆周右移）</label><span id="f-n0v">n₀ = 1</span></div>
+      <div class="ctrl-head"><label for="in-f-n0">移位量 n<sub>0</sub>（循环右移）</label><span id="f-n0v">n₀ = 1</span></div>
       <input id="in-f-n0" type="range" min="0" max="3" step="1" value="1">
     </div>
     <div class="presets">
@@ -331,8 +331,8 @@
       <button type="button" class="preset" id="f-n4" aria-pressed="true">N = 4</button>
       <button type="button" class="preset" id="f-n8" aria-pressed="false">N = 8（补零）</button>
     </div>
-    <div class="cv-wrap"><canvas id="cv-f-time" role="img" aria-label="时域对照：灰色空心点是原序列，实心点是圆周右移 n0 位后的序列"></canvas></div>
-    <p class="cap" id="cap-f-time">空心：原序列；实心：圆周右移 n₀ 位。挤出右边的一格从 0 号位接回来。</p>
+    <div class="cv-wrap"><canvas id="cv-f-time" role="img" aria-label="时域对照：灰色空心点是原序列，实心点是循环右移 n0 位后的序列"></canvas></div>
+    <p class="cap" id="cap-f-time">空心：原序列；实心：循环右移 n₀ 位。挤出右边的一格从 0 号位接回来。</p>
     <div class="cv-wrap"><canvas id="cv-f-mag" role="img" aria-label="幅度谱对照：原序列与移位后序列的幅度谱完全重合"></canvas></div>
     <div class="cv-wrap"><canvas id="cv-f-ph" role="img" aria-label="相位谱对照：移位后每个频点的相位整体平移，画成空心圈的是预测值"></canvas></div>
     <p class="cap">上：|X[k]| 与 |Y[k]| 重合；下：arg Y[k] 相对 arg X[k] 平移 −2πkn₀/N，空心圈是按这个式子算出的预测值。</p>
@@ -391,7 +391,7 @@
   <h2>动手试：五步把这一课走一遍</h2>
   <ol class="steps">
     <li>在 ① 里把游标拖到 π/2，再拖 N 从 4 到 8、16：原来的四个取样点一个没变，只多出新点；「两者之差」在你正好停在频点上时归零。</li>
-    <li>在 ② 里三档轮一遍：周期延拓 → 取主值 → 不延拓。不延拓那档的格子里，序列外的位置画成空心零，挤出边界的那一格就没有地方可去——这就是「圆周移位」与「线性移位」的分界。</li>
+    <li>在 ② 里三档轮一遍：周期延拓 → 取主值 → 不延拓。不延拓那档的格子里，序列外的位置画成空心零，挤出边界的那一格就没有地方可去——这就是「循环移位」与「线性移位」的分界。</li>
     <li>在 ③ 里点「逐行点乘」，盯住第 2 行（k = 1）的四项：0·(−j) 与 (−3)·(−1) 各是几，加起来为什么是 8+j4。再切「实部 / 虚部」，把 1、−j、−1、j 读成 (1,0)、(0,−1)、(−1,0)、(0,1)。</li>
     <li>在 ④ 里先固定 L = 64，把 N 从 64 拖到 512：谱线根数从 64 变成 512，间隔从 125 Hz 变成 15.6 Hz，包络一个像素没动。再把 L 拖到 128：分辨率变成 62.5 Hz，两个鼓包才分开——「只加密谱线」与「加长数据」的差别就在这一步。</li>
     <li>在 ⑤ 里点 k = 1 看配对，再切复序列看它失效；最后到 ⑥ 拖 n₀，确认 |X| 不动、相位整体平移。</li>
@@ -402,7 +402,7 @@
     <li>能不看公式说出 <span class="mono">X[k] = X(e<sup>jω<sub>k</sub></sup>)</span>、<span class="mono">ω<sub>k</sub> = 2πk/N</span>，并指出 DFT 与 DTFT 的求和范围什么时候完全一样（序列长度正好是 N 时）。</li>
     <li>能画出 <span class="mono">D<sub>4</sub></span> 的四行，并对 <span class="mono">{1,0,1,0}</span> 逐行算出 <span class="mono">{2,0,2,0}</span>，说清奇数序号为什么是零。</li>
     <li>能区分「谱线间隔 <span class="mono">f<sub>s</sub>/N</span>」与「频率分辨率 <span class="mono">f<sub>s</sub>/L</span>」，并说明补零为什么只改前者。</li>
-    <li>能说出实序列的 <span class="mono">X[N−k] = X*[k]</span>、哪两个点必为实数，以及圆周移位为什么只改相位不改幅度。</li>
+    <li>能说出实序列的 <span class="mono">X[N−k] = X*[k]</span>、哪两个点必为实数，以及循环移位为什么只改相位不改幅度。</li>
   </ul>
 </section>
 
@@ -902,14 +902,14 @@
     setText($('b-ro-per'), 'x̃ = {' + per.join(', ') + (per.length < 3 * N ? ', …' : '') + '}，周期 N = ' + N);
     setText($('b-ro-xk'), fmtList(X));
     setText($('b-ro-diff'), B.mode === 2
-      ? '序列外取 0：第 N 个样点及以后没有值，圆周移位时挤出右边的那一格回不到 0 号位，频域那 ' + N + ' 个点也不再是同一件事的两种写法。'
+      ? '序列外取 0：第 N 个样点及以后没有值，循环移位时挤出右边的那一格回不到 0 号位，频域那 ' + N + ' 个点也不再是同一件事的两种写法。'
       : '取主值后的 ' + N + ' 个值就是 DFT 的输入，DFS 系数 X̃[k] 与 X[k] 逐点相同（同一条式子、同一个求和范围）。');
     setText($('cap-b'), B.mode === 2
       ? '上格：序列外画成空心零（×），重复的样点不再接回 0 号位。下格：取出的一个周期。'
       : '上格：周期序列，底色一段是主值区间 0 ≤ n ≤ N−1。下格：把这一段取出来，就是 DFT 的输入。');
 
     var tail = B.mode === 2
-      ? '<div><span class="lbl">缺什么：</span>「一个域离散、另一个域周期」这条对偶律要求时域也周期；把外面当 0，就等于丢掉了周期延拓，圆周移位会掉样点。</div>'
+      ? '<div><span class="lbl">缺什么：</span>「一个域离散、另一个域周期」这条对偶律要求时域也周期；把外面当 0，就等于丢掉了周期延拓，循环移位会掉样点。</div>'
       : '<div><span class="lbl">关系：</span>x̃[n] 的 DFS 系数 X̃[k] = Σ<sub>n=0</sub><sup>N−1</sup> x̃[n]W<sub>N</sub><sup>kn</sup>，与 DFT 的 X[k] 是同一条式子；DFT 只是把这串系数取了一个周期。</div>';
     tail += '<div><span class="lbl">N = 8 那档：</span>数据长度仍是 L = 4，末尾补 4 个零再按 8 延拓——补零不改变周期序列的周期，只改变一个周期里放几个样点。</div>';
     setHTML($('b-calc'), tail);
@@ -1196,7 +1196,7 @@
     setHTML($('e-calc'), txt);
   }
 
-  /* ---------- ⑥ 圆周移位 ---------- */
+  /* ---------- ⑥ 循环移位 ---------- */
   function renderF() {
     var N = F.N, xs = padTo(SEQ, N), X = dft(xs, N), q;
     if (F.n0 > N - 1) { F.n0 = N - 1; }
@@ -1320,7 +1320,7 @@
     setText($('f-n0v'), 'n₀ = ' + F.n0);
     setText($('f-ro-y1'), fmtC(Y[1 % N]));
     setText($('f-ro-ok'), '一致（最大差 ' + num(maxDiff, 3) + '）');
-    setText($('cap-f-time'), '空心：原序列 x[n]；实心：圆周右移 n₀ = ' + F.n0 + ' 位后的 y[n]。挤出右边的一格从 0 号位接回来。');
+    setText($('cap-f-time'), '空心：原序列 x[n]；实心：循环右移 n₀ = ' + F.n0 + ' 位后的 y[n]。挤出右边的一格从 0 号位接回来。');
     var calc = '<div><span class="lbl">性质：</span>DFT{x[⟨n−n₀⟩_N]}[k] = W<sub>N</sub><sup>kn₀</sup>X[k]；时域圆周移 n₀ 位 = 频域每个频点乘单位圆上的一个相位。</div>';
     calc += '<div><span class="lbl">当前：</span>N = ' + N + '，n₀ = ' + F.n0 + '，X = ' + fmtList(X) + '。</div>';
     calc += '<div><span class="lbl">Y = </span>' + fmtList(Y) + '；按定义直接算 y[n] 的 DFT，最大差 ' + num(maxDiff, 6) + '。</div>';

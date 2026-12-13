@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>第 02 课伴读 · 翻转、平移与圆周移位</title>
+<title>第 02 课伴读 · 翻转、平移与循环移位</title>
 <style>
   :root{
     --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
@@ -101,8 +101,8 @@
 
 <header>
   <p class="eyebrow">数字信号处理 · 第 02 课伴读</p>
-  <h1>序列：翻转、平移与圆周移位</h1>
-  <p class="sub">对应课件：第 02 课 · 序列、运算与圆周移位</p>
+  <h1>序列：翻转、平移与循环移位</h1>
+  <p class="sub">对应课件：第 02 课 · 序列、运算与循环移位</p>
   <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span></p>
   <p>这一课要把「下标落在哪」练成动作，所以这一页把四个动作各做成一个能拨的东西：先看见样点怎么搬，再回头对课件里的写法与范围。</p>
   <p>建议顺序：① 把翻转与平移各拨一遍，盯住每张图下面那行「范围」；② 切换线性与圆周，看清折回来的到底是哪一个样点；③ 用表格把两种反转一行行对过去；④ 换几个 ω₀，看周期怎么由 2π/ω₀ 定下来。</p>
@@ -144,12 +144,12 @@
 </section>
 
 <section id="s-circ">
-  <h2>② 模运算与圆周移位：折回来的那一个样点</h2>
-  <p>有限长序列只在 0 ≤ <i>n</i> ≤ <i>N</i> − 1 上有定义。把下标拿去运算时，结果要落回这 <i>N</i> 个位置，用的工具是模运算 ⟨<i>n</i>⟩<sub><i>N</i></sub>：除以 <i>N</i> 取余数，例如 ⟨−1⟩<sub>6</sub> = 5。<strong>圆周移位</strong> <i>x</i>[⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub><i>N</i></sub>] 比线性移位只多一步：下标算完再取模。下面拿 <i>x</i>[<i>n</i>] = {1, 2, 3, 4, 5, 6}（<i>N</i> = 6）作例子。</p>
+  <h2>② 模运算与循环移位：折回来的那一个样点</h2>
+  <p>有限长序列只在 0 ≤ <i>n</i> ≤ <i>N</i> − 1 上有定义。把下标拿去运算时，结果要落回这 <i>N</i> 个位置，用的工具是模运算 ⟨<i>n</i>⟩<sub><i>N</i></sub>：除以 <i>N</i> 取余数，例如 ⟨−1⟩<sub>6</sub> = 5。<strong>循环移位</strong> <i>x</i>[⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub><i>N</i></sub>] 比线性移位只多一步：下标算完再取模。下面拿 <i>x</i>[<i>n</i>] = {1, 2, 3, 4, 5, 6}（<i>N</i> = 6）作例子。</p>
 
   <div class="card">
-    <div class="cv-wrap"><canvas id="cv-circ" role="img" aria-label="同一组样点上，线性移位（灰色空心圈）与圆周移位（实心彩点）的对照；越界的一格在圆周移位里折回到 0 号位"></canvas></div>
-    <p class="cap">灰空心圈是线性移位 <i>x</i>[<i>n</i> − <i>n</i><sub>0</sub>]（越界按补零），实心点是圆周移位 <i>x</i>[⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub>6</sub>]。</p>
+    <div class="cv-wrap"><canvas id="cv-circ" role="img" aria-label="同一组样点上，线性移位（灰色空心圈）与循环移位（实心彩点）的对照；越界的一格在循环移位里折回到 0 号位"></canvas></div>
+    <p class="cap">灰空心圈是线性移位 <i>x</i>[<i>n</i> − <i>n</i><sub>0</sub>]（越界按补零），实心点是循环移位 <i>x</i>[⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub>6</sub>]。</p>
 
     <div class="ctrl">
       <div class="ctrl-head"><label for="in-cn0">移位量 n<sub>0</sub>（0 到 5）</label><span id="v-cn0">1</span></div>
@@ -157,7 +157,7 @@
     </div>
 
     <div class="readout">
-      <div><span class="k">圆周移位</span><span class="v" id="ro-circ">—</span></div>
+      <div><span class="k">循环移位</span><span class="v" id="ro-circ">—</span></div>
       <div><span class="k">线性移位</span><span class="v" id="ro-lin">—</span></div>
       <div><span class="k">折回</span><span class="v" id="ro-wrap">—</span></div>
     </div>
@@ -167,15 +167,15 @@
   <p>把 <i>N</i> 个样点按 <i>n</i> = 0, 1, …, <i>N</i> − 1 排在圆周上，移位就是整体沿下标增大的方向转 <i>n</i><sub>0</sub> 格，<i>N</i> − 1 后面接回 0。这也是第三种理解角度的画法：把序列按 <i>N</i> 周期延拓、平移、再取主值区间。</p>
   <div class="card">
     <div class="cv-wrap"><canvas id="cv-circle" role="img" aria-label="圆周上按顺序摆放的六个样点，每个位置标出下标与当前的取值，并画出下标增大的方向"></canvas></div>
-    <p class="cap" id="circle-cap">外圈是下标 <i>n</i>，圈内是圆周移位后该位置上的取值。</p>
+    <p class="cap" id="circle-cap">外圈是下标 <i>n</i>，圈内是循环移位后该位置上的取值。</p>
   </div>
 
-  <div class="note"><strong>范围是判分点</strong>：线性移位把范围整体搬走（0 ≤ <i>n</i> ≤ <i>N</i> − 1 变成 <i>n</i><sub>0</sub> ≤ <i>n</i> ≤ <i>N</i> − 1 + <i>n</i><sub>0</sub>），圆周移位把范围留在 0 ≤ <i>n</i> ≤ <i>N</i> − 1。值对了范围写错，照样算错。</div>
+  <div class="note"><strong>范围是判分点</strong>：线性移位把范围整体搬走（0 ≤ <i>n</i> ≤ <i>N</i> − 1 变成 <i>n</i><sub>0</sub> ≤ <i>n</i> ≤ <i>N</i> − 1 + <i>n</i><sub>0</sub>），循环移位把范围留在 0 ≤ <i>n</i> ≤ <i>N</i> − 1。值对了范围写错，照样算错。</div>
 </section>
 
 <section id="s-rev">
-  <h2>③ 翻转取模：线性反转与圆周反转</h2>
-  <p>把翻转也套上取模，得到<strong>圆周反转</strong> <i>x</i>[⟨−<i>n</i>⟩<sub><i>N</i></sub>]：第一个样点不动，后面按倒序取。取 <i>x</i>[<i>n</i>] = {1, −2, 0, 3}（0 ≤ <i>n</i> ≤ 3，<i>N</i> = 4），拨下面的滑块逐行对过去。</p>
+  <h2>③ 翻转取模：线性反转与循环反转</h2>
+  <p>把翻转也套上取模，得到<strong>循环反转</strong> <i>x</i>[⟨−<i>n</i>⟩<sub><i>N</i></sub>]：第一个样点不动，后面按倒序取。取 <i>x</i>[<i>n</i>] = {1, −2, 0, 3}（0 ≤ <i>n</i> ≤ 3，<i>N</i> = 4），拨下面的滑块逐行对过去。</p>
 
   <div class="card">
     <div class="ctrl">
@@ -184,7 +184,7 @@
     </div>
     <table>
       <thead>
-        <tr><th>n</th><th>⟨−n⟩<sub>4</sub></th><th>圆周反转取到</th><th class="l">线性反转在 n 处取到</th></tr>
+        <tr><th>n</th><th>⟨−n⟩<sub>4</sub></th><th>循环反转取到</th><th class="l">线性反转在 n 处取到</th></tr>
       </thead>
       <tbody id="rev-rows"></tbody>
     </table>
@@ -248,7 +248,7 @@
       <tr><th class="l">卷面问什么</th><th class="l">对应动作</th></tr>
     </thead>
     <tbody>
-      <tr><td class="l">给一串样点与范围，一处要翻转后的序列（范围也要写），一处要圆周反转后的序列</td><td class="l">① 看值与范围怎么一起搬；③ 逐行对 <i>x</i>[−<i>n</i>] 与 <i>x</i>[⟨−<i>n</i>⟩<sub>4</sub>]</td></tr>
+      <tr><td class="l">给一串样点与范围，一处要翻转后的序列（范围也要写），一处要循环反转后的序列</td><td class="l">① 看值与范围怎么一起搬；③ 逐行对 <i>x</i>[−<i>n</i>] 与 <i>x</i>[⟨−<i>n</i>⟩<sub>4</sub>]</td></tr>
       <tr><td class="l">给两项正弦之和，问周期</td><td class="l">④ 先定各自周期，再取最小公倍数</td></tr>
       <tr><td class="l">给一个有限长序列与模 <i>N</i>，问移位后的序列</td><td class="l">② 逐点代 ⟨<i>n</i> − <i>n</i><sub>0</sub>⟩<sub><i>N</i></sub>，或在圆上转一格</td></tr>
     </tbody>
@@ -277,7 +277,7 @@
 </section>
 
 <footer>
-  <p>对应课件：第 02 课 · 序列、运算与圆周移位</p>
+  <p>对应课件：第 02 课 · 序列、运算与循环移位</p>
   <p>本页是伴读可视化，正式课件在阅读端；这里只做「拨一拨、看一眼」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
 </footer>
 
@@ -536,7 +536,7 @@
     syncShift();
   }
 
-  /* ---------- ② 圆周移位 ---------- */
+  /* ---------- ② 循环移位 ---------- */
 
   var CIRC_SEQ = [1, 2, 3, 4, 5, 6];
   var CIRC_N = 6;
@@ -600,7 +600,7 @@
     ctx.fillStyle = col('--muted');
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('灰空心＝线性移位（越界补 0）　实心＝圆周移位', box.x0 + 2, box.y1 + 30);
+    ctx.fillText('灰空心＝线性移位（越界补 0）　实心＝循环移位', box.x0 + 2, box.y1 + 30);
   }
 
   function drawCircle() {
@@ -685,7 +685,7 @@
     drawCircle();
   }
 
-  /* ---------- ③ 圆周反转 ---------- */
+  /* ---------- ③ 循环反转 ---------- */
 
   var REV_SEQ = [1, -2, 0, 3];
   var REV_N = 4;
@@ -715,7 +715,7 @@
     var k = revState.k, m2 = modN(-k, REV_N);
     var v = $('rev-verdict');
     v.className = 'verdict';
-    v.textContent = '选中的这一行：n = ' + k + ' 时，⟨−' + k + '⟩₄ = ' + m2 + '，圆周反转取到 x[' + m2 + '] = ' +
+    v.textContent = '选中的这一行：n = ' + k + ' 时，⟨−' + k + '⟩₄ = ' + m2 + '，循环反转取到 x[' + m2 + '] = ' +
       num(REV_SEQ[m2]) + '；同一次「倒着取」在线性反转里落在 n = ' + (-k) + ' 那一格上，取值范围因此被搬到了负半轴。第一个样点 n = 0 永远不动。';
   }
 

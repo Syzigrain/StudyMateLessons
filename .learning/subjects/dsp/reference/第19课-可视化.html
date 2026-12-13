@@ -293,7 +293,7 @@
         <span class="mhint">一空一分，一分钟一格：序列运算、周期、ROC、三格、混叠、截止与谱线间隔</span>
       </button>
       <div class="mapbody" id="mb-fill" hidden>
-        <p><b>卷面问什么：</b>序列运算（<i>x</i>[−<i>n</i>] 与圆周移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格、混叠后的分量、抗混叠截止与谱线间隔。</p>
+        <p><b>卷面问什么：</b>序列运算（<i>x</i>[−<i>n</i>] 与循环移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格、混叠后的分量、抗混叠截止与谱线间隔。</p>
         <p><b>步骤分摆在哪：</b>一空一分，没有步骤分：公式、代数、结果都要在一分钟内落进格子。先抄等式再代数字，才守得住这一分钟。</p>
         <p><b>常见扣分：</b>范围不跟着搬；(−1)<sup>n</sup> 在负下标丢符号；谱线间隔与频率分辨率互换；ROC 少写 <i>z</i> ≠ 0。</p>
         <p><b>对应节点：</b><span class="node">dsp.signals</span> <span class="node">dsp.dtft</span> <span class="node">dsp.sampling</span>；未学部分在 <span class="node">dsp.linear-phase</span> <span class="node">dsp.fft</span> <span class="node">dsp.iir</span>。</p>
@@ -636,7 +636,7 @@
       blocks: [
         {
           short: '填空', name: '一 填空', score: 20, meta: '10 小题 20 空，每空 1 分',
-          ask: '序列运算（<i>x</i>[−<i>n</i>] 与圆周移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格。',
+          ask: '序列运算（<i>x</i>[−<i>n</i>] 与循环移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格。',
           step: '一空一分，没有步骤分：要用的等式、代数、结果都要在一分钟内落进格子。',
           back: '<span class="node">dsp.signals</span>（序列运算）、<span class="node">dsp.dtft</span>（DTFT 三格）、<span class="node">dsp.sampling</span>（混叠）；零点补齐与双线性在 <span class="node">dsp.linear-phase</span> <span class="node">dsp.iir</span>，未学先跳。',
           ready: '部分能上手：序列运算、正弦周期、三格、混叠这几空可做。'
@@ -692,10 +692,10 @@
         },
         {
           short: '填空', name: '二 填空', score: 10, meta: '10 空',
-          ask: '圆周移位、混叠后的重建分量、抗混叠截止与谱线间隔、偶部与它的谱、预畸变与代换公式。',
+          ask: '循环移位、混叠后的重建分量、抗混叠截止与谱线间隔、偶部与它的谱、预畸变与代换公式。',
           step: '一空一分；每个空先抄等式再代数，不超过一分钟。',
           back: '<span class="node">dsp.signals</span> <span class="node">dsp.sampling</span> <span class="node">dsp.dtft</span> <span class="node">dsp.iir</span>。',
-          ready: '第 1 到 4 题（圆周移位、混叠分量、截止与谱线间隔、偶部）共 6 空可做。'
+          ready: '第 1 到 4 题（循环移位、混叠分量、截止与谱线间隔、偶部）共 6 空可做。'
         },
         {
           short: '计算画图', name: '三 计算画图', score: 50, meta: '15 + 10 + 15 + 10 分',
