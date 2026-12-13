@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 07 课伴读 · DFT 与 DFS</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:.95rem; letter-spacing:.08em; color:var(--muted)}
+  h1{font-size:1.46rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.16rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:.96rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:.95rem; line-height:1.7; padding:.05em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  canvas.drag{touch-action:none; cursor:crosshair}
+  canvas.pick{cursor:pointer}
+  .cv-wrap{margin:.35em 0 0}
+  .legend{display:flex; flex-wrap:wrap; gap:.15em 1.15em; font-size:.95rem; color:var(--muted); margin:.15em 0 .55em}
+  .legend span{display:inline-flex; align-items:center; gap:.4em}
+  .legend i{display:inline-block; width:1.5em; border-top:2px solid currentColor}
+  .legend i.solid{color:var(--accent)}
+  .legend i.dash{color:var(--accent2); border-top-style:dashed}
+  .legend i.dot{width:.66em; height:.66em; border:0; border-radius:50%; background:var(--accent); align-self:center}
+  .legend i.ring{width:.7em; height:.7em; border:2px solid var(--muted); border-radius:50%; background:transparent; align-self:center}
+  .legend i.gray{color:var(--muted); border-top-style:dashed}
+  .legend i.warn{color:var(--warn); border-top-style:dashed}
+  .cap{font-size:.95rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.65}
+  .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
+  .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.96rem; flex-wrap:wrap}
+  .ctrl-head span{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ctrl input[type=range]{width:100%; margin:0; accent-color:var(--accent)}
+  .readout{display:flex; flex-wrap:wrap; gap:.3em 1.6em; margin:.75em 0 .1em; padding-top:.65em; border-top:1px dashed var(--line)}
+  .readout div{display:flex; gap:.45em; align-items:baseline; font-size:.96rem; flex-wrap:wrap}
+  .readout .k{color:var(--muted)}
+  .readout .v{font-variant-numeric:tabular-nums; font-weight:600; word-break:break-word}
+  .readout .v.ok{color:var(--ok)}
+  .readout .v.warn{color:var(--warn)}
+  .kv{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.32em .85em; font-size:.96rem; margin:.7em 0 .2em; line-height:1.7}
+  .kv .k{color:var(--muted); white-space:nowrap}
+  .kv .v{font-variant-numeric:tabular-nums; word-break:break-word}
+  .verdict{margin:.6em 0 0; font-size:.96rem; line-height:1.7}
+  .verdict.warn{color:var(--warn)}
+  .verdict.ok{color:var(--ok)}
+  .formula{margin:0 0 .7em; padding:.55em .8em; background:var(--chip); border-radius:6px; font-family:"STIX Two Math","Latin Modern Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.06rem; line-height:1.9; overflow-x:auto; white-space:nowrap}
+  sup,sub{font-size:.7em; line-height:0}
+  .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.98em; white-space:nowrap}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:.96rem; line-height:1.75}
+  .trap{margin:.7em 0; padding:.6em .9em; border-left:3px solid var(--warn); background:var(--chip); border-radius:0 8px 8px 0; font-size:.95rem; line-height:1.75}
+  .trap strong{display:block; margin-bottom:.15em; color:var(--warn)}
+  .presets{display:flex; flex-wrap:wrap; gap:.4em; margin:.55em 0 .2em}
+  .preset{font:inherit; font-size:.95rem; padding:.26em .8em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .preset:hover{border-color:var(--accent2)}
+  .preset[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .preset:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .selwrap{display:flex; flex-wrap:wrap; align-items:center; gap:.4em .75em; margin:.6em 0 .35em; font-size:.96rem}
+  .selwrap label{color:var(--muted)}
+  table{width:100%; border-collapse:collapse; font-size:.95rem; margin:.5em 0 .2em}
+  th,td{padding:.34em .4em; text-align:center; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  th{color:var(--muted); font-weight:600; font-size:.95rem}
+  th:first-child,td:first-child{white-space:nowrap}
+  td.l,th.l{text-align:left}
+  .matrix td{font-size:.95rem; padding:.28em .25em}
+  .matrix th{font-size:.95rem}
+  .matrix td.on{background:var(--chip)}
+  .matrix tr.on td{background:var(--chip); color:var(--accent); font-weight:600}
+  .matrix td.res{font-weight:600}
+  .tbl-scroll{overflow-x:auto}
+  .calc{margin:.55em 0; padding:.6em .85em; background:var(--chip); border-radius:8px; font-size:.95rem; line-height:1.85; font-variant-numeric:tabular-nums; word-break:break-word}
+  .calc .lbl{color:var(--muted)}
+  .calc b{color:var(--accent); font-weight:600}
+  .calc div{margin:.12em 0}
+  .qgrid{display:grid; grid-template-columns:1fr; gap:.5em; margin:.7em 0 .3em}
+  .qcell{text-align:left; font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.7em .85em; cursor:pointer; line-height:1.65; font-size:.95rem}
+  .qcell:hover{border-color:var(--accent2)}
+  .qcell[aria-pressed=true]{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+  .qhead{display:block; font-weight:600; margin-bottom:.15em; font-size:1rem}
+  .qcell[aria-pressed=true] .qhead{color:var(--accent)}
+  ol.steps{margin:.5em 0; padding-left:1.4em}
+  ol.steps li{margin:.5em 0}
+  ul.check{margin:.5em 0; padding-left:1.3em}
+  ul.check li{margin:.45em 0}
+  .chk{display:flex; align-items:flex-start; gap:.6em; padding:.55em .7em; border:1px solid var(--line); border-radius:8px; margin:.5em 0; font-size:.97rem; line-height:1.7; cursor:pointer}
+  .chk input{margin-top:.3em; accent-color:var(--accent); width:1.1em; height:1.1em; flex:0 0 auto}
+  .chk.done{border-color:var(--ok)}
+  .chk.done .ct{color:var(--ok)}
+  .prog{font-variant-numeric:tabular-nums; font-weight:600}
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:.95rem; color:var(--muted); line-height:1.8}
+  a{color:var(--accent2)}
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    table{font-size:.95rem}
+    th,td{padding:.3em .2em}
+    .qgrid{grid-template-columns:1fr}
+    .kv{grid-template-columns:minmax(0,1fr); gap:.05em}
+    .kv .k{margin-top:.4em}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    body{font-size:10.5pt; line-height:1.6}
+    main{max-width:none; padding:0}
+    .card{box-shadow:none; border-color:#888}
+    h2{break-after:avoid}
+    .cv-wrap,table,.calc,.kv{break-inside:avoid}
+    .presets,.selwrap{display:none}
+    .ctrl input[type=range]{display:none}
+    .qgrid{grid-template-columns:1fr}
+    .chk input{display:none}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 07 课伴读</p>
+  <h1>DFT 与 DFS：连续谱上取 N 个点，再把 N 个点当成一个周期</h1>
+  <p class="sub">对应课件：第 07 课 · DFT 与 DFS</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">七块可交互</span></p>
+  <p>这一课把「每条频率都给一个值」换成「只给 N 个频率各一个值」。DTFT 是 ω 的连续函数，<span class="mono">[−π, π]</span> 上有不可数无穷多个点；DFT 只在 <span class="mono">ω<sub>k</sub> = 2πk/N</span> 这 N 个等间隔频点上取值，代价是它把序列当成以 N 为周期的周期序列的一个周期。下面七块按这条线排：① 在连续谱上把 N 个点取出来，② 看这 N 个值等于哪个周期序列的一个周期，③ 用矩阵把这 N 个值手算一遍，④ 分清「谱线间隔看 N、分辨率看 L」，⑤ 实序列的谱怎么配对，⑥ 圆周移位在频域加了什么，⑦ 卷面三步。</p>
+  <p>建议顺序：先在 ① 里把 N 从 4 拖到 16（只加取样点、曲线不动），再到 ③ 点一遍「逐行点乘」把 <span class="mono">D<sub>4</sub></span> 走熟，最后去 ④ 把「N 加倍不换分辨率」拖出来。② ⑤ ⑥ 各三五分钟，对着课件里的三个算例看数字。</p>
+  <p class="cap" style="margin-top:.1em">页面里的算例与课件同源：<span class="mono">{1, 0, 1, 0} → X = {2, 0, 2, 0}</span>；<span class="mono">{5, 0, −3, 4} → X = {6, 8+j4, −2, 8−j4}</span>；<span class="mono">{1, 2, 3, 4} → X = {10, −2+j2, −2, −2−j2}</span>；补零那段用 <span class="mono">f<sub>s</sub> = 8 kHz、L = 64</span>，谱线间隔与分辨率都是 125 Hz，补零到 <span class="mono">N = 512</span> 后间隔 15.6 Hz、分辨率仍是 125 Hz。图全部由页面自己用 canvas 画，不加载任何外部文件。</p>
+</header>
+
+<section id="s-a">
+  <h2>① DTFT ↔ DFT：在连续谱上取 N 个等间隔的点</h2>
+  <p>课件把两者的关系压成一行：<span class="mono">X[k] = X(e<sup>jω</sup>)|<sub>ω = ω<sub>k</sub></sub></span>，<span class="mono">ω<sub>k</sub> = 2πk/N</span>。图里蓝线是当前序列的 DTFT 连续谱，红点是它落在 N 个等间隔频点上的值，竖虚线是每个 <span class="mono">ω<sub>k</sub></span>。按住画布左右拖，游标在读连续谱上走；把 N 由 4 拖到 8、16，红点变多、蓝线一点没动——「DFT 是 DTFT 在 N 个等间隔点上的采样」在图上就是这个样子。</p>
+  <p class="formula">X[k] = X(e<sup>jω<sub>k</sub></sup>)，ω<sub>k</sub> = 2πk/N，k = 0, 1, …, N−1</p>
+  <div class="card">
+    <div class="legend">
+      <span><i class="dash"></i>连续谱 |X(e<sup>jω</sup>)|</span>
+      <span><i class="dot"></i>DFT 频点（N 个采样值）</span>
+      <span><i class="gray"></i>游标</span>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-a" class="drag" role="img" aria-label="DTFT 幅谱曲线与 N 个等间隔频点上的取样值：横轴 ω 从 0 到 2π，红点落在曲线上的 N 个频点处，可用鼠标或手指拖动游标"></canvas></div>
+    <p class="cap" id="cap-a">拖游标读任意频率上的 DTFT；红点只出现在 ω<sub>k</sub> = 2πk/N 上。N 变大只是多取几个点，取的都是同一条曲线。</p>
+    <div class="presets">
+      <button type="button" class="preset" id="a-preset-0" aria-pressed="true">{1, 0, 1, 0}</button>
+      <button type="button" class="preset" id="a-preset-1" aria-pressed="false">{5, 0, −3, 4}</button>
+      <button type="button" class="preset" id="a-preset-2" aria-pressed="false">{1, 2, 3, 4}</button>
+    </div>
+    <p class="cap" id="a-note">序列长度 L = 4，只在 0 ≤ n ≤ 3 上有值；N = 4 时求和范围与 DFT 的定义式相同。</p>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-a-n">DFT 点数 N（滑块三档：4 / 8 / 16）</label><span id="a-nv">N = 4</span></div>
+      <input id="in-a-n" type="range" min="0" max="2" step="1" value="0">
+    </div>
+    <div class="readout">
+      <div><span class="k">N</span><span class="v" id="a-ro-n">4</span></div>
+      <div><span class="k">谱线间隔 Δω</span><span class="v" id="a-ro-dw">π/2</span></div>
+      <div><span class="k">游标 ω</span><span class="v" id="a-ro-w">0.5π</span></div>
+      <div><span class="k">最近的频点</span><span class="v" id="a-ro-k">k = 1</span></div>
+      <div><span class="k">|X(e<sup>jω</sup>)|</span><span class="v" id="a-ro-mag">0.000</span></div>
+      <div><span class="k">|X[k]|</span><span class="v" id="a-ro-samp">0.000</span></div>
+      <div><span class="k">两者之差</span><span class="v" id="a-ro-diff">0.000</span></div>
+    </div>
+    <div class="calc" id="a-calc">…</div>
+  </div>
+  <p class="cap">补零不在这块动手，只提一句：N 大于序列长度时，求和仍只跑 <span class="mono">n = 0 … L−1</span>，多出来的频点是同一条 DTFT 上的点，不是新数据。这一点在 ④ 里单独看。</p>
+</section>
+
+<section id="s-b">
+  <h2>② DFS → DFT：周期延拓、取主值、以及「不延拓」缺什么</h2>
+  <p>DFS 与 DFT 只差「取不取一个周期」：把 <span class="mono">x[n]</span> 以 N 为周期延拓成 <span class="mono">x̃[n]</span>，所得周期序列的 DFS 系数就是 <span class="mono">X[k]</span>；把这个周期序列的一个周期拿出来单独定义，就是 DFT。<b>DFT 隐含时域以 N 为周期</b>，这句话在 ⑥ 的圆周移位上会直接用到。</p>
+  <p>下面三档摆在同一个序列上：<b>周期延拓</b>画出三个周期并标出主值区间，<b>取主值</b>只留 0 ≤ n ≤ N−1，<b>不延拓</b>把序列外当成 0——最后一档能看出少了什么：挤出边界的那一格回不到 0 号位，圆周移位就不是「绕圈挪」而是「挪出去就没了」。</p>
+  <div class="card">
+    <div class="presets">
+      <button type="button" class="preset" id="b-mode-0" aria-pressed="true">周期延拓</button>
+      <button type="button" class="preset" id="b-mode-1" aria-pressed="false">取主值（0 ≤ n ≤ N−1）</button>
+      <button type="button" class="preset" id="b-mode-2" aria-pressed="false">不延拓（序列外取 0）</button>
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" id="b-n-0" aria-pressed="true">N = 4（等于数据长度）</button>
+      <button type="button" class="preset" id="b-n-1" aria-pressed="false">N = 8（补零后）</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-b" role="img" aria-label="上格是一个周期序列按 N 周期重复的样点图，中间一段底色标出主值区间；下格是取出的一个周期，也就是 DFT 的输入"></canvas></div>
+    <p class="cap" id="cap-b">上格：周期序列；底色一段是主值区间 0 ≤ n ≤ N−1。下格：把这一段取出来，就是 DFT 的输入。</p>
+    <div class="readout">
+      <div><span class="k">当前档位</span><span class="v" id="b-ro-state">周期延拓</span></div>
+      <div><span class="k">周期序列</span><span class="v" id="b-ro-per">x̃ = {1, 0, 1, 0, …}</span></div>
+    </div>
+    <div class="kv">
+      <span class="k">光谱（X[k]）</span><span class="v" id="b-ro-xk">{2, 0, 2, 0}</span>
+      <span class="k">对照结论</span><span class="v" id="b-ro-diff">取主值后的 N 个值就是 DFT 的输入，DFS 系数与 X[k] 逐点相同。</span>
+    </div>
+    <div class="calc" id="b-calc">…</div>
+  </div>
+</section>
+
+<section id="s-c">
+  <h2>③ DFT 矩阵手算：D<sub>4</sub> 逐行点乘</h2>
+  <p>定义式对每个 k 是一次点乘，把 N 个 k 的式子摞起来就是 <span class="mono">X = D<sub>N</sub> x</span>：行数等于 DFT 点数 N（一行一个频点 k），列数等于时域长度 N（一列一个样点 n），第 k+1 行第 n+1 列是 <span class="mono">W<sub>N</sub><sup>kn</sup></span>。N = 4 时把幂按模 4 折回，矩阵元素只剩 1、−j、−1、j 四个值。</p>
+  <div class="formula">D<sub>4</sub> = [1 1 1 1; 1 −j −1 j; 1 −1 1 −1; 1 j −1 −j]（四行对应 k = 0, 1, 2, 3）</div>
+  <p>点「逐行点乘」：第 k 行 × 序列 → 四项相加 → 写进 X[k]，四行逐个算完。数字跟课件同源：<span class="mono">{1,0,1,0} → {2,0,2,0}</span>、<span class="mono">{5,0,−3,4} → {6, 8+j4, −2, 8−j4}</span>、<span class="mono">{1,2,3,4} → {10, −2+j2, −2, −2−j2}</span>。序列在 ① 里换，这里跟着换。</p>
+  <div class="card">
+    <div class="presets">
+      <button type="button" class="preset" id="c-view-0" aria-pressed="true">元素写成 a + bj</button>
+      <button type="button" class="preset" id="c-view-1" aria-pressed="false">元素拆成 实部 / 虚部</button>
+    </div>
+    <div class="tbl-scroll">
+      <table class="matrix">
+        <thead><tr><th>k \ n</th><th>n = 0</th><th>n = 1</th><th>n = 2</th><th>n = 3</th><th>X[k]</th></tr></thead>
+        <tbody id="c-tbody"></tbody>
+      </table>
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" id="c-run">逐行点乘</button>
+      <button type="button" class="preset" id="c-reset">重置</button>
+    </div>
+    <div class="calc" id="c-calc">…</div>
+    <div class="readout">
+      <div><span class="k">复乘</span><span class="v">N² = 16 次</span></div>
+      <div><span class="k">复加</span><span class="v">N(N−1) = 12 次</span></div>
+      <div><span class="k">N = 1024 时复乘</span><span class="v">1 048 576 次</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-d">
+  <h2>④ 补零与谱线：间隔看 N，分辨率看 L</h2>
+  <p>补零只改「频域取几个点」，不改「时域拿了多长的数据」。这段数据固定两个成分：1 kHz 与 1075 Hz，相差 75 Hz；<span class="mono">f<sub>s</sub> = 8 kHz</span>。<b>L 滑块</b>是真正参与变换的数据长度，<b>N 滑块</b>是 DFT 点数。L 不动、N 从 64 拖到 512：谱线变密，包络一个像素没动，两个鼓包仍是一个。L 从 64 拖到 128：分辨率从 125 Hz 变成 62.5 Hz，同一条包络上两个鼓包才分开。</p>
+  <div class="card">
+    <div class="legend">
+      <span><i class="dash"></i>包络 |DTFT|（由 L 定）</span>
+      <span><i class="dot"></i>N 点谱线</span>
+      <span><i class="gray"></i>两个成分 1 kHz / 1075 Hz</span>
+      <span><i class="warn"></i>主瓣边界 ±f<sub>s</sub>/L</span>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-d-l">数据长度 L（样点个数）</label><span id="d-lv">L = 64</span></div>
+      <input id="in-d-l" type="range" min="0" max="3" step="1" value="1">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-d-n">DFT 点数 N（谱线条数）</label><span id="d-nv">N = 64</span></div>
+      <input id="in-d-n" type="range" min="0" max="5" step="1" value="1">
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" id="d-pre-0">课件反例：L = 64、N = 64</button>
+      <button type="button" class="preset" id="d-pre-1">补零到 N = 512</button>
+      <button type="button" class="preset" id="d-pre-2">加长数据 L = 128</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-d" role="img" aria-label="补零后的谱线图：横轴频率 0.6 到 1.6 kHz，虚线是同一条包络，实线谱线落在包络上，竖虚线标出两个成分与主瓣边界"></canvas></div>
+    <p class="cap" id="cap-d">图上只画 0.6–1.6 kHz 这一段（两个成分都在里面）。谱线落在包络上：包络由 L 定，谱线间距由 N 定。</p>
+    <div class="readout">
+      <div><span class="k">谱线间隔 f<sub>s</sub>/N</span><span class="v" id="d-ro-df">125 Hz</span></div>
+      <div><span class="k">分辨率 f<sub>s</sub>/L</span><span class="v" id="d-ro-res">125 Hz</span></div>
+      <div><span class="k">主瓣零点到零点 2f<sub>s</sub>/L</span><span class="v" id="d-ro-lobe">250 Hz</span></div>
+      <div><span class="k">谱线条数</span><span class="v" id="d-ro-num">N = 64</span></div>
+    </div>
+    <div class="calc" id="d-calc">…</div>
+    <p class="verdict" id="d-verdict"></p>
+  </div>
+  <p class="cap">判法（课件原话）：问「谱线间隔」用 DFT 点数 N（<span class="mono">f<sub>s</sub>/N</span>）；问「频率分辨率」用数据长度 L（<span class="mono">f<sub>s</sub>/L</span>，L = 观察时长 × 采样率）。补零只改前者，要提分辨率得加长数据。</p>
+</section>
+
+<section id="s-e">
+  <h2>⑤ 实序列的共轭对称：X[N−k] = X*[k]</h2>
+  <p>实序列的谱有一半是冗余的：<span class="mono">X[N−k] = X*[k]</span>，幅度关于 k = 0 对称、相位反号；k = 0 与 k = N/2 这两个点自己配自己，所以取实值。点任意一根谱线选 k，看它和 N−k 这一对：实部相同、虚部反号。切到复序列，这个配对就不成立了——课件那条表里说，对一般复序列配对的是「共轭 + 圆周反转」。</p>
+  <div class="card">
+    <div class="presets">
+      <button type="button" class="preset" id="e-real" aria-pressed="true">实序列</button>
+      <button type="button" class="preset" id="e-cplx" aria-pressed="false">复序列（加 j·{0, 1, −1, 2}）</button>
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" id="e-n4" aria-pressed="true">N = 4</button>
+      <button type="button" class="preset" id="e-n8" aria-pressed="false">N = 8（补零）</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-e-mag" class="pick" role="img" aria-label="幅度谱：N 根谱线，选中的 k 与 N−k 两个频点高亮"></canvas></div>
+    <p class="cap">点谱线选 k；高亮的一对是 k 与 N−k。复序列那一档里，这一对不再满足共轭关系。</p>
+    <div class="cv-wrap"><canvas id="cv-e-ph" class="pick" role="img" aria-label="相位谱：每个频点的相位，选中的 k 与 N−k 两个频点高亮"></canvas></div>
+    <p class="cap" id="cap-e">相位用角度表示；幅度为零的频点上相位无定义，画成空心圈。默认序列 {1, 0, 1, 0} 的 X[1] 与 X[3] 都是 0，想看清「实部相同、虚部反号」，先在 ① 换到 {5, 0, −3, 4}。</p>
+    <div class="readout">
+      <div><span class="k">选中 k</span><span class="v" id="e-ro-k">1</span></div>
+      <div><span class="k">配对 N−k</span><span class="v" id="e-ro-p">3</span></div>
+      <div><span class="k">X[k]</span><span class="v" id="e-ro-xk">8+j4</span></div>
+      <div><span class="k">X[N−k]</span><span class="v" id="e-ro-xn">8−j4</span></div>
+      <div><span class="k">X*[k]</span><span class="v" id="e-ro-xc">8−j4</span></div>
+      <div><span class="k">配对</span><span class="v" id="e-ro-ok">成立</span></div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>k</th><th>Re X[k]</th><th>Im X[k]</th><th>|X[k]|</th><th>arg X[k]</th></tr></thead>
+        <tbody id="e-tbody"></tbody>
+      </table>
+    </div>
+    <div class="calc" id="e-calc">…</div>
+  </div>
+</section>
+
+<section id="s-f">
+  <h2>⑥ 圆周移位：时域挪 n<sub>0</sub> 位，频域每点乘 W<sub>N</sub><sup>kn<sub>0</sub></sup></h2>
+  <p>DFT 隐含时域以 N 为周期，所以移位得按模 N 算：<span class="mono">x[⟨n−n<sub>0</sub>⟩<sub>N</sub>]</span> 的 DFT 是 <span class="mono">W<sub>N</sub><sup>kn<sub>0</sub></sup>X[k]</span>。拖 n<sub>0</sub>，看三张图：时域的序列绕圈挪（挤出右边的一格接到 0 号位），幅度谱两条曲线始终重合，相位谱整体平移 <span class="mono">−2πkn<sub>0</sub>/N</span>——一条过原点的直线。先点下面的「课件第 3 步」把序列换成 <span class="mono">{1, 2, 3, 4}</span>：四个 X[k] 都不为零，相位那条线才看得出整体平移。对偶的一条是「时域乘 <span class="mono">W<sub>N</sub><sup>−ln</sup></span>，频域圆周移 l 位」，把推导反过来写一遍就得到。</p>
+  <div class="card">
+    <div class="ctrl">
+      <div class="ctrl-head"><label for="in-f-n0">移位量 n<sub>0</sub>（圆周右移）</label><span id="f-n0v">n₀ = 1</span></div>
+      <input id="in-f-n0" type="range" min="0" max="3" step="1" value="1">
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" id="f-pre">课件第 3 步：x = {1, 2, 3, 4}、n₀ = 1</button>
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" id="f-n4" aria-pressed="true">N = 4</button>
+      <button type="button" class="preset" id="f-n8" aria-pressed="false">N = 8（补零）</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-f-time" role="img" aria-label="时域对照：灰色空心点是原序列，实心点是圆周右移 n0 位后的序列"></canvas></div>
+    <p class="cap" id="cap-f-time">空心：原序列；实心：圆周右移 n₀ 位。挤出右边的一格从 0 号位接回来。</p>
+    <div class="cv-wrap"><canvas id="cv-f-mag" role="img" aria-label="幅度谱对照：原序列与移位后序列的幅度谱完全重合"></canvas></div>
+    <div class="cv-wrap"><canvas id="cv-f-ph" role="img" aria-label="相位谱对照：移位后每个频点的相位整体平移，画成空心圈的是预测值"></canvas></div>
+    <p class="cap">上：|X[k]| 与 |Y[k]| 重合；下：arg Y[k] 相对 arg X[k] 平移 −2πkn₀/N，空心圈是按这个式子算出的预测值。</p>
+    <div class="readout">
+      <div><span class="k">Y[1]</span><span class="v" id="f-ro-y1">2+j2</span></div>
+      <div><span class="k">按定义算 y 的 DFT</span><span class="v" id="f-ro-ok">与 W<sub>N</sub><sup>kn₀</sup>X[k] 一致（差 0）</span></div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>k</th><th>|X[k]|</th><th>arg X[k]</th><th>|Y[k]|</th><th>arg Y[k]</th><th>Δarg</th><th>预测</th></tr></thead>
+        <tbody id="f-tbody"></tbody>
+      </table>
+    </div>
+    <div class="calc" id="f-calc">…</div>
+  </div>
+</section>
+
+<section id="s-g">
+  <h2>⑦ 卷面三步：写矩阵 → 逐行点乘 → 对称性自查</h2>
+  <p>这一课在卷面上的动作很集中，三步的顺序也是固定的。下面这张表可以边做边勾，勾满三格再去对 ③ 里的数字。</p>
+  <div class="chk" id="g-chk-0">
+    <input type="checkbox" id="g-box-0">
+    <span><b class="ct">写矩阵</b>：D<sub>4</sub> 四行对应 k = 0, 1, 2, 3，第一列全是 1，第二列是 1, −j, −1, j 循环；把 W<sub>4</sub> 的幂按模 4 折回四个值，指数不要留在结果里。</span>
+  </div>
+  <div class="chk" id="g-chk-1">
+    <input type="checkbox" id="g-box-1">
+    <span><b class="ct">逐行点乘</b>：每行四个乘积之和；负的样点加括号，(−3)·(−1) 这种先定符号再乘。</span>
+  </div>
+  <div class="chk" id="g-chk-2">
+    <input type="checkbox" id="g-box-2">
+    <span><b class="ct">对称性自查</b>：实序列查 X[3] = X*[1]、X[0] 与 X[2] 为实；输入是实且圆周偶对称的序列时，四个谱值应全为实。</span>
+  </div>
+  <p class="cap"><span class="prog" id="g-prog">0 / 3</span> <button type="button" class="preset" id="g-reset">清空勾选</button></p>
+
+  <h3>先做哪一步？</h3>
+  <p class="cap">拿到一道「用矩阵算 4 点 DFT」的题，三种起手式各自换来什么——选一个看它的代价，这里不打分。</p>
+  <div class="qgrid">
+    <button type="button" class="qcell" id="g-opt-0" aria-pressed="false"><span class="qhead">先把 D<sub>4</sub> 四行四列写出来</span>顺序最稳：行数、列数、每行对应哪个 k 一次摆清楚，后面逐行点乘不会漏行。</button>
+    <button type="button" class="qcell" id="g-opt-1" aria-pressed="false"><span class="qhead">先算 X[0] 与 X[2]</span>这两点必为实数，先拿两个整数兜底；但只算这两点还写不出 X[1] 与 X[3]。</button>
+    <button type="button" class="qcell" id="g-opt-2" aria-pressed="false"><span class="qhead">先按对称性写 X[3] = X*[1]</span>省一次点乘，前提是序列确实是实的；题目里序列一带 j，这一步就写错。</button>
+  </div>
+  <div class="calc" id="g-calc">…</div>
+
+  <h3>卷面上这几处怎么落</h3>
+  <table>
+    <thead><tr><th class="l">卷面在哪</th><th class="l">问什么</th><th class="l">这一课哪个动作</th></tr></thead>
+    <tbody>
+      <tr><td class="l">选择</td><td class="l">给 4 点实序列的 X[0]、X[1]、X[2]，求 X[3]</td><td class="l">用 X[N−k] = X*[k] 取共轭，先确认序列是实的</td></tr>
+      <tr><td class="l">计算</td><td class="l">用矩阵形式算 4 点 DFT</td><td class="l">写出 D<sub>4</sub>，逐行点乘，四行各写一遍乘法</td></tr>
+      <tr><td class="l">填空</td><td class="l">给采样率与 DFT 点数，问谱线间隔</td><td class="l">f<sub>s</sub>/N；问分辨率时换成 f<sub>s</sub>/L</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s-try">
+  <h2>动手试：五步把这一课走一遍</h2>
+  <ol class="steps">
+    <li>在 ① 里把游标拖到 π/2，再拖 N 从 4 到 8、16：原来的四个取样点一个没变，只多出新点；「两者之差」在你正好停在频点上时归零。</li>
+    <li>在 ② 里三档轮一遍：周期延拓 → 取主值 → 不延拓。不延拓那档的格子里，序列外的位置画成空心零，挤出边界的那一格就没有地方可去——这就是「圆周移位」与「线性移位」的分界。</li>
+    <li>在 ③ 里点「逐行点乘」，盯住第 2 行（k = 1）的四项：0·(−j) 与 (−3)·(−1) 各是几，加起来为什么是 8+j4。再切「实部 / 虚部」，把 1、−j、−1、j 读成 (1,0)、(0,−1)、(−1,0)、(0,1)。</li>
+    <li>在 ④ 里先固定 L = 64，把 N 从 64 拖到 512：谱线根数从 64 变成 512，间隔从 125 Hz 变成 15.6 Hz，包络一个像素没动。再把 L 拖到 128：分辨率变成 62.5 Hz，两个鼓包才分开——「只加密谱线」与「加长数据」的差别就在这一步。</li>
+    <li>在 ⑤ 里点 k = 1 看配对，再切复序列看它失效；最后到 ⑥ 拖 n₀，确认 |X| 不动、相位整体平移。</li>
+  </ol>
+
+  <h3>自查清单（都能做到就打勾）</h3>
+  <ul class="check">
+    <li>能不看公式说出 <span class="mono">X[k] = X(e<sup>jω<sub>k</sub></sup>)</span>、<span class="mono">ω<sub>k</sub> = 2πk/N</span>，并指出 DFT 与 DTFT 的求和范围什么时候完全一样（序列长度正好是 N 时）。</li>
+    <li>能画出 <span class="mono">D<sub>4</sub></span> 的四行，并对 <span class="mono">{1,0,1,0}</span> 逐行算出 <span class="mono">{2,0,2,0}</span>，说清奇数序号为什么是零。</li>
+    <li>能区分「谱线间隔 <span class="mono">f<sub>s</sub>/N</span>」与「频率分辨率 <span class="mono">f<sub>s</sub>/L</span>」，并说明补零为什么只改前者。</li>
+    <li>能说出实序列的 <span class="mono">X[N−k] = X*[k]</span>、哪两个点必为实数，以及圆周移位为什么只改相位不改幅度。</li>
+  </ul>
+</section>
+
+<footer>
+  <p>对应课件：第 07 课 · DFT 与 DFS</p>
+  <p>本页是伴读可视化，正式课件在阅读端；这里只做「拖一拖、点一点、对一对」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
+</footer>
+
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var PI = Math.PI, TAU = PI * 2;
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var MIN = '\u2212';
+
+  var META = {
+    bg: '#fbfaf7', panel: '#ffffff', fg: '#1b1b1b', muted: '#5f5f5f', line: '#d8d4cc',
+    accent: '#b8451f', accent2: '#1f6f8b', warn: '#b3261e', ok: '#2e7d32', chip: '#f1ede5'
+  };
+  var PRINT_META = {
+    bg: '#ffffff', panel: '#ffffff', fg: '#000000', muted: '#333333', line: '#a8a8a8',
+    accent: '#8c2f12', accent2: '#14506a', warn: '#8a1f19', ok: '#215c26', chip: '#efefef'
+  };
+  var PRINT = false;
+  var C = {};
+
+  function $(id) { return document.getElementById(id); }
+  function on(el, ev, fn) { if (el && el.addEventListener) { el.addEventListener(ev, fn); } }
+  function setText(el, s) { if (el) { el.textContent = s; } }
+  function setHTML(el, s) { if (el) { el.innerHTML = s; } }
+  function setPressed(el, v) { if (el && el.setAttribute) { el.setAttribute('aria-pressed', v ? 'true' : 'false'); } }
+  function setClass(el, s) { if (el) { el.className = s; } }
+  function setVal(el, v) { if (el) { el.value = v; } }
+  function col(k) { return C[k] || META[k] || '#000'; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  function refreshColors() {
+    for (var k in META) {
+      var v = '';
+      if (!PRINT) {
+        try { v = getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim(); } catch (e) { v = ''; }
+      }
+      C[k] = v || (PRINT ? PRINT_META[k] : META[k]);
+    }
+  }
+
+  /* ---------- 数：复数与格式 ---------- */
+  function cAdd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+  function cMul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function cConj(a) { return [a[0], -a[1]]; }
+  function cAbs(a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1]); }
+  function cArg(a) { return Math.atan2(a[1], a[0]); }
+  function nearly0(v) { return Math.abs(v) < 1e-9; }
+
+  function W(N, k) {
+    var kk = ((k % N) + N) % N;
+    var a = -TAU * kk / N;
+    return [Math.cos(a), Math.sin(a)];
+  }
+
+  function num(v, d) {
+    if (d === undefined || d === null) { d = 2; }
+    if (!isFinite(v)) { return v > 0 ? '∞' : MIN + '∞'; }
+    var s = Math.abs(v).toFixed(d);
+    s = s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    if (s === '') { s = '0'; }
+    return (v < -1e-9 ? MIN : '') + s;
+  }
+  function num0(v) { if (Math.abs(v) < 0.5) { return '0'; } return num(v, 0); }
+
+  function fmtC(c, d) {
+    var re = nearly0(c[0]) ? 0 : c[0];
+    var im = nearly0(c[1]) ? 0 : c[1];
+    if (im === 0) { return num(re, d); }
+    var ims = Math.abs(im);
+    var imTxt = 'j' + (Math.abs(ims - 1) < 1e-9 ? '' : num(ims, d));
+    if (re === 0) { return (im < 0 ? MIN : '') + imTxt; }
+    return num(re, d) + (im < 0 ? MIN : '+') + imTxt;
+  }
+  function paren(s) { return s.indexOf(MIN) >= 0 ? '(' + s + ')' : s; }
+  function degTxt(rad) { return num(rad * 180 / PI, 1) + '\u00b0'; }
+  function argDeg(c) {
+    var re = nearly0(c[0]) ? 0 : c[0];
+    var im = nearly0(c[1]) ? 0 : c[1];
+    return Math.atan2(im, re) * 180 / PI;
+  }
+
+  function piTxt(v) {
+    var k = v / PI;
+    if (Math.abs(k) < 1e-9) { return '0'; }
+    var sign = k < 0 ? MIN : '';
+    var a = Math.abs(k);
+    var dens = [1, 2, 4, 8, 16, 3, 6, 32], q, d, nn;
+    for (q = 0; q < dens.length; q++) {
+      d = dens[q];
+      nn = Math.round(a * d);
+      if (Math.abs(a * d - nn) > 1e-6) { continue; }
+      if (nn === 0) { return '0'; }
+      var head = nn === 1 ? '' : String(nn);
+      return sign + head + 'π' + (d === 1 ? '' : '/' + d);
+    }
+    return sign + num(a, 3) + 'π';
+  }
+
+  /* ---------- 数：序列与变换 ---------- */
+  function dft(x, N) {
+    var out = [], k, n, re, im, a;
+    for (k = 0; k < N; k++) {
+      re = 0; im = 0;
+      for (n = 0; n < x.length; n++) {
+        a = TAU * k * n / N;
+        re += x[n] * Math.cos(a);
+        im -= x[n] * Math.sin(a);
+      }
+      out.push([re, im]);
+    }
+    return out;
+  }
+  function dftC(x, N) {
+    var out = [], k, n, re, im, a, c, s;
+    for (k = 0; k < N; k++) {
+      re = 0; im = 0;
+      for (n = 0; n < x.length; n++) {
+        a = TAU * k * n / N;
+        c = Math.cos(a); s = Math.sin(a);
+        re += x[n][0] * c + x[n][1] * s;
+        im += x[n][1] * c - x[n][0] * s;
+      }
+      out.push([re, im]);
+    }
+    return out;
+  }
+  function dtft(x, w) {
+    var re = 0, im = 0, n;
+    for (n = 0; n < x.length; n++) {
+      re += x[n] * Math.cos(w * n);
+      im -= x[n] * Math.sin(w * n);
+    }
+    return [re, im];
+  }
+  function padTo(x, N) {
+    var out = [], i;
+    for (i = 0; i < N; i++) { out.push(i < x.length ? x[i] : 0); }
+    return out;
+  }
+
+  /* ---------- 画：canvas 基础 ---------- */
+  function prep(cv, height) {
+    if (!cv || !cv.getContext) { return null; }
+    var w = 0;
+    try { w = cv.clientWidth || 0; } catch (e) { w = 0; }
+    if (!w && cv.getBoundingClientRect) {
+      try { w = cv.getBoundingClientRect().width || 0; } catch (e2) { w = 0; }
+    }
+    if (!w) { w = 640; }
+    if (w < 240) { w = 240; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    if (cv.style) { cv.style.height = height + 'px'; }
+    var ctx = cv.getContext('2d');
+    if (!ctx) { return null; }
+    if (ctx.setTransform) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height, dpr: dpr };
+  }
+
+  function line(ctx, x1, y1, x2, y2, color, width, dash) {
+    ctx.save();
+    if (dash && ctx.setLineDash) { ctx.setLineDash(dash); }
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+  function dot(ctx, x, y, r, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function ring(ctx, x, y, r, color, lw) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw || 1.6;
+    ctx.stroke();
+  }
+  function textW(ctx, s, size) {
+    try {
+      ctx.save();
+      ctx.font = size + 'px ' + FONT;
+      var w = ctx.measureText(s).width;
+      ctx.restore();
+      return w;
+    } catch (e) { return String(s).length * size * 0.6; }
+  }
+  function label(ctx, s, x, y, color, size, align, baseline) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = baseline || 'middle';
+    ctx.fillText(s, x, y);
+    ctx.restore();
+  }
+
+  function niceStep(raw) {
+    if (!(raw > 0)) { return 1; }
+    var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var n = raw / p;
+    var m = n <= 1 ? 1 : (n <= 2 ? 2 : (n <= 5 ? 5 : 10));
+    return m * p;
+  }
+  function yTicks(lo, hi, target) {
+    var step = niceStep((hi - lo) / (target || 4)), out = [], k, v;
+    for (k = Math.ceil(lo / step - 1e-9); k * step <= hi + 1e-9; k++) {
+      v = k * step;
+      out.push({ v: v, label: num(v, 2) });
+      if (out.length > 12) { break; }
+    }
+    if (!out.length) { out.push({ v: lo, label: num(lo, 2) }); }
+    return out;
+  }
+
+  function mkPanel(ctx, w, h, xMin, xMax, yMin, yMax, pad) {
+    pad = pad || {};
+    var L = pad.l || 46, R = pad.r || 10, T = pad.t || 12, B = pad.b || 26;
+    var x0 = L, x1 = w - R, y0 = h - B, y1 = T;
+    function X(v) { return x0 + (v - xMin) / (xMax - xMin) * (x1 - x0); }
+    function Y(v) { return y0 - (v - yMin) / (yMax - yMin) * (y0 - y1); }
+    var p = { ctx: ctx, x0: x0, x1: x1, y0: y0, y1: y1, X: X, Y: Y };
+    p.invX = function (px) { return xMin + (px - x0) / (x1 - x0) * (xMax - xMin); };
+    p.invY = function (py) { return yMin + (y0 - py) / (y0 - y1) * (yMax - yMin); };
+    p.frame = function () {
+      line(ctx, x0, y0, x1, y0, col('line'), 1);
+      line(ctx, x0, y0, x0, y1, col('line'), 1);
+    };
+    p.gridX = function (ticks) {
+      var i, t, x;
+      for (i = 0; i < ticks.length; i++) {
+        t = ticks[i];
+        x = X(t.v);
+        line(ctx, x, y0, x, y1, col('line'), 1);
+        label(ctx, t.label, x, y0 + 13, col('muted'), 11, 'center', 'middle');
+      }
+    };
+    p.gridY = function (ticks) {
+      var i, t, y;
+      for (i = 0; i < ticks.length; i++) {
+        t = ticks[i];
+        y = Y(t.v);
+        line(ctx, x0, y, x1, y, col('line'), 1);
+        label(ctx, t.label, x0 - 6, y, col('muted'), 11, 'right', 'middle');
+      }
+    };
+    p.curve = function (xs, ys, color, width, dash) {
+      var i, started = false;
+      ctx.save();
+      if (dash && ctx.setLineDash) { ctx.setLineDash(dash); }
+      ctx.beginPath();
+      if (ctx.rect && ctx.clip) {
+        ctx.rect(x0, y1, x1 - x0, y0 - y1);
+        ctx.clip();
+        ctx.beginPath();
+      }
+      for (i = 0; i < xs.length; i++) {
+        if (!isFinite(ys[i])) { started = false; continue; }
+        if (!started) { ctx.moveTo(X(xs[i]), Y(ys[i])); started = true; }
+        else { ctx.lineTo(X(xs[i]), Y(ys[i])); }
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width || 2;
+      ctx.stroke();
+      ctx.restore();
+    };
+    p.vline = function (xv, color, dash, width) {
+      var x = X(xv);
+      if (x < x0 - 1 || x > x1 + 1) { return; }
+      line(ctx, x, y0, x, y1, color, width || 1, dash);
+    };
+    p.hline = function (yv, color, dash, width) {
+      var y = Y(yv);
+      if (y < y1 - 1 || y > y0 + 1) { return; }
+      line(ctx, x0, y, x1, y, color, width || 1, dash);
+    };
+    p.band = function (xa, xb, color) {
+      var xA = clamp(X(xa), x0, x1), xB = clamp(X(xb), x0, x1);
+      if (ctx.fillRect) {
+        ctx.fillStyle = color;
+        ctx.fillRect(xA, y1, xB - xA, y0 - y1);
+      }
+    };
+    p.dot = function (xv, yv, color, r) {
+      var x = X(xv), y = Y(yv);
+      if (x < x0 - 2 || x > x1 + 2 || y < y1 - 2 || y > y0 + 2) { return; }
+      dot(ctx, x, y, r || 3.4, color);
+    };
+    p.ring = function (xv, yv, color, r) {
+      var x = X(xv), y = Y(yv);
+      if (x < x0 - 2 || x > x1 + 2 || y < y1 - 2 || y > y0 + 2) { return; }
+      ring(ctx, x, y, r || 3.2, color);
+    };
+    p.text = function (xv, yv, s, color, align, size) {
+      label(ctx, s, X(xv), Y(yv), color, size || 11, align || 'left', 'middle');
+    };
+    p.axisTitle = function (s, px, py, align) {
+      label(ctx, s, px, py, col('muted'), 11, align || 'left', 'middle');
+    };
+    return p;
+  }
+
+  /* ---------- 状态 ---------- */
+  var PRESETS = [
+    { label: '{1, 0, 1, 0}', vals: [1, 0, 1, 0], note: '序列长度 L = 4，只在 0 ≤ n ≤ 3 上有值；N = 4 时求和范围与 DFT 的定义式相同。它的谱 X = {2, 0, 2, 0}：周期为 2 的序列只有 k = 0 与 k = 2 两类成分。' },
+    { label: '{5, 0, −3, 4}', vals: [5, 0, -3, 4], note: '序列长度 L = 4。课件矩阵算例：X = {6, 8+j4, −2, 8−j4}，X[3] = X*[1]，X[0] 与 X[2] 取实值。' },
+    { label: '{1, 2, 3, 4}', vals: [1, 2, 3, 4], note: '序列长度 L = 4。课件第 2 步：X = {10, −2+j2, −2, −2−j2}，实序列的共轭对称一眼可见。' }
+  ];
+  var SEQ = PRESETS[0].vals.slice();
+  var IMAG = [0, 1, -1, 2];
+
+  var A = { N: 4, w: PI / 2, panel: null, drag: false };
+  var B = { N: 4, mode: 0 };
+  var D4 = [];
+  var CM = { view: 0, timer: null, pos: 0, cur: -1, lines: [], queue: [] };
+  var D = { Li: 1, Ni: 1, Lvals: [32, 64, 128, 256], Nvals: [32, 64, 128, 256, 512, 1024], fs: 8000, f1: 1000, f2: 1075 };
+  var E = { real: true, N: 4, sel: 1, panelMag: null, panelPh: null };
+  var F = { N: 4, n0: 1 };
+  var G = { chk: [false, false, false], sel: -1 };
+
+  var k, n, i, q;
+
+  (function buildD4() {
+    for (k = 0; k < 4; k++) {
+      D4.push([]);
+      for (n = 0; n < 4; n++) {
+        D4[k].push(W(4, k * n));
+      }
+    }
+  })();
+
+  /* ---------- ① DTFT ↔ DFT ---------- */
+  function renderA() {
+    var N = A.N;
+    var X = dft(SEQ, N);
+    var P = prep($('cv-a'), 260);
+    if (P) {
+      var ctx = P.ctx, w = P.w, h = P.h;
+      var xs = [], ys = [], v, maxM = 0, steps = 400, s;
+      for (s = 0; s <= steps; s++) {
+        v = cAbs(dtft(SEQ, s / steps * TAU));
+        if (v > maxM) { maxM = v; }
+        xs.push(s / steps * TAU);
+        ys.push(v);
+      }
+      maxM = Math.max(maxM * 1.14, 1);
+      var p = mkPanel(ctx, w, h, 0, TAU, 0, maxM, { b: 40, r: 18 });
+      A.panel = p;
+      var ticksA = (p.x1 - p.x0) < 330
+        ? [{ v: 0, label: '0' }, { v: PI, label: 'π' }, { v: TAU, label: '2π' }]
+        : [{ v: 0, label: '0' }, { v: PI / 2, label: 'π/2' }, { v: PI, label: 'π' },
+           { v: 3 * PI / 2, label: '3π/2' }, { v: TAU, label: '2π' }];
+      p.gridX(ticksA);
+      p.gridY(yTicks(0, maxM, 4));
+      p.frame();
+      for (var kk = 0; kk < N; kk++) {
+        p.vline(TAU * kk / N, col('line'), [3, 4], 1);
+      }
+      p.curve(xs, ys, col('accent2'), 2.2);
+      for (kk = 0; kk < N; kk++) {
+        var m = cAbs(X[kk]);
+        p.vline(TAU * kk / N, col('accent'), [4, 3], 1.3);
+        p.dot(TAU * kk / N, m, col('accent'), N > 8 ? 3 : 3.6);
+      }
+      for (kk = 0; kk < N; kk++) {
+        if (N > 8 && kk % 2) { continue; }
+        label(ctx, String(kk), p.X(TAU * kk / N), p.y0 + 28, col('accent'), 10.5, 'center', 'middle');
+      }
+      p.vline(A.w, col('muted'), [6, 4], 1.4);
+      var cur = cAbs(dtft(SEQ, A.w));
+      p.dot(A.w, cur, col('fg'), 4);
+      label(ctx, '|X(e^jω)|', p.x1, p.y1 + 10, col('muted'), 10.5, 'right', 'middle');
+    }
+    setText($('a-nv'), 'N = ' + N);
+    setText($('a-ro-n'), String(N));
+    setText($('a-ro-dw'), piTxt(TAU / N));
+    setText($('a-ro-w'), num(A.w / PI, 3) + 'π');
+    var kStar = Math.round(A.w / TAU * N);
+    if (kStar >= N) { kStar = 0; }
+    if (kStar < 0) { kStar = 0; }
+    var wk = TAU * kStar / N;
+    var magCur = cAbs(dtft(SEQ, A.w));
+    var magK = cAbs(X[kStar]);
+    setText($('a-ro-k'), 'k = ' + kStar + '（ω_k = ' + piTxt(wk) + '）');
+    setText($('a-ro-mag'), num(magCur, 3));
+    setText($('a-ro-samp'), num(magK, 3));
+    setText($('a-ro-diff'), num(magCur - magK, 3));
+
+    var wlist = [], cnt = Math.min(N, 8);
+    for (var j = 0; j < cnt; j++) { wlist.push(piTxt(TAU * j / N)); }
+    var calc = '<div><span class="lbl">N = ' + N + '：</span>频点 ω_k = ' + wlist.join('、') + (N > cnt ? '、…' : '') + '，共 ' + N + ' 个，间隔 ' + piTxt(TAU / N) + '。</div>';
+    calc += '<div><span class="lbl">取样：</span>X[k] = X(e<sup>jω_k</sup>)，图上 ' + N + ' 个红点的值就是这 ' + N + ' 个 X[k]。</div>';
+    calc += '<div><span class="lbl">当前 X：</span>' + fmtList(X) + '</div>';
+    if (N > SEQ.length) {
+      calc += '<div><span class="lbl">补零：</span>序列长度 L = ' + SEQ.length + '，N = ' + N + ' 时末尾补 ' + (N - SEQ.length) + ' 个零；求和仍只跑 n = 0 … ' + (SEQ.length - 1) + '，多出来的频点是同一条 DTFT 上的点。</div>';
+    }
+    setHTML($('a-calc'), calc);
+  }
+
+  function fmtList(X) {
+    var out = [], j;
+    for (j = 0; j < X.length; j++) { out.push(fmtC(X[j])); }
+    return '{' + out.join(', ') + '}';
+  }
+
+  /* ---------- ② 周期延拓 ---------- */
+  function renderB() {
+    var N = B.N, x = padTo(SEQ, N), i2, v, vmin = 0, vmax = 0;
+    function ext(nn) { return x[((nn % N) + N) % N]; }
+    for (i2 = -N; i2 < 2 * N; i2++) {
+      v = ext(i2);
+      if (v < vmin) { vmin = v; }
+      if (v > vmax) { vmax = v; }
+    }
+    var span = Math.max(vmax - vmin, 1);
+    var yLo = Math.min(0, vmin) - span * 0.12;
+    var yHi = Math.max(0, vmax) + span * 0.55;
+
+    var P = prep($('cv-b'), 350);
+    if (P) {
+      var ctx = P.ctx, w = P.w, h = P.h;
+      ctx.save();
+      var p1 = mkPanel(ctx, w, 205, -N - 0.6, 2 * N - 0.4, yLo, yHi, { b: 26 });
+      p1.band(-0.5, N - 0.5, col('chip'));
+      p1.gridX([]);
+      p1.frame();
+      p1.hline(0, col('line'), null, 1);
+      var faint = B.mode === 1;
+      for (i2 = -N; i2 < 2 * N; i2++) {
+        var main = (i2 >= 0 && i2 < N);
+        v = ext(i2);
+        var cc = main ? col('accent') : (faint ? col('muted') : col('accent2'));
+        if (B.mode === 2 && !main) {
+          p1.ring(i2, 0, col('muted'), 2.6);
+          line(ctx, p1.X(i2) - 3, p1.Y(0) - 3, p1.X(i2) + 3, p1.Y(0) + 3, col('muted'), 1);
+          line(ctx, p1.X(i2) - 3, p1.Y(0) + 3, p1.X(i2) + 3, p1.Y(0) - 3, col('muted'), 1);
+          continue;
+        }
+        line(ctx, p1.X(i2), p1.Y(0), p1.X(i2), p1.Y(v), cc, main ? 2 : 1.4);
+        dot(ctx, p1.X(i2), p1.Y(v), main ? 3.6 : 2.8, cc);
+        if (main && N <= 8) {
+          p1.text(i2, v + span * 0.12, num(v, 0), col('accent'), 'center', 10);
+        }
+      }
+      var t1 = [], tt;
+      for (tt = -N; tt < 2 * N; tt++) {
+        if (N > 4 && ((tt % 2) + 2) % 2) { continue; }
+        t1.push({ v: tt, label: String(tt) });
+      }
+      p1.gridX(t1);
+      var tA = '周期延拓：x̃[n] = x[n mod N]', tB = '主值区间 0 ≤ n ≤ N−1';
+      label(ctx, tA, p1.x0 + 2, p1.y1 + 10, col('muted'), 10.5, 'left', 'middle');
+      if (textW(ctx, tA, 10.5) + textW(ctx, tB, 10.5) + 64 < (p1.x1 - p1.x0)) {
+        label(ctx, tB, p1.x1 - 2, p1.y1 + 10, col('muted'), 10.5, 'right', 'middle');
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(0, 232);
+      var p2 = mkPanel(ctx, w, 118, -0.7, N - 0.3, yLo, yHi, { b: 24 });
+      p2.gridX([]);
+      p2.frame();
+      p2.hline(0, col('line'), null, 1);
+      for (i2 = 0; i2 < N; i2++) {
+        line(ctx, p2.X(i2), p2.Y(0), p2.X(i2), p2.Y(x[i2]), col('accent'), 2);
+        dot(ctx, p2.X(i2), p2.Y(x[i2]), 3.6, col('accent'));
+        if (N <= 8) {
+          p2.text(i2, x[i2] + span * 0.12, num(x[i2], 0), col('accent'), 'center', 10);
+        }
+        label(ctx, String(i2), p2.X(i2), p2.y0 + 12, col('muted'), 10.5, 'center', 'middle');
+      }
+      label(ctx, '取出的一个周期 = DFT 的输入 x[n]', p2.x0 + 2, p2.y1 + 10, col('muted'), 10.5, 'left', 'middle');
+      ctx.restore();
+    }
+
+    var X = dft(x, N);
+    var per = [];
+    for (i2 = -N; i2 < 2 * N && per.length < 12; i2++) { per.push(num(ext(i2), 0)); }
+    setText($('b-ro-state'), ['周期延拓', '取主值（只留 0 ≤ n ≤ N−1）', '不延拓（序列外取 0）'][B.mode]);
+    setText($('b-ro-per'), 'x̃ = {' + per.join(', ') + (per.length < 3 * N ? ', …' : '') + '}，周期 N = ' + N);
+    setText($('b-ro-xk'), fmtList(X));
+    setText($('b-ro-diff'), B.mode === 2
+      ? '序列外取 0：第 N 个样点及以后没有值，圆周移位时挤出右边的那一格回不到 0 号位，频域那 ' + N + ' 个点也不再是同一件事的两种写法。'
+      : '取主值后的 ' + N + ' 个值就是 DFT 的输入，DFS 系数 X̃[k] 与 X[k] 逐点相同（同一条式子、同一个求和范围）。');
+    setText($('cap-b'), B.mode === 2
+      ? '上格：序列外画成空心零（×），重复的样点不再接回 0 号位。下格：取出的一个周期。'
+      : '上格：周期序列，底色一段是主值区间 0 ≤ n ≤ N−1。下格：把这一段取出来，就是 DFT 的输入。');
+
+    var tail = B.mode === 2
+      ? '<div><span class="lbl">缺什么：</span>「一个域离散、另一个域周期」这条对偶律要求时域也周期；把外面当 0，就等于丢掉了周期延拓，圆周移位会掉样点。</div>'
+      : '<div><span class="lbl">关系：</span>x̃[n] 的 DFS 系数 X̃[k] = Σ<sub>n=0</sub><sup>N−1</sup> x̃[n]W<sub>N</sub><sup>kn</sup>，与 DFT 的 X[k] 是同一条式子；DFT 只是把这串系数取了一个周期。</div>';
+    tail += '<div><span class="lbl">N = 8 那档：</span>数据长度仍是 L = 4，末尾补 4 个零再按 8 延拓——补零不改变周期序列的周期，只改变一个周期里放几个样点。</div>';
+    setHTML($('b-calc'), tail);
+  }
+
+  /* ---------- ③ 矩阵 ---------- */
+  function buildMatrix() {
+    var html = '', kk, nn;
+    for (kk = 0; kk < 4; kk++) {
+      html += '<tr id="c-row-' + kk + '"><th>k = ' + kk + '</th>';
+      for (nn = 0; nn < 4; nn++) {
+        html += '<td id="c-m-' + kk + '-' + nn + '"></td>';
+      }
+      html += '<td class="res" id="c-x-' + kk + '">\u2014</td></tr>';
+    }
+    setHTML($('c-tbody'), html);
+  }
+
+  function renderCM() {
+    var kk, nn, el, ln, html;
+    for (kk = 0; kk < 4; kk++) {
+      for (nn = 0; nn < 4; nn++) {
+        el = $('c-m-' + kk + '-' + nn);
+        setText(el, CM.view ? (num(D4[kk][nn][0], 0) + ' / ' + num(D4[kk][nn][1], 0)) : fmtC(D4[kk][nn]));
+        setClass(el, CM.cur === kk ? 'on' : '');
+      }
+      setClass($('c-row-' + kk), CM.cur === kk ? 'on' : '');
+    }
+    for (kk = 0; kk < 4; kk++) {
+      ln = CM.lines[kk];
+      el = $('c-x-' + kk);
+      if (ln && ln.sum !== null) { setText(el, fmtC(ln.sum)); }
+      else { setText(el, '\u2014'); }
+    }
+    html = '';
+    for (kk = 0; kk < 4; kk++) {
+      ln = CM.lines[kk];
+      if (!ln || (!ln.terms.length && ln.sum === null)) { continue; }
+      var parts = [];
+      for (var t = 0; t < ln.terms.length; t++) {
+        var nn2 = ln.terms[t];
+        parts.push(paren(num(SEQ[nn2], 2)) + '\u00b7' + paren(fmtC(D4[kk][nn2])));
+      }
+      html += '<div><span class="lbl">X[' + kk + '] = </span>' + parts.join(' + ')
+        + (ln.sum !== null ? ' = <b>' + fmtC(ln.sum) + '</b>' : ' \u2026') + '</div>';
+    }
+    if (!html) {
+      html = '<span class="lbl">点「逐行点乘」：第 0 行 × 序列 → 四项相加 → X[0]，四行逐个算完。</span>';
+    }
+    setHTML($('c-calc'), html);
+  }
+
+  function cSum(terms, kk) {
+    var s = [0, 0], t;
+    for (t = 0; t < terms.length; t++) {
+      s = cAdd(s, cMul([SEQ[terms[t]], 0], D4[kk][terms[t]]));
+    }
+    return s;
+  }
+
+  function cStart() {
+    if (CM.timer) { clearTimeout(CM.timer); CM.timer = null; }
+    CM.pos = 0; CM.cur = -1; CM.queue = []; CM.lines = [];
+    var kk, nn;
+    for (kk = 0; kk < 4; kk++) { CM.lines.push({ k: kk, terms: [], sum: null }); }
+    for (kk = 0; kk < 4; kk++) {
+      for (nn = 0; nn < 4; nn++) { CM.queue.push({ k: kk, n: nn }); }
+      CM.queue.push({ k: kk, sum: true });
+    }
+    renderCM();
+    CM.timer = setTimeout(cStep, 140);
+  }
+
+  function cStep() {
+    CM.timer = null;
+    if (CM.pos >= CM.queue.length) { CM.cur = -1; renderCM(); return; }
+    var st = CM.queue[CM.pos++];
+    var ln = CM.lines[st.k];
+    CM.cur = st.k;
+    if (st.sum) { ln.sum = cSum(ln.terms, st.k); }
+    else { ln.terms.push(st.n); }
+    renderCM();
+    CM.timer = setTimeout(cStep, 300);
+  }
+
+  function cReset() {
+    if (CM.timer) { clearTimeout(CM.timer); CM.timer = null; }
+    CM.pos = 0; CM.cur = -1; CM.queue = []; CM.lines = [];
+    var kk;
+    for (kk = 0; kk < 4; kk++) { CM.lines.push({ k: kk, terms: [], sum: null }); }
+    renderCM();
+  }
+
+  /* ---------- ④ 补零 ---------- */
+  function renderD() {
+    var L = D.Lvals[D.Li], N = D.Nvals[D.Ni], fs = D.fs;
+    if (N < L) {
+      for (var j = 0; j < D.Nvals.length; j++) {
+        if (D.Nvals[j] >= L) { D.Ni = j; break; }
+      }
+      N = D.Nvals[D.Ni];
+      setVal($('in-d-n'), String(D.Ni));
+    }
+    var data = [], n2;
+    for (n2 = 0; n2 < L; n2++) {
+      data.push(Math.cos(TAU * D.f1 * n2 / fs) + Math.cos(TAU * D.f2 * n2 / fs));
+    }
+    var fLo = 600, fHi = 1600, M = 460, env = [], envMax = 0, j2, f, re, im, a;
+    for (j2 = 0; j2 <= M; j2++) {
+      f = fLo + (fHi - fLo) * j2 / M;
+      re = 0; im = 0;
+      for (n2 = 0; n2 < L; n2++) {
+        a = TAU * f * n2 / fs;
+        re += data[n2] * Math.cos(a);
+        im -= data[n2] * Math.sin(a);
+      }
+      var mag = Math.sqrt(re * re + im * im) / L;
+      if (mag > envMax) { envMax = mag; }
+      env.push(mag);
+    }
+    var kLo = Math.max(0, Math.ceil(fLo * N / fs));
+    var kHi = Math.floor(fHi * N / fs);
+    var stems = [], k2;
+    for (k2 = kLo; k2 <= kHi; k2++) {
+      re = 0; im = 0;
+      for (n2 = 0; n2 < L; n2++) {
+        a = TAU * k2 * n2 / N;
+        re += data[n2] * Math.cos(a);
+        im -= data[n2] * Math.sin(a);
+      }
+      stems.push({ k: k2, f: k2 * fs / N, m: Math.sqrt(re * re + im * im) / L });
+    }
+    var ymax = Math.max(envMax * 1.18, 0.05);
+
+    var P = prep($('cv-d'), 270);
+    if (P) {
+      var ctx = P.ctx, w = P.w, h = P.h;
+      var p = mkPanel(ctx, w, h, fLo, fHi, 0, ymax, { l: 52, r: 26, b: 30 });
+      var ticks = [], fv;
+      for (fv = fLo; fv <= fHi + 1; fv += 200) { ticks.push({ v: fv, label: String(fv) }); }
+      p.gridX(ticks);
+      p.gridY(yTicks(0, ymax, 4));
+      p.frame();
+      var xs = [], ys = [], q2;
+      for (q2 = 0; q2 <= M; q2++) { xs.push(fLo + (fHi - fLo) * q2 / M); ys.push(env[q2]); }
+      p.curve(xs, ys, col('accent2'), 2, [6, 4]);
+      for (q2 = 0; q2 < stems.length; q2++) {
+        var s = stems[q2];
+        line(ctx, p.X(s.f), p.Y(0), p.X(s.f), p.Y(s.m), col('accent'), 1.4);
+        dot(ctx, p.X(s.f), p.Y(s.m), stems.length > 40 ? 1.9 : 2.6, col('accent'));
+      }
+      p.vline(D.f1, col('muted'), [2, 3], 1);
+      p.vline(D.f2, col('muted'), [2, 3], 1);
+      p.vline(D.f1 - fs / L, col('warn'), [5, 4], 1.1);
+      p.vline(D.f1 + fs / L, col('warn'), [5, 4], 1.1);
+      label(ctx, 'f₁', p.X(D.f1) - 4, p.y1 + 10, col('muted'), 10.5, 'right', 'middle');
+      label(ctx, 'f₂', p.X(D.f2) + 4, p.y1 + 10, col('muted'), 10.5, 'left', 'middle');
+      label(ctx, 'Hz', p.x1, p.y1 + 10, col('muted'), 10, 'right', 'middle');
+      p.axisTitle('|X| / L', p.x0 + 2, p.y1 + 10);
+
+    }
+
+    var df = fs / N, res = fs / L, lobe = 2 * fs / L, sep = D.f2 - D.f1;
+    setText($('d-lv'), 'L = ' + L);
+    setText($('d-nv'), 'N = ' + N);
+    setText($('d-ro-df'), num(df, df < 100 ? 1 : 0) + ' Hz');
+    setText($('d-ro-res'), num(res, 1) + ' Hz');
+    setText($('d-ro-lobe'), num(lobe, 1) + ' Hz');
+    setText($('d-ro-num'), 'N = ' + N + '（0–2 kHz 内 ' + stems.length + ' 根）');
+    var resolved = sep >= res;
+    setText($('d-verdict'), (resolved
+      ? '两个成分相差 ' + sep + ' Hz ≥ 分辨率 ' + num(res, 1) + ' Hz：分得开。'
+      : '两个成分相差 ' + sep + ' Hz < 分辨率 ' + num(res, 1) + ' Hz：分不开，包络上只有一个鼓包。')
+      + (N > L ? '这一档 N = ' + N + ' > L = ' + L + '，谱线是补零补出来的，条数变多、包络不变。' : ''));
+    setClass($('d-verdict'), 'verdict ' + (resolved ? 'ok' : 'warn'));
+    var calc = '<div><span class="lbl">谱线间隔：</span>f_s/N = ' + fs + '/' + N + ' = ' + num(df, 1) + ' Hz（补零把它变小）。</div>';
+    calc += '<div><span class="lbl">频率分辨率：</span>f_s/L = ' + fs + '/' + L + ' = ' + num(res, 1) + ' Hz（由数据长度 L 定，补零不动它）。</div>';
+    calc += '<div><span class="lbl">主瓣零点到零点：</span>2f_s/L = ' + num(lobe, 1) + ' Hz（图上两条红色虚线之间）。</div>';
+    if (N > L) {
+      calc += '<div><span class="lbl">这一档：</span>L = ' + L + ' 个数据样点，末尾补 ' + (N - L) + ' 个零后做 ' + N + ' 点 DFT；谱线根数 = N = ' + N + '，但可分辨间隔仍是 ' + num(res, 1) + ' Hz。</div>';
+    }
+    setHTML($('d-calc'), calc);
+  }
+
+  /* ---------- ⑤ 共轭对称 ---------- */
+  function eSeq() {
+    var out = [], q;
+    for (q = 0; q < E.N; q++) {
+      var re = q < SEQ.length ? SEQ[q] : 0;
+      var im = 0;
+      if (!E.real && q < IMAG.length) { im = IMAG[q]; }
+      out.push([re, im]);
+    }
+    return out;
+  }
+
+  function renderE() {
+    var N = E.N, xs = eSeq(), X = dftC(xs, N);
+    var pair = ((N - E.sel) % N + N) % N;
+    var P = prep($('cv-e-mag'), 210);
+    if (P) {
+      var ctx = P.ctx, w = P.w, h = P.h;
+      var maxV = 0.001, q;
+      for (q = 0; q < N; q++) { if (cAbs(X[q]) > maxV) { maxV = cAbs(X[q]); } }
+      maxV *= 1.2;
+      var ticks = [], q2;
+      for (q2 = 0; q2 < N; q2++) { ticks.push({ v: q2, label: String(q2) }); }
+      var p = mkPanel(ctx, w, h, -0.7, N - 0.3, 0, maxV, { l: 46, b: 40 });
+      E.panelMag = p;
+      p.gridX(ticks);
+      p.gridY(yTicks(0, maxV, 3));
+      p.frame();
+      for (q = 0; q < N; q++) {
+        var on2 = (q === E.sel || q === pair);
+        var ph = cAbs(X[q]);
+        var cc = on2 ? col('accent') : col('muted');
+        line(ctx, p.X(q), p.Y(0), p.X(q), p.Y(ph), cc, on2 ? 2.4 : 1.3);
+        if (on2) { dot(ctx, p.X(q), p.Y(ph), 4, cc); }
+        else { dot(ctx, p.X(q), p.Y(ph), 2.6, cc); }
+      }
+      p.axisTitle('|X[k]|', p.x0 + 2, p.y1 + 10);
+      var mid = (E.sel + pair) / 2;
+      label(ctx, 'k=' + E.sel, p.X(E.sel), p.y1 + 11, col('accent'), 10, 'center', 'middle');
+      label(ctx, 'N−k=' + pair, p.X(pair), p.y1 + 11, col('accent'), 10, 'center', 'middle');
+      if (E.sel !== pair) {
+        p.vline(mid, col('line'), [2, 4], 1);
+      }
+    }
+
+    var P2 = prep($('cv-e-ph'), 200);
+    if (P2) {
+      var ctx2 = P2.ctx, w2 = P2.w, h2 = P2.h;
+      var p2 = mkPanel(ctx2, w2, h2, -0.7, N - 0.3, -190, 190, { l: 46, b: 40 });
+      E.panelPh = p2;
+      var ticks2 = [], t2;
+      for (t2 = 0; t2 < N; t2++) { ticks2.push({ v: t2, label: String(t2) }); }
+      p2.gridX(ticks2);
+      p2.gridY([{ v: -180, label: MIN + '180' }, { v: -90, label: MIN + '90' }, { v: 0, label: '0' }, { v: 90, label: '90' }, { v: 180, label: '180' }]);
+      p2.frame();
+      p2.hline(0, col('line'), null, 1);
+      for (var q3 = 0; q3 < N; q3++) {
+        var on3 = (q3 === E.sel || q3 === pair);
+        var cc2 = on3 ? col('accent') : col('muted');
+        var m3 = cAbs(X[q3]);
+        var dg = m3 < 1e-9 ? 0 : argDeg(X[q3]);
+        if (m3 < 1e-9) {
+          p2.ring(q3, 0, col('muted'), 2.8);
+        } else {
+          line(ctx2, p2.X(q3), p2.Y(0), p2.X(q3), p2.Y(dg), cc2, on3 ? 2.4 : 1.3);
+          if (on3) { dot(ctx2, p2.X(q3), p2.Y(dg), 4, cc2); }
+          else { dot(ctx2, p2.X(q3), p2.Y(dg), 2.6, cc2); }
+        }
+      }
+      p2.axisTitle('arg X[k]（度）', p2.x0 + 2, p2.y1 + 10);
+    }
+
+    var Xk = X[E.sel], Xp = X[pair], Xc = cConj(Xk);
+    var same = cAbs([Xp[0] - Xc[0], Xp[1] - Xc[1]]) < 1e-9;
+    setText($('e-ro-k'), String(E.sel));
+    setText($('e-ro-p'), String(pair));
+    setText($('e-ro-xk'), fmtC(Xk));
+    setText($('e-ro-xn'), fmtC(Xp));
+    setText($('e-ro-xc'), fmtC(Xc));
+    setText($('e-ro-ok'), same ? '成立：X[N−k] = X*[k]' : '不成立：X[N−k] ≠ X*[k]');
+    setClass($('e-ro-ok'), 'v ' + (same ? 'ok' : 'warn'));
+
+    var rows = '', q4;
+    for (q4 = 0; q4 < N; q4++) {
+      var on4 = (q4 === E.sel || q4 === pair);
+      rows += '<tr' + (on4 ? ' class="on"' : '') + '><td>' + q4 + '</td><td>' + num(X[q4][0], 2)
+        + '</td><td>' + num(X[q4][1], 2) + '</td><td>' + num(cAbs(X[q4]), 2)
+        + '</td><td>' + (cAbs(X[q4]) < 1e-9 ? '\u2014' : num(argDeg(X[q4]), 1) + '\u00b0') + '</td></tr>';
+    }
+    setHTML($('e-tbody'), rows);
+
+    var txt = '<div><span class="lbl">当前：</span>' + (E.real ? '实序列' : '复序列') + '，N = ' + N + '，x = {' + xs.map(function (v) { return fmtC(v); }).join(', ') + '}。</div>';
+    if (E.real) {
+      txt += '<div><span class="lbl">配对：</span>X[' + pair + '] = ' + fmtC(Xp) + '，X*[' + E.sel + '] = ' + fmtC(Xc) + '，实部相同、虚部反号；|X| 关于 k = 0 对称，相位反号。</div>';
+      txt += '<div><span class="lbl">自配自：</span>k = 0' + (N % 2 === 0 ? ' 与 k = N/2 = ' + (N / 2) : '') + ' 这两点自己配自己，必取实值。</div>';
+    } else {
+      txt += '<div><span class="lbl">配对失效：</span>复序列一般不满足 X[N−k] = X*[k]。课件表里那条是「x*[n] 的 DFT 是 X*[⟨−k⟩_N]」——配对要先把序列取共轭，序号的取模方向也反过来。</div>';
+    }
+    txt += '<div><span class="lbl">读法：</span>幅度谱一半是冗余的；卷面上给 X[0]、X[1]、X[2] 求 X[3] 时，先确认序列是实的，再取共轭。</div>';
+    setHTML($('e-calc'), txt);
+  }
+
+  /* ---------- ⑥ 圆周移位 ---------- */
+  function renderF() {
+    var N = F.N, xs = padTo(SEQ, N), X = dft(xs, N), q;
+    if (F.n0 > N - 1) { F.n0 = N - 1; }
+    var Y = [], y = [];
+    for (q = 0; q < N; q++) {
+      Y.push(cMul(W(N, q * F.n0), X[q]));
+      y.push(xs[((q - F.n0) % N + N) % N]);
+    }
+    var Y2 = dft(y, N), maxDiff = 0;
+    for (q = 0; q < N; q++) {
+      var dd = cAbs([Y[q][0] - Y2[q][0], Y[q][1] - Y2[q][1]]);
+      if (dd > maxDiff) { maxDiff = dd; }
+    }
+    var vmin = 0, vmax = 0;
+    for (q = 0; q < N; q++) {
+      if (xs[q] < vmin) { vmin = xs[q]; }
+      if (xs[q] > vmax) { vmax = xs[q]; }
+    }
+    var span = Math.max(vmax - vmin, 1);
+    var yLo = Math.min(0, vmin) - span * 0.2;
+    var yHi = Math.max(0, vmax) + span * 0.5;
+
+    var P = prep($('cv-f-time'), 165);
+    if (P) {
+      var ctx = P.ctx, w = P.w, h = P.h;
+      var p = mkPanel(ctx, w, h, -0.7, N - 0.3, yLo, yHi, { b: 28 });
+      p.gridX([]);
+      p.frame();
+      p.hline(0, col('line'), null, 1);
+      for (q = 0; q < N; q++) {
+        line(ctx, p.X(q), p.Y(0), p.X(q), p.Y(xs[q]), col('muted'), 1.2, [3, 3]);
+        p.ring(q, xs[q], col('muted'), 2.6);
+      }
+      for (q = 0; q < N; q++) {
+        line(ctx, p.X(q), p.Y(0), p.X(q), p.Y(y[q]), col('accent'), 2.2);
+        dot(ctx, p.X(q), p.Y(y[q]), 3.6, col('accent'));
+        if (N <= 8) {
+          p.text(q, y[q] + span * 0.14, num(y[q], 0), col('accent'), 'center', 10);
+        }
+        label(ctx, String(q), p.X(q), p.y0 + 12, col('muted'), 10.5, 'center', 'middle');
+      }
+      p.axisTitle('y[n] = x[(n−n₀) mod N]', p.x0 + 2, p.y1 + 10);
+    }
+
+    var maxV = 0.001, mags = [], args = [];
+    for (q = 0; q < N; q++) {
+      var mv = cAbs(X[q]);
+      if (mv > maxV) { maxV = mv; }
+      mags.push(mv);
+      args.push(mv < 1e-9 ? 0 : argDeg(X[q]));
+    }
+    var mv2 = 0;
+    for (q = 0; q < N; q++) { if (cAbs(Y[q]) > mv2) { mv2 = cAbs(Y[q]); } }
+    maxV = Math.max(maxV, mv2) * 1.18;
+
+    var P2 = prep($('cv-f-mag'), 175);
+    if (P2) {
+      var ctx2 = P2.ctx, w2 = P2.w, h2 = P2.h;
+      var ticks = [], q2;
+      for (q2 = 0; q2 < N; q2++) { ticks.push({ v: q2, label: String(q2) }); }
+      var p2 = mkPanel(ctx2, w2, h2, -0.7, N - 0.3, 0, maxV, { b: 38 });
+      p2.gridX(ticks);
+      p2.gridY(yTicks(0, maxV, 3));
+      p2.frame();
+      for (q = 0; q < N; q++) {
+        line(ctx2, p2.X(q), p2.Y(0), p2.X(q), p2.Y(cAbs(X[q])), col('muted'), 1.2, [3, 3]);
+        p2.ring(q, cAbs(X[q]), col('muted'), 2.6);
+      }
+      for (q = 0; q < N; q++) {
+        line(ctx2, p2.X(q), p2.Y(0), p2.X(q), p2.Y(cAbs(Y[q])), col('accent'), 2);
+        dot(ctx2, p2.X(q), p2.Y(cAbs(Y[q])), 3.4, col('accent'));
+      }
+      p2.axisTitle('|X[k]| 空心 / |Y[k]| 实心', p2.x0 + 2, p2.y1 + 10);
+    }
+
+    var P3 = prep($('cv-f-ph'), 190);
+    if (P3) {
+      var ctx3 = P3.ctx, w3 = P3.w, h3 = P3.h;
+      var p3 = mkPanel(ctx3, w3, h3, -0.7, N - 0.3, -190, 190, { b: 38 });
+      var ticks3 = [], q3;
+      for (q3 = 0; q3 < N; q3++) { ticks3.push({ v: q3, label: String(q3) }); }
+      p3.gridX(ticks3);
+      p3.gridY([{ v: -180, label: MIN + '180' }, { v: -90, label: MIN + '90' }, { v: 0, label: '0' }, { v: 90, label: '90' }, { v: 180, label: '180' }]);
+      p3.frame();
+      p3.hline(0, col('line'), null, 1);
+      for (q = 0; q < N; q++) {
+        if (mags[q] < 1e-9) { continue; }
+        line(ctx3, p3.X(q), p3.Y(0), p3.X(q), p3.Y(args[q]), col('muted'), 1.2, [3, 3]);
+        p3.ring(q, args[q], col('muted'), 2.6);
+      }
+      for (q = 0; q < N; q++) {
+        var yv = cAbs(Y[q]) < 1e-9 ? 0 : argDeg(Y[q]);
+        var pred = args[q] - 360 * q * F.n0 / N;
+        while (pred > 180) { pred -= 360; }
+        while (pred <= -180) { pred += 360; }
+        line(ctx3, p3.X(q), p3.Y(0), p3.X(q), p3.Y(yv), col('accent'), 2);
+        dot(ctx3, p3.X(q), p3.Y(yv), 3.4, col('accent'));
+        if (mags[q] >= 1e-9) { ring(ctx3, p3.X(q), p3.Y(pred), 5.2, col('accent2'), 1.2); }
+      }
+      p3.axisTitle('arg：空心 X · 实心 Y · 圈为预测', p3.x0 + 2, p3.y1 + 10);
+    }
+
+    var rows = '';
+    for (q = 0; q < N; q++) {
+      var yv2 = cAbs(Y[q]) < 1e-9 ? 0 : argDeg(Y[q]);
+      var xv2 = cAbs(X[q]) < 1e-9 ? 0 : argDeg(X[q]);
+      var d1 = yv2 - xv2;
+      while (d1 > 180) { d1 -= 360; }
+      while (d1 <= -180) { d1 += 360; }
+      var predicted = -360 * q * F.n0 / N;
+      while (predicted > 180) { predicted -= 360; }
+      while (predicted <= -180) { predicted += 360; }
+      var zero = cAbs(X[q]) < 1e-9;
+      rows += '<tr><td>' + q + '</td><td>' + num(cAbs(X[q]), 2) + '</td><td>'
+        + (zero ? '\u2014' : degTxt(xv2 * PI / 180)) + '</td><td>'
+        + num(cAbs(Y[q]), 2) + '</td><td>' + (cAbs(Y[q]) < 1e-9 ? '\u2014' : degTxt(yv2 * PI / 180))
+        + '</td><td>' + (zero ? '\u2014' : degTxt(d1 * PI / 180)) + '</td><td>' + degTxt(predicted * PI / 180) + '</td></tr>';
+    }
+    setHTML($('f-tbody'), rows);
+
+    setText($('f-n0v'), 'n₀ = ' + F.n0);
+    setText($('f-ro-y1'), fmtC(Y[1 % N]));
+    setText($('f-ro-ok'), '一致（最大差 ' + num(maxDiff, 3) + '）');
+    setText($('cap-f-time'), '空心：原序列 x[n]；实心：圆周右移 n₀ = ' + F.n0 + ' 位后的 y[n]。挤出右边的一格从 0 号位接回来。');
+    var calc = '<div><span class="lbl">性质：</span>DFT{x[⟨n−n₀⟩_N]}[k] = W<sub>N</sub><sup>kn₀</sup>X[k]；时域圆周移 n₀ 位 = 频域每个频点乘单位圆上的一个相位。</div>';
+    calc += '<div><span class="lbl">当前：</span>N = ' + N + '，n₀ = ' + F.n0 + '，X = ' + fmtList(X) + '。</div>';
+    calc += '<div><span class="lbl">Y = </span>' + fmtList(Y) + '；按定义直接算 y[n] 的 DFT，最大差 ' + num(maxDiff, 6) + '。</div>';
+    calc += '<div><span class="lbl">读法：</span>|Y[k]| = |X[k]|（幅度谱不变）；相位加 −2πkn₀/N，k 越大加得越多——一条过原点的直线。</div>';
+    setHTML($('f-calc'), calc);
+  }
+
+  /* ---------- ⑦ 清单与小选择 ---------- */
+  function renderG() {
+    var done = 0, q;
+    for (q = 0; q < 3; q++) { if (G.chk[q]) { done++; } }
+    for (q = 0; q < 3; q++) {
+      var row = $('g-chk-' + q);
+      if (row) { row.className = G.chk[q] ? 'chk done' : 'chk'; }
+      setPressed($('g-opt-' + q), G.sel === q);
+    }
+    setText($('g-prog'), done + ' / 3');
+    var txts = [
+      '顺序最稳：D<sub>4</sub> 写出来，行数、列数、每行对应哪个 k 一次摆清楚，逐行点乘不会漏行。课件把这步排在第一。',
+      '先算 X[0] 与 X[2]：这两点必为实数（实序列时），先拿两个整数兜底；但只算这两点还写不出 X[1] 与 X[3]，还是要回到矩阵。',
+      '先按对称性写 X[3] = X*[1]：省一次点乘，前提是序列确实是实的；题目里序列一带 j，这一步就写错。'
+    ];
+    if (G.sel < 0) {
+      setHTML($('g-calc'), '<span class="lbl">三种起手式都能把题做完，差别在「先兜底」还是「先省事」。课件把「写矩阵」排第一步。</span>');
+    } else {
+      setHTML($('g-calc'), '<span class="lbl">你选的是：</span>' + ['先写矩阵', '先算 X[0] 与 X[2]', '先按对称性写 X[3]'][G.sel] + '。<br>' + txts[G.sel]);
+    }
+  }
+
+  /* ---------- 事件 ---------- */
+  function setSeq(idx) {
+    SEQ = PRESETS[idx].vals.slice();
+    for (var q = 0; q < PRESETS.length; q++) {
+      setPressed($('a-preset-' + q), q === idx);
+    }
+    setText($('a-note'), PRESETS[idx].note);
+    if (E.sel > SEQ.length - 1) { E.sel = 0; }
+    cReset();
+    renderA();
+    renderB();
+    renderE();
+    renderF();
+  }
+
+  function pxOf(ev, cv) {
+    var r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : { left: 0, top: 0, width: 640, height: 300 };
+    var x = ev.clientX;
+    if (x === undefined || x === null) {
+      if (ev.touches && ev.touches[0]) { x = ev.touches[0].clientX; }
+      else if (ev.changedTouches && ev.changedTouches[0]) { x = ev.changedTouches[0].clientX; }
+      else { x = 0; }
+    }
+    return (x - (r.left || 0));
+  }
+
+  function bindA() {
+    for (var q = 0; q < PRESETS.length; q++) {
+      (function (idx) {
+        on($('a-preset-' + idx), 'click', function () { setSeq(idx); });
+      })(q);
+    }
+    var sl = $('in-a-n');
+    on(sl, 'input', function () {
+      var idx = parseInt(sl.value, 10);
+      if (isNaN(idx)) { idx = 0; }
+      A.N = [4, 8, 16][clamp(idx, 0, 2)];
+      renderA();
+    });
+    var cv = $('cv-a');
+    function moveTo(ev) {
+      if (!A.panel) { return; }
+      A.w = clamp(A.panel.invX(pxOf(ev, cv)), 0, TAU);
+      if (ev && ev.preventDefault) { ev.preventDefault(); }
+      renderA();
+    }
+    on(cv, 'mousedown', function (ev) { A.drag = true; moveTo(ev); });
+    on(cv, 'mousemove', function (ev) { if (A.drag) { moveTo(ev); } });
+    on(cv, 'touchstart', function (ev) { A.drag = true; moveTo(ev); });
+    on(cv, 'touchmove', function (ev) { if (A.drag) { moveTo(ev); } });
+    on(window, 'mouseup', function () { A.drag = false; });
+    on(cv, 'touchend', function () { A.drag = false; });
+  }
+
+  function bindB() {
+    for (var q = 0; q < 3; q++) {
+      (function (idx) {
+        on($('b-mode-' + idx), 'click', function () {
+          B.mode = idx;
+          for (var j = 0; j < 3; j++) { setPressed($('b-mode-' + j), j === idx); }
+          renderB();
+        });
+      })(q);
+    }
+    for (q = 0; q < 2; q++) {
+      (function (idx) {
+        on($('b-n-' + idx), 'click', function () {
+          B.N = idx ? 8 : 4;
+          setPressed($('b-n-0'), idx === 0);
+          setPressed($('b-n-1'), idx === 1);
+          renderB();
+        });
+      })(q);
+    }
+  }
+
+  function bindC() {
+    for (var q = 0; q < 2; q++) {
+      (function (idx) {
+        on($('c-view-' + idx), 'click', function () {
+          CM.view = idx;
+          setPressed($('c-view-0'), idx === 0);
+          setPressed($('c-view-1'), idx === 1);
+          renderCM();
+        });
+      })(q);
+    }
+    on($('c-run'), 'click', function () { cStart(); });
+    on($('c-reset'), 'click', function () { cReset(); });
+  }
+
+  function dSync() {
+    setVal($('in-d-l'), String(D.Li));
+    setVal($('in-d-n'), String(D.Ni));
+  }
+
+  function bindD() {
+    var sl = $('in-d-l');
+    on(sl, 'input', function () {
+      var idx = parseInt(sl.value, 10);
+      if (isNaN(idx)) { idx = 0; }
+      D.Li = clamp(idx, 0, D.Lvals.length - 1);
+      if (D.Nvals[D.Ni] < D.Lvals[D.Li]) {
+        for (var j = 0; j < D.Nvals.length; j++) {
+          if (D.Nvals[j] >= D.Lvals[D.Li]) { D.Ni = j; break; }
+        }
+      }
+      dSync();
+      renderD();
+    });
+    var sn = $('in-d-n');
+    on(sn, 'input', function () {
+      var idx = parseInt(sn.value, 10);
+      if (isNaN(idx)) { idx = 0; }
+      D.Ni = clamp(idx, 0, D.Nvals.length - 1);
+      var guard = 0;
+      while (D.Ni < D.Nvals.length - 1 && D.Nvals[D.Ni] < D.Lvals[D.Li] && guard < 10) {
+        D.Ni++; guard++;
+      }
+      dSync();
+      renderD();
+    });
+    on($('d-pre-0'), 'click', function () { D.Li = 1; D.Ni = 1; dSync(); renderD(); });
+    on($('d-pre-1'), 'click', function () { D.Li = 1; D.Ni = 4; dSync(); renderD(); });
+    on($('d-pre-2'), 'click', function () { D.Li = 2; D.Ni = 2; dSync(); renderD(); });
+  }
+
+  function bindE() {
+    on($('e-real'), 'click', function () {
+      E.real = true;
+      setPressed($('e-real'), true);
+      setPressed($('e-cplx'), false);
+      renderE();
+    });
+    on($('e-cplx'), 'click', function () {
+      E.real = false;
+      setPressed($('e-real'), false);
+      setPressed($('e-cplx'), true);
+      renderE();
+    });
+    on($('e-n4'), 'click', function () {
+      E.N = 4; E.sel = Math.min(E.sel, 3);
+      setPressed($('e-n4'), true);
+      setPressed($('e-n8'), false);
+      renderE();
+    });
+    on($('e-n8'), 'click', function () {
+      E.N = 8; E.sel = Math.min(E.sel, 7);
+      setPressed($('e-n4'), false);
+      setPressed($('e-n8'), true);
+      renderE();
+    });
+    var cvm = $('cv-e-mag');
+    on(cvm, 'click', function (ev) {
+      if (!E.panelMag) { return; }
+      var q = Math.round(E.panelMag.invX(pxOf(ev, cvm)));
+      E.sel = clamp(q, 0, E.N - 1);
+      renderE();
+    });
+    var cvp = $('cv-e-ph');
+    on(cvp, 'click', function (ev) {
+      if (!E.panelPh) { return; }
+      var q = Math.round(E.panelPh.invX(pxOf(ev, cvp)));
+      E.sel = clamp(q, 0, E.N - 1);
+      renderE();
+    });
+  }
+
+  function fSync() {
+    var sl = $('in-f-n0');
+    if (sl && sl.setAttribute) { sl.setAttribute('max', String(F.N - 1)); }
+    setVal(sl, String(F.n0));
+  }
+
+  function bindF() {
+    var sl = $('in-f-n0');
+    on(sl, 'input', function () {
+      var v = parseInt(sl.value, 10);
+      if (isNaN(v)) { v = 0; }
+      F.n0 = clamp(v, 0, F.N - 1);
+      renderF();
+    });
+    on($('f-n4'), 'click', function () {
+      F.N = 4; F.n0 = Math.min(F.n0, 3);
+      setPressed($('f-n4'), true);
+      setPressed($('f-n8'), false);
+      fSync();
+      renderF();
+    });
+    on($('f-n8'), 'click', function () {
+      F.N = 8; F.n0 = Math.min(F.n0, 7);
+      setPressed($('f-n4'), false);
+      setPressed($('f-n8'), true);
+      fSync();
+      renderF();
+    });
+    on($('f-pre'), 'click', function () {
+      setSeq(2);
+      F.N = 4; F.n0 = 1;
+      setPressed($('f-n4'), true);
+      setPressed($('f-n8'), false);
+      fSync();
+      renderF();
+    });
+  }
+
+  function bindG() {
+    for (var q = 0; q < 3; q++) {
+      (function (idx) {
+        var box = $('g-box-' + idx);
+        on(box, 'change', function () {
+          G.chk[idx] = !!box.checked;
+          renderG();
+        });
+      })(q);
+      (function (idx) {
+        on($('g-opt-' + idx), 'click', function () {
+          G.sel = idx;
+          renderG();
+        });
+      })(q);
+    }
+    on($('g-reset'), 'click', function () {
+      for (var j = 0; j < 3; j++) {
+        G.chk[j] = false;
+        var el = $('g-box-' + j);
+        if (el) { el.checked = false; }
+      }
+      renderG();
+    });
+  }
+
+  function drawAll() {
+    renderA();
+    renderB();
+    renderCM();
+    renderD();
+    renderE();
+    renderF();
+    renderG();
+  }
+
+  function boot() {
+    refreshColors();
+    buildMatrix();
+    bindA();
+    bindB();
+    bindC();
+    bindD();
+    bindE();
+    bindF();
+    bindG();
+    setSeq(0);
+    fSync();
+    dSync();
+    renderCM();
+    renderD();
+    renderF();
+    renderG();
+
+    if (typeof window !== 'undefined') {
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) { clearTimeout(rt); }
+        rt = setTimeout(function () { refreshColors(); drawAll(); }, 140);
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { refreshColors(); drawAll(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+      window.addEventListener('load', function () { refreshColors(); drawAll(); });
+      window.addEventListener('beforeprint', function () {
+        PRINT = true;
+        refreshColors();
+        drawAll();
+      });
+      window.addEventListener('afterprint', function () {
+        PRINT = false;
+        refreshColors();
+        drawAll();
+      });
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
