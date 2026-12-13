@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>第 08 课伴读 · 圆周卷积与快速卷积</title>
+<title>第 08 课伴读 · 循环卷积与快速卷积</title>
 <style>
   :root{
     --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
@@ -127,8 +127,8 @@
 
 <header>
   <p class="eyebrow">数字信号处理 · 第 08 课伴读</p>
-  <h1>圆周卷积与快速卷积：把下标折回一个周期里</h1>
-  <p class="sub">对应课件：第 08 课 · 圆周卷积与快速卷积</p>
+  <h1>循环卷积与快速卷积：把下标折回一个周期里</h1>
+  <p class="sub">对应课件：第 08 课 · 循环卷积与快速卷积</p>
   <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
   <p>这一课只改一个下标：线性卷积里的 <span class="mono">h[n−k]</span> 换成 <span class="mono">h[⟨n−k⟩<sub>N</sub>]</span>，下标出了边界就绕回另一头。改这一处带来三件事：结果从 <span class="mono">N<sub>x</sub>+N<sub>h</sub>−1</span> 点缩成 N 点、时域多了混叠、频域多了一条「逐点相乘」。下面六块按这条线排：① 把 h 绕圈、逐点乘、求和，看着 <span class="mono">y<sub>C</sub>[n]</span> 一个个出来；② 同一对序列在 4 点与 7 点下的对照；③ 补零与 <span class="mono">N<sub>min</sub></span>；④ DFT 相乘三步；⑤ 长序列分段的两种拼法；⑥ 卷面速查。</p>
   <p>建议顺序：先在 ① 里把 <b>n</b> 从 0 拖到 3，盯住右边圆盘上 h 的数值跟着转；再到 ② 把点数从 4 切到 7，看红色那段折回消失；然后去 ③ 把 N 拖到 <span class="mono">N<sub>min</sub></span> 以下，读红字里那个差额。</p>
@@ -136,7 +136,7 @@
 </header>
 
 <section id="s-a">
-  <h2>① 圆周卷积折入：h 绕圈、逐点乘、N 个乘积求和</h2>
+  <h2>① 循环卷积折入：h 绕圈、逐点乘、N 个乘积求和</h2>
   <p>课件把定义写成一行：<span class="mono">y<sub>C</sub>[n] = Σ<sub>k</sub> x[k]·h[⟨n−k⟩<sub>N</sub>]</span>，<span class="mono">0 ≤ n ≤ N−1</span>。要和线性卷积对照着读，就盯住 h 的下标：<span class="mono">h[n−k]</span> 在 k 跑起来时会走到负值，<span class="mono">h[⟨n−k⟩<sub>N</sub>]</span> 走到负值就折回 N−1、N−2 那头。<b>n</b> 滑块就是这句话的动画：每加一格，右边圆盘上整圈 h 转一格，同一角位上的两个数相乘，N 个乘积相加就是 <span class="mono">y<sub>C</sub>[n]</span>。</p>
   <p class="formula">y<sub>C</sub>[n] = Σ<sub>k=0</sub><sup>N−1</sup> x[k]·h[⟨n−k⟩<sub>N</sub>]，0 ≤ n ≤ N−1，⟨m⟩<sub>N</sub> = m 除以 N 的余数</p>
   <div class="card">
@@ -150,7 +150,7 @@
       <label for="in-h">自编 h</label><input id="in-h" type="text" value="2, 2, 1, 1" spellcheck="false">
       <button type="button" class="preset" id="btn-apply">用这两个序列</button>
     </div>
-    <p class="cap" id="a-note">课件算例：g = {1, 2, 0, 1}、h = {2, 2, 1, 1}，4 点圆周卷积 y_C = {6, 7, 6, 5}；线性卷积 y_L = {2, 6, 5, 5, 4, 1, 1}，后三点折回 n = 0、1、2。</p>
+    <p class="cap" id="a-note">课件算例：g = {1, 2, 0, 1}、h = {2, 2, 1, 1}，4 点循环卷积 y_C = {6, 7, 6, 5}；线性卷积 y_L = {2, 6, 5, 5, 4, 1, 1}，后三点折回 n = 0、1、2。</p>
     <div class="legend">
       <span><i class="ring"></i>x[k]（空心，蓝）</span>
       <span><i class="dot"></i>h[⟨n−k⟩<sub>N</sub>]（实心，橙，随 n 绕圈）</span>
@@ -166,7 +166,7 @@
       </div>
     </div>
     <div class="ctrl">
-      <div class="ctrl-head"><label for="in-a-n">圆周卷积点数 N（最小取两个序列里较长的那一个）</label><span id="a-nv">N = 4</span></div>
+      <div class="ctrl-head"><label for="in-a-n">循环卷积点数 N（最小取两个序列里较长的那一个）</label><span id="a-nv">N = 4</span></div>
       <input id="in-a-n" type="range" min="4" max="12" step="1" value="4">
     </div>
     <div class="ctrl">
@@ -202,8 +202,8 @@
       <span><i class="dash"></i>y<sub>L</sub> 落在 0 ≤ m ≤ N−1 的点</span>
       <span><i class="warn"></i>m ≥ N：折回的点</span>
     </div>
-    <div class="cv-wrap"><canvas id="cv-b" role="img" aria-label="左边是线性卷积 y_L 的七个样点，后几个涂红并标注折回的下标；右边是 N 点圆周卷积，每个点用堆叠的柱子表示它由哪几段相加而成"></canvas></div>
-    <p class="cap" id="cap-b">左：线性卷积 y_L（长 7）。右：当前 N 点圆周卷积，柱子被切成几段，红色段就是折回来的部分。</p>
+    <div class="cv-wrap"><canvas id="cv-b" role="img" aria-label="左边是线性卷积 y_L 的七个样点，后几个涂红并标注折回的下标；右边是 N 点循环卷积，每个点用堆叠的柱子表示它由哪几段相加而成"></canvas></div>
+    <p class="cap" id="cap-b">左：线性卷积 y_L（长 7）。右：当前 N 点循环卷积，柱子被切成几段，红色段就是折回来的部分。</p>
     <div class="tbl-scroll">
       <table>
         <thead><tr><th>n</th><th>y<sub>L</sub>[n]</th><th>折回来相加的项</th><th>y<sub>C</sub>[n]</th></tr></thead>
@@ -222,14 +222,14 @@
 
 <section id="s-c">
   <h2>③ 补零与最小点数：N 差多少就混叠多少</h2>
-  <p>补零是把两个序列都补到同一个 N 点。补到 <span class="mono">N ≥ N<sub>min</sub></span> 之后折回什么也叠不上，圆周卷积就等于线性卷积——「用圆周卷积实现线性卷积」的全部诀窍就这一句。下面四行画的是同一组数据：x 补零到 N、h 补零到 N、线性卷积的 <span class="mono">N<sub>min</sub></span> 个点、以及 N 点圆周卷积的 N 个落点。拖滑块把 N 拖到 <span class="mono">N<sub>min</sub></span> 以下，红色格子和红箭头会多出来，能看见「后几点折到前几个位置」。</p>
+  <p>补零是把两个序列都补到同一个 N 点。补到 <span class="mono">N ≥ N<sub>min</sub></span> 之后折回什么也叠不上，循环卷积就等于线性卷积——「用循环卷积实现线性卷积」的全部诀窍就这一句。下面四行画的是同一组数据：x 补零到 N、h 补零到 N、线性卷积的 <span class="mono">N<sub>min</sub></span> 个点、以及 N 点循环卷积的 N 个落点。拖滑块把 N 拖到 <span class="mono">N<sub>min</sub></span> 以下，红色格子和红箭头会多出来，能看见「后几点折到前几个位置」。</p>
   <p class="formula">N<sub>min</sub> = N<sub>x</sub> + N<sub>h</sub> − 1；要走基 2 的 FFT，N 取不小于 N<sub>min</sub> 的那个 2 的幂</p>
   <div class="card">
     <div class="ctrl">
-      <div class="ctrl-head"><label for="in-c-n">圆周卷积点数 N</label><span id="c-nv">N = 4</span></div>
+      <div class="ctrl-head"><label for="in-c-n">循环卷积点数 N</label><span id="c-nv">N = 4</span></div>
       <input id="in-c-n" type="range" min="4" max="10" step="1" value="4">
     </div>
-    <div class="cv-wrap"><canvas id="cv-c" role="img" aria-label="四行格子：x 补零到 N、h 补零到 N、线性卷积的 N_min 个点、N 点圆周卷积的 N 个落点；N 不足时红色的折回格子用箭头指向前面的落点"></canvas></div>
+    <div class="cv-wrap"><canvas id="cv-c" role="img" aria-label="四行格子：x 补零到 N、h 补零到 N、线性卷积的 N_min 个点、N 点循环卷积的 N 个落点；N 不足时红色的折回格子用箭头指向前面的落点"></canvas></div>
     <p class="cap" id="cap-c">虚格是补出来的零；红格是 <span class="mono">m ≥ N</span> 会被折回的点，箭头指向它折到的落点。</p>
     <div class="readout">
       <div><span class="k">N<sub>min</sub></span><span class="v" id="c-ro-nmin">4 + 4 − 1 = 7</span></div>
@@ -242,12 +242,12 @@
       <div><span class="k">基 2 建议</span><span class="v" id="c-ro-pow2">N 取 8</span></div>
     </div>
   </div>
-  <p class="trap"><strong>N 的合法下界</strong>这里只允许 <span class="mono">N ≥ max(N<sub>x</sub>, N<sub>h</sub>)</span>：再小的话序列自己就要先按模 N 折回，那已经不是「两个 N 点序列的圆周卷积」了。混叠要看的界是 <span class="mono">N<sub>min</sub></span>，不是序列长度。</p>
+  <p class="trap"><strong>N 的合法下界</strong>这里只允许 <span class="mono">N ≥ max(N<sub>x</sub>, N<sub>h</sub>)</span>：再小的话序列自己就要先按模 N 折回，那已经不是「两个 N 点序列的循环卷积」了。混叠要看的界是 <span class="mono">N<sub>min</sub></span>，不是序列长度。</p>
 </section>
 
 <section id="s-d">
   <h2>④ DFT 相乘三步：取 DFT → 逐点乘 → 反变换</h2>
-  <p>圆周卷积定理：<span class="mono">DFT{x ⊛<sub>N</sub> h} = X[k]·H[k]</span>。时域的「卷」换成频域的「乘」，于是圆周卷积多了一条频域走法，三步：取两个 N 点 DFT → 逐点相乘 → 反变换。这一块的点数跟着 ① 走（当前 N 在表格下方的读数里），切三个按钮逐行往下放；数值用默认序列时与课件的表逐格对得上：<span class="mono">G = {4, 1−j, −2, 1+j}</span>、<span class="mono">H = {6, 1−j, 0, 1+j}</span>、<span class="mono">Y = {24, −2j, 0, 2j}</span>，反变换得 <span class="mono">{6, 7, 6, 5}</span>。</p>
+  <p>循环卷积定理：<span class="mono">DFT{x ⊛<sub>N</sub> h} = X[k]·H[k]</span>。时域的「卷」换成频域的「乘」，于是循环卷积多了一条频域走法，三步：取两个 N 点 DFT → 逐点相乘 → 反变换。这一块的点数跟着 ① 走（当前 N 在表格下方的读数里），切三个按钮逐行往下放；数值用默认序列时与课件的表逐格对得上：<span class="mono">G = {4, 1−j, −2, 1+j}</span>、<span class="mono">H = {6, 1−j, 0, 1+j}</span>、<span class="mono">Y = {24, −2j, 0, 2j}</span>，反变换得 <span class="mono">{6, 7, 6, 5}</span>。</p>
   <div class="card">
     <div class="presets">
       <button type="button" class="preset" id="d-step-1">① 取 DFT</button>
@@ -280,7 +280,7 @@
 
 <section id="s-e">
   <h2>⑤ 长序列分段：重叠相加与重叠保留</h2>
-  <p>x 很长时 <span class="mono">N ≥ N<sub>x</sub>+N<sub>h</sub>−1</span> 会把 N 撑得很大，做法是把 x 切成短块、逐块与 h 卷积再拼起来。<b>重叠相加</b>：每块长 <span class="mono">L = N−M+1</span>，块与 h 的线性卷积长 <span class="mono">L+M−1 = N</span>，相邻块结果错开 L 个位置、重叠 <span class="mono">M−1</span> 个点相加。<b>重叠保留</b>：块长直接取 N，相邻块重叠 <span class="mono">M−1</span> 个样点、起点相隔 <span class="mono">N−M+1</span>；每块做 N 点圆周卷积，前 <span class="mono">M−1</span> 个点混进了折回的尾巴，丢掉，留后 <span class="mono">N−M+1</span> 个。</p>
+  <p>x 很长时 <span class="mono">N ≥ N<sub>x</sub>+N<sub>h</sub>−1</span> 会把 N 撑得很大，做法是把 x 切成短块、逐块与 h 卷积再拼起来。<b>重叠相加</b>：每块长 <span class="mono">L = N−M+1</span>，块与 h 的线性卷积长 <span class="mono">L+M−1 = N</span>，相邻块结果错开 L 个位置、重叠 <span class="mono">M−1</span> 个点相加。<b>重叠保留</b>：块长直接取 N，相邻块重叠 <span class="mono">M−1</span> 个样点、起点相隔 <span class="mono">N−M+1</span>；每块做 N 点循环卷积，前 <span class="mono">M−1</span> 个点混进了折回的尾巴，丢掉，留后 <span class="mono">N−M+1</span> 个。</p>
   <p class="formula">重叠相加：L = N − M + 1；重叠保留：丢 M − 1、留 N − M + 1（M 是 h 的长度，不是阶数）</p>
   <div class="card">
     <div class="presets">
@@ -288,7 +288,7 @@
       <button type="button" class="preset" id="e-mode-1" aria-pressed="false">重叠保留</button>
     </div>
     <div class="ctrl">
-      <div class="ctrl-head"><label for="in-e-n">圆周卷积点数 N（也就是每块变换的长度）</label><span id="e-nv">N = 6</span></div>
+      <div class="ctrl-head"><label for="in-e-n">循环卷积点数 N（也就是每块变换的长度）</label><span id="e-nv">N = 6</span></div>
       <input id="in-e-n" type="range" min="4" max="12" step="1" value="6">
     </div>
     <div class="ctrl">
@@ -344,10 +344,10 @@
     <thead><tr><th class="l">卷面在哪</th><th class="l">问什么</th><th class="l">用哪个动作</th></tr></thead>
     <tbody>
       <tr><td class="l">选择、填空</td><td class="l">给两个序列的长度，问最小 DFT 长度</td><td class="l"><span class="mono">N<sub>min</sub> = N<sub>x</sub>+N<sub>h</sub>−1</span>；走基 2 就取不小于它的 2 的幂</td></tr>
-      <tr><td class="l">计算</td><td class="l">算 N 点圆周卷积</td><td class="l">列表法（快）；要对结构就写循环矩阵</td></tr>
-      <tr><td class="l">计算</td><td class="l">用 DFT 算圆周卷积</td><td class="l">两个 DFT → 逐点乘 → IDFT，<span class="mono">1/N</span> 只在反变换前</td></tr>
-      <tr><td class="l">综合</td><td class="l">线性卷积、4 点圆周卷积、两者关系、如何用圆周卷积实现线性卷积</td><td class="l">报出 <span class="mono">N<sub>min</sub></span>，写出补零与折入对照</td></tr>
-      <tr><td class="l">综合</td><td class="l">长序列分段，给定圆周卷积点数问块长</td><td class="l"><span class="mono">L = N−M+1</span>；重叠保留是「丢 <span class="mono">M−1</span>、留 <span class="mono">N−M+1</span>」</td></tr>
+      <tr><td class="l">计算</td><td class="l">算 N 点循环卷积</td><td class="l">列表法（快）；要对结构就写循环矩阵</td></tr>
+      <tr><td class="l">计算</td><td class="l">用 DFT 算循环卷积</td><td class="l">两个 DFT → 逐点乘 → IDFT，<span class="mono">1/N</span> 只在反变换前</td></tr>
+      <tr><td class="l">综合</td><td class="l">线性卷积、4 点循环卷积、两者关系、如何用循环卷积实现线性卷积</td><td class="l">报出 <span class="mono">N<sub>min</sub></span>，写出补零与折入对照</td></tr>
+      <tr><td class="l">综合</td><td class="l">长序列分段，给定循环卷积点数问块长</td><td class="l"><span class="mono">L = N−M+1</span>；重叠保留是「丢 <span class="mono">M−1</span>、留 <span class="mono">N−M+1</span>」</td></tr>
     </tbody>
   </table>
 </section>
@@ -366,13 +366,13 @@
   <ul class="check">
     <li>能不看书写出 <span class="mono">y<sub>C</sub>[n] = Σ<sub>k</sub> x[k]h[⟨n−k⟩<sub>N</sub>]</span>，并说清 <span class="mono">⟨·⟩<sub>N</sub></span> 在 k 大于 n 时怎么折（<span class="mono">⟨−1⟩<sub>4</sub> = 3</span>、<span class="mono">⟨−2⟩<sub>4</sub> = 2</span>）。</li>
     <li>能对一对具体序列报出 <span class="mono">N<sub>min</sub></span>，并指出 N 不足时哪几个 <span class="mono">y<sub>L</sub></span> 的点折到哪个下标。</li>
-    <li>能走完「DFT → 逐点乘 → IDFT」并说清 <span class="mono">1/N</span> 放在哪一步、为什么圆周卷积定理里没有它。</li>
+    <li>能走完「DFT → 逐点乘 → IDFT」并说清 <span class="mono">1/N</span> 放在哪一步、为什么循环卷积定理里没有它。</li>
     <li>能算出 <span class="mono">L = N−M+1</span>，并说清重叠保留为什么丢前 <span class="mono">M−1</span>、留 <span class="mono">N−M+1</span>；M 是 h 的长度不是阶数。</li>
   </ul>
 </section>
 
 <footer>
-  <p>对应课件：第 08 课 · 圆周卷积与快速卷积</p>
+  <p>对应课件：第 08 课 · 循环卷积与快速卷积</p>
   <p>本页是伴读可视化，正式课件在阅读端；这里只做「拖一拖、点一点、对一对」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
 </footer>
 
@@ -663,9 +663,9 @@
 
   /* ---------- 状态 ---------- */
   var PRESETS = [
-    { x: [1, 2, 0, 1], h: [2, 2, 1, 1], note: '课件算例：g = {1, 2, 0, 1}、h = {2, 2, 1, 1}，4 点圆周卷积 y_C = {6, 7, 6, 5}；线性卷积 y_L = {2, 6, 5, 5, 4, 1, 1}，后三点折回 n = 0、1、2。列表法四行与循环矩阵见课件。' },
-    { x: [2, 1, 0, 3], h: [1, 2, 1, 0], note: '课件第 1 步的两个序列：x = {2, 1, 0, 3}、h = {1, 2, 1, 0}；4 点圆周卷积 y_C = {8, 8, 4, 4}，线性卷积 y_L = {2, 5, 4, 4, 6, 3, 0}（把 y_L[4]、y_L[5]、y_L[6] 折回前三点就得到 y_C）。' },
-    { x: [1, 1, 1, 1], h: [1, 2, 3, 4], note: '课件第 2 步的两个序列：x = {1, 1, 1, 1}、h = {1, 2, 3, 4}；4 点圆周卷积 y_C = {10, 10, 10, 10}。x 全为 1 时 X[k] 只有 k = 0 一点非零（X = {4, 0, 0, 0}），所有 n 上的求和都是 Σh[k] = 10。' }
+    { x: [1, 2, 0, 1], h: [2, 2, 1, 1], note: '课件算例：g = {1, 2, 0, 1}、h = {2, 2, 1, 1}，4 点循环卷积 y_C = {6, 7, 6, 5}；线性卷积 y_L = {2, 6, 5, 5, 4, 1, 1}，后三点折回 n = 0、1、2。列表法四行与循环矩阵见课件。' },
+    { x: [2, 1, 0, 3], h: [1, 2, 1, 0], note: '课件第 1 步的两个序列：x = {2, 1, 0, 3}、h = {1, 2, 1, 0}；4 点循环卷积 y_C = {8, 8, 4, 4}，线性卷积 y_L = {2, 5, 4, 4, 6, 3, 0}（把 y_L[4]、y_L[5]、y_L[6] 折回前三点就得到 y_C）。' },
+    { x: [1, 1, 1, 1], h: [1, 2, 3, 4], note: '课件第 2 步的两个序列：x = {1, 1, 1, 1}、h = {1, 2, 3, 4}；4 点循环卷积 y_C = {10, 10, 10, 10}。x 全为 1 时 X[k] 只有 k = 0 一点非零（X = {4, 0, 0, 0}），所有 n 上的求和都是 Σh[k] = 10。' }
   ];
   var ST = { x: PRESETS[0].x.slice(), h: PRESETS[0].h.slice() };
 
@@ -681,7 +681,7 @@
   function minN() { return Math.max(ST.x.length, ST.h.length); }
   function nminLen() { return ST.x.length + ST.h.length - 1; }
 
-  /* ---------- ① 圆周卷积折入 ---------- */
+  /* ---------- ① 循环卷积折入 ---------- */
   function syncAN() {
     var mn = minN();
     var sl = $('in-a-n');
@@ -927,7 +927,7 @@
     var gap = nmin - N;
     setText($('b-verdict'), gap > 0 ? '有混叠：' + gap + ' 个尾巴点折回' : '无混叠：等于线性卷积');
     setClass($('b-verdict'), 'v ' + (gap > 0 ? 'warn' : 'ok'));
-    setText($('cap-b'), '左：线性卷积 y_L（长 ' + nmin + '）。右：N = ' + N + ' 的圆周卷积，柱子被切成几段，红色段是折回来的部分。'
+    setText($('cap-b'), '左：线性卷积 y_L（长 ' + nmin + '）。右：N = ' + N + ' 的循环卷积，柱子被切成几段，红色段是折回来的部分。'
       + (gap > 0 ? '' : '这一档没有红色段。'));
 
     var calc = '<div><span class="lbl">N = ' + N + ' 时：</span>y_C = ' + fmtArr(yC) + '；y_L = ' + fmtArr(yL) + '。</div>';
@@ -972,7 +972,7 @@
     var p = mkPanel(ctx, w, hh, -0.7, N - 0.3, 0, vmax * 1.5, { l: 34, r: 12, b: 44, t: 30 });
     p.gridX([]);
     p.frame();
-    p.axisTitle('N = ' + N + ' 点圆周卷积 y_C', p.x0, p.y1 - 4, 'left');
+    p.axisTitle('N = ' + N + ' 点循环卷积 y_C', p.x0, p.y1 - 4, 'left');
     var bw = Math.min(26, (p.x1 - p.x0) / N * 0.52);
     for (nn = 0; nn < N; nn++) {
       var base = 0, r = 0, idx;
@@ -1067,7 +1067,7 @@
     } else {
       calc += '<div><span class="lbl">无混叠：</span>N = ' + N + ' ≥ N_min = ' + nmin + '，y_C 前 ' + nmin + ' 点 = y_L = ' + fmtArr(yL)
         + (N > nmin ? '，后 ' + (N - nmin) + ' 点是补零补出来的 0' : '') + '。</div>';
-      calc += '<div><span class="lbl">补零做法：</span>x 末尾补 ' + (N - x.length) + ' 个零、h 末尾补 ' + (N - h.length) + ' 个零，再做 ' + N + ' 点圆周卷积（或走 ' + N + ' 点 DFT → 逐点乘 → IDFT）。</div>';
+      calc += '<div><span class="lbl">补零做法：</span>x 末尾补 ' + (N - x.length) + ' 个零、h 末尾补 ' + (N - h.length) + ' 个零，再做 ' + N + ' 点循环卷积（或走 ' + N + ' 点 DFT → 逐点乘 → IDFT）。</div>';
     }
     calc += '<div><span class="lbl">基 2：</span>要用 FFT 就把 N 取成不小于 N_min 的 2 的幂 = ' + pw + '；N_min 本身不是 2 的幂时，补到 ' + pw + ' 点。</div>';
     setHTML($('c-calc'), calc);
@@ -1311,11 +1311,11 @@
 
     var calc = '';
     if (SEG.mode === 0) {
-      calc += '<div><span class="lbl">块长：</span>L = N − M + 1 = ' + SEG.N + ' − ' + SEG.M + ' + 1 = ' + d.L + '；每块与 h 的线性卷积长 L+M−1 = ' + (d.L + d.M - 1) + '，不超过 N，所以 ' + SEG.N + ' 点圆周卷积不算混叠。</div>';
+      calc += '<div><span class="lbl">块长：</span>L = N − M + 1 = ' + SEG.N + ' − ' + SEG.M + ' + 1 = ' + d.L + '；每块与 h 的线性卷积长 L+M−1 = ' + (d.L + d.M - 1) + '，不超过 N，所以 ' + SEG.N + ' 点循环卷积不算混叠。</div>';
       calc += '<div><span class="lbl">拼接：</span>' + d.blocks.length + ' 块结果分别放在第 0、' + d.L + '、' + (2 * d.L) + '… 个位置起，相邻两块重叠 M−1 = ' + (d.M - 1) + ' 个点相加。</div>';
     } else {
       calc += '<div><span class="lbl">块长：</span>取 N = ' + SEG.N + '，相邻块重叠 M−1 = ' + (d.M - 1) + ' 个样点，起点相隔 N−M+1 = ' + d.hop + '。</div>';
-      calc += '<div><span class="lbl">丢与留：</span>每块做 ' + SEG.N + ' 点圆周卷积，前 M−1 = ' + (d.M - 1) + ' 个点混进了折回的尾巴，丢掉；留后 N−M+1 = ' + d.hop + ' 个点，顺序接起来就是线性卷积。第一块之前先补 M−1 个零，这样它也能留下 ' + d.hop + ' 个点。</div>';
+      calc += '<div><span class="lbl">丢与留：</span>每块做 ' + SEG.N + ' 点循环卷积，前 M−1 = ' + (d.M - 1) + ' 个点混进了折回的尾巴，丢掉；留后 N−M+1 = ' + d.hop + ' 个点，顺序接起来就是线性卷积。第一块之前先补 M−1 个零，这样它也能留下 ' + d.hop + ' 个点。</div>';
     }
     calc += '<div><span class="lbl">每 ' + SEG.N + ' 点换来：</span>' + (SEG.mode === 0 ? d.L : d.hop) + ' 个新的有效输出点（' + d.blocks.length + ' 块拼出 ' + d.out.length + ' 个有效值，正好是 N_x+N_h−1 = ' + d.outLen + '）。</div>';
     setHTML($('e-calc'), calc);

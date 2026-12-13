@@ -277,21 +277,21 @@ nodes:
     status: 未开始
 
   - id: dsp.circular
-    title: "圆周卷积与快速卷积"
+    title: "循环卷积与快速卷积"
     kind: 概念
-    objective: "能算圆周卷积、判混叠并用补零实现线性卷积"
-    problem: "两个长度 4 的序列做 4 点圆周卷积，结果和线性卷积差在哪；要补零到多长才不混叠（2021/22 A 卷六.1、2024/25 A 卷选择第 5 题）？这课的价值在把卷积长度与混叠算准。"
+    objective: "能算循环卷积、判混叠并用补零实现线性卷积"
+    problem: "两个长度 4 的序列做 4 点循环卷积，结果和线性卷积差在哪；要补零到多长才不混叠（2021/22 A 卷六.1、2024/25 A 卷选择第 5 题）？这课的价值在把卷积长度与混叠算准。"
     prerequisites:
       - dsp.dft
       - dsp.lti
     concepts:
-      - 圆周卷积
+      - 循环卷积
       - 圆周移位
-      - 线性卷积与圆周卷积的关系
+      - 线性卷积与循环卷积的关系
       - 补零
       - 重叠相加与重叠保留
     resources:
-      - title: "双语课件 · 第 9 次课 第 5 章（2）圆周卷积"
+      - title: "双语课件 · 第 9 次课 第 5 章（2）循环卷积"
         type: article
         local: "reference/课件双语-9第九次课—第5章(2)循环卷积ppt.md"
         serves: dsp.circular
@@ -307,13 +307,13 @@ nodes:
         type: article
         local: "reference/答疑汇总-2.md"
         serves: dsp.circular
-      - title: "习题答案 · 第 9 次课 圆周卷积"
+      - title: "习题答案 · 第 9 次课 循环卷积"
         type: article
         local: "reference/习题答案-8第九次课第五章(2)循环卷积习题答案.md"
         serves: dsp.circular
     practice: "讲练并重：列表法算一遍，再用 DFT 算一遍，最后对比两种结果找混叠。"
     pitfalls:
-      - 圆周卷积点数不足导致混叠
+      - 循环卷积点数不足导致混叠
       - 把圆周移位的范围写成线性范围
       - 重叠相加法的分块长度与滤波器阶数关系算错
     status: 未开始
@@ -336,7 +336,7 @@ nodes:
       - DTFT
       - 抽样与混叠
       - DFT
-      - 圆周卷积
+      - 循环卷积
     resources:
       - title: "真题 · 2021/22 A 卷"
         type: article
@@ -875,10 +875,10 @@ edges:
     reason: 用 DFT 做连续信号频谱分析要先把采样、谱线间隔与折叠频率对齐。
   - from: dsp.dft
     to: dsp.circular
-    reason: 圆周卷积是 DFT 乘积对应的时域运算，先有 DFT 定义与性质。
+    reason: 循环卷积是 DFT 乘积对应的时域运算，先有 DFT 定义与性质。
   - from: dsp.lti
     to: dsp.circular
-    reason: 圆周卷积与线性卷积的对比要先用卷积和把线性卷积算熟。
+    reason: 循环卷积与线性卷积的对比要先用卷积和把线性卷积算熟。
   - from: dsp.signals
     to: dsp.lab1
     reason: 实验一验收第 1-5 章的时域运算与序列基础。
@@ -899,7 +899,7 @@ edges:
     reason: 实验一验收 DFT 的矩阵形式、对称性与手算。
   - from: dsp.circular
     to: dsp.lab1
-    reason: 实验一验收圆周卷积与线性卷积的关系。
+    reason: 实验一验收循环卷积与线性卷积的关系。
   - from: dsp.signals
     to: dsp.zt
     reason: z 变换的定义与序列类型直接建立在序列表示之上。
@@ -962,7 +962,7 @@ edges:
     reason: FFT 是 DFT 的快速算法，先有 DFT 的定义与性质。
   - from: dsp.circular
     to: dsp.fft
-    reason: 快速卷积与 FFT 的应用要用圆周卷积与补零条件。
+    reason: 快速卷积与 FFT 的应用要用循环卷积与补零条件。
   - from: dsp.dtft
     to: dsp.lab3
     reason: 实验三的综合题可能回到 DTFT 与频谱关系。
@@ -974,7 +974,7 @@ edges:
     reason: 实验三的 FFT 题以 DFT 的定义、对称性为基础。
   - from: dsp.circular
     to: dsp.lab3
-    reason: 实验三的快速卷积题要用圆周卷积与补零。
+    reason: 实验三的快速卷积题要用循环卷积与补零。
   - from: dsp.zt
     to: dsp.lab3
     reason: 实验三的综合题可能涉及 z 变换与 ROC。

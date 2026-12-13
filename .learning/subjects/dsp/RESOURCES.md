@@ -52,7 +52,7 @@
 - [Book: 数字信号处理教程（第五版）by 程佩青 — 清华大学出版社](https://www.tup.tsinghua.edu.cn/bookscenter/book_07199802.html) · 服务 dsp.zt、dsp.inverse-zt、dsp.dft、dsp.fft、dsp.fir、dsp.iir、dsp.review
   一行说明：中文教材里与国内期末题型最贴的一本（部分分式步骤、基 2 FFT 蝶形画法、窗函数设计四步写得可直接照做）。和老师双语课件的步骤不一致时，以老师课件为准、用它补细节。
 - [Book: 数字信号处理——理论、算法与实现（第四版）by 胡广书 — 清华大学出版社](http://www.tup.tsinghua.edu.cn/booksCenter/book_09790701.html) · 服务 dsp.dft、dsp.fft、dsp.circular、dsp.freq-response、dsp.fir、dsp.iir
-  一行说明：算法层面的细节比 Mitra 细（FFT 运算量比较、圆周卷积与线性卷积的混叠条件、指标到阶数的换算），做题卡在"到底用哪个公式"时查。只按需翻，不整本读。
+  一行说明：算法层面的细节比 Mitra 细（FFT 运算量比较、循环卷积与线性卷积的混叠条件、指标到阶数的换算），做题卡在"到底用哪个公式"时查。只按需翻，不整本读。
 - [Book: Mathematics of the Discrete Fourier Transform (DFT) by Julius O. Smith III — CCRMA 在线全本](https://ccrma.stanford.edu/~jos/mdft/) · 服务 dsp.dtft、dsp.dft、dsp.fft、dsp.circular、dsp.sampling
   一行说明：把 DFT 当正交基投影来推——正交性 → DFT 定义 → 移位/卷积/对称/Parseval 各条性质 → 基 2 FFT，链条完整，正对"性质要能自己重推"。
 - [Book: Introduction to Digital Filters with Audio Applications by Julius O. Smith III — CCRMA 在线全本](https://ccrma.stanford.edu/~jos/filters/) · 服务 dsp.zt、dsp.inverse-zt、dsp.freq-response、dsp.fir、dsp.iir

@@ -349,11 +349,11 @@
         <span class="mhint">每小问一行结论；线性卷积的范围与逐点现在能写</span>
       </button>
       <div class="mapbody" id="mb-calc" hidden>
-        <p><b>卷面问什么：</b>由 <i>H</i>(<i>z</i>) 求零极点、ROC、差分方程、<i>h</i>[<i>n</i>]、频响；线性卷积与圆周卷积；由圆周卷积反求 <i>h</i>(<i>n</i>)；按流图算 DFT。</p>
+        <p><b>卷面问什么：</b>由 <i>H</i>(<i>z</i>) 求零极点、ROC、差分方程、<i>h</i>[<i>n</i>]、频响；线性卷积与循环卷积；由循环卷积反求 <i>h</i>(<i>n</i>)；按流图算 DFT。</p>
         <p><b>步骤分摆在哪：</b>每小问一行结论；逆变换先写「极点决定可能的 ROC」，再按稳定性选左序列还是右序列；卷积先写范围再逐点展开。</p>
-        <p><b>常见扣分：</b><i>h</i>[<i>n</i>] 不按 ROC 定左右；圆周卷积漏掉折回的项；<i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 代错；输出范围没先写。</p>
+        <p><b>常见扣分：</b><i>h</i>[<i>n</i>] 不按 ROC 定左右；循环卷积漏掉折回的项；<i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 代错；输出范围没先写。</p>
         <p><b>对应节点：</b><span class="node">dsp.inverse-zt</span> <span class="node">dsp.circular</span> <span class="node">dsp.fft</span> <span class="node">dsp.lti</span>；线性卷积在 <span class="node">dsp.signals</span>。</p>
-        <p><b>现在能不能做：</b>线性卷积那一步能起手（第 02 课的范围一行 + 逐点算式）；<i>H</i>(<i>z</i>)、圆周卷积与 DFT 要等第 5、6、11 章。</p>
+        <p><b>现在能不能做：</b>线性卷积那一步能起手（第 02 课的范围一行 + 逐点算式）；<i>H</i>(<i>z</i>)、循环卷积与 DFT 要等第 5、6、11 章。</p>
       </div>
     </article>
 
@@ -372,7 +372,7 @@
     </article>
   </div>
 
-  <div class="note"><strong>第 4 到 11 章按分值排力气</strong>：第 6 章（由 <i>H</i>(<i>z</i>) 求 <i>h</i>[<i>n</i>]、判因果稳定，两卷各 10 到 15 分）、第 5 章（线性卷积与圆周卷积，各 8 到 10 分）、第 11 章（蝶形流图与运算量，5 到 15 分）、第 9 与第 10 章（两道设计题合计 20 到 22 分）、第 7 章（线性相位判型与零点补齐，7 到 10 分）。补课只守两条依赖：双线性变换排在 <span class="node">dsp.zt</span> 之后；窗函数法排在 <span class="node">dsp.freq-response</span> 与 <span class="node">dsp.linear-phase</span> 之后。</div>
+  <div class="note"><strong>第 4 到 11 章按分值排力气</strong>：第 6 章（由 <i>H</i>(<i>z</i>) 求 <i>h</i>[<i>n</i>]、判因果稳定，两卷各 10 到 15 分）、第 5 章（线性卷积与循环卷积，各 8 到 10 分）、第 11 章（蝶形流图与运算量，5 到 15 分）、第 9 与第 10 章（两道设计题合计 20 到 22 分）、第 7 章（线性相位判型与零点补齐，7 到 10 分）。补课只守两条依赖：双线性变换排在 <span class="node">dsp.zt</span> 之后；窗函数法排在 <span class="node">dsp.freq-response</span> 与 <span class="node">dsp.linear-phase</span> 之后。</div>
 </section>
 
 <section id="s-start">
@@ -472,7 +472,7 @@
       <li><label><input type="checkbox" class="ck" data-title="(−1)ⁿ 符号没错"><span>(−1)<sup>n</sup> 在负下标处没丢符号（<i>n</i> = −1、−2 逐个验）</span></label></li>
       <li><label><input type="checkbox" class="ck" data-title="折回先减 2π 整数倍"><span>折回先减 2π 的整数倍，再借 cos 偶、sin 奇写回</span></label></li>
       <li><label><input type="checkbox" class="ck" data-title="卷积范围先写"><span>卷积先写输出范围（两段长度之和减一），再逐点展开</span></label></li>
-      <li><label><input type="checkbox" class="ck" data-title="圆周卷积没漏折回项"><span>圆周卷积没漏折回的项，补零到 <i>N</i> = <i>N</i><sub>1</sub> + <i>N</i><sub>2</sub> − 1</span></label></li>
+      <li><label><input type="checkbox" class="ck" data-title="循环卷积没漏折回项"><span>循环卷积没漏折回的项，补零到 <i>N</i> = <i>N</i><sub>1</sub> + <i>N</i><sub>2</sub> − 1</span></label></li>
       <li><label><input type="checkbox" class="ck" data-title="设计题查了表、取整方向对"><span>设计题查了表（窗长 <i>N</i> = 2<i>M</i> + 1 与阻带衰减那一列），阶数取整方向对</span></label></li>
       <li><label><input type="checkbox" class="ck" data-title="最后回代检查"><span>最后回代检查：设计题代 <i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>)</span></label></li>
     </ul>
@@ -671,7 +671,7 @@
         },
         {
           short: '综合计算', name: '六 综合计算', score: 30, meta: '8 分 + 10 分 + 12 分',
-          ask: '线性卷积与圆周卷积；窗函数法设计 FIR；双线性变换设计 IIR。',
+          ask: '线性卷积与循环卷积；窗函数法设计 FIR；双线性变换设计 IIR。',
           step: '范围一行、逐点算式若干行、结论一行；设计题指标表、中间量、查表、结果四步各占一截。',
           back: '<span class="node">dsp.signals</span> <span class="node">dsp.circular</span> <span class="node">dsp.fir</span> <span class="node">dsp.iir</span>。',
           ready: '卷积那道的第一问（线性卷积）能起手，其余未学。'
@@ -699,7 +699,7 @@
         },
         {
           short: '计算画图', name: '三 计算画图', score: 50, meta: '15 + 10 + 15 + 10 分',
-          ask: '由 <i>H</i>(<i>z</i>) 求零极点、ROC、稳定性、差分方程、<i>h</i>[<i>n</i>]、频响；由圆周卷积反求 <i>h</i>(<i>n</i>)；8 点 DIF 蝶形流图并用它算 DFT、数蝶形与复乘复加；III 型（四类之一）线性相位补齐零点。',
+          ask: '由 <i>H</i>(<i>z</i>) 求零极点、ROC、稳定性、差分方程、<i>h</i>[<i>n</i>]、频响；由循环卷积反求 <i>h</i>(<i>n</i>)；8 点 DIF 蝶形流图并用它算 DFT、数蝶形与复乘复加；III 型（四类之一）线性相位补齐零点。',
           step: '每小问一行结论；逆变换先写「极点决定可能的 ROC」，再按稳定性选左序列还是右序列；画图先定轴与旋转因子。',
           back: '<span class="node">dsp.zt</span> <span class="node">dsp.inverse-zt</span> <span class="node">dsp.circular</span> <span class="node">dsp.fft</span> <span class="node">dsp.linear-phase</span>。',
           ready: '只有三.2 的第 2 小问现在能起手（卷积范围与逐点），其余未学。'
