@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 09 课伴读 · 实验一：时域到 DFT 纸面验收 · 验收台</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; font-size:17px}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:1rem; letter-spacing:.06em; color:var(--muted)}
+  h1{font-size:1.5rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.16rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1.02rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:1rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:1rem; line-height:1.6; padding:.02em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  .cv-wrap{margin:.35em 0 0}
+  .legend{display:flex; flex-wrap:wrap; gap:.15em 1.15em; font-size:1rem; color:var(--muted); margin:.15em 0 .55em}
+  .legend span{display:inline-flex; align-items:center; gap:.4em}
+  .legend .sw{display:inline-block; flex:0 0 auto; width:1.15em; height:.78em; border-radius:3px}
+  .cap{font-size:1rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.6}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:1rem; line-height:1.75}
+  .trap{margin:.7em 0; padding:.6em .9em; border-left:3px solid var(--warn); background:var(--chip); border-radius:0 8px 8px 0; font-size:1rem; line-height:1.75}
+  .trap strong{display:block; margin-bottom:.15em; color:var(--warn)}
+  .formula{margin:0 0 .55em; padding:.5em .8em; background:var(--chip); border-radius:6px; font-family:"STIX Two Math","Latin Modern Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.02rem; line-height:1.9; overflow-x:auto; white-space:nowrap}
+  sup,sub{font-size:.72em; line-height:0}
+
+  /* ① 验收台 */
+  .timer{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5em 1.2em; align-items:center}
+  .tclock{margin:0; font-size:2.6rem; line-height:1.1; font-weight:600; letter-spacing:.02em; font-variant-numeric:tabular-nums}
+  .tclock.near{color:var(--warn)}
+  .tclock.late{color:var(--warn)}
+  .tleft{margin:.1em 0 0; font-size:1rem; color:var(--muted); font-variant-numeric:tabular-nums}
+  .tleft.near{color:var(--warn)}
+  .tleft.late{color:var(--warn); font-weight:600}
+  .tbtns{display:flex; flex-wrap:wrap; gap:.5em; margin:.4em 0 .1em}
+  .btn{font:inherit; font-size:1rem; line-height:1.6; padding:.3em .95em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .btn:hover{border-color:var(--accent2)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .btn[disabled]{opacity:.45; cursor:not-allowed}
+  .btn[disabled]:hover{border-color:var(--line)}
+  .btn:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .tmeta{margin:.2em 0 0; font-size:1rem; color:var(--muted)}
+  .phases{list-style:none; margin:.7em 0 .1em; padding:0; display:grid; gap:.2em}
+  .phases.off{display:none}
+  .phase{display:grid; grid-template-columns:1.9em minmax(0,1fr) auto auto; gap:.2em .7em; align-items:baseline; font-size:1rem; padding:.22em .5em; border-radius:6px; border:1px solid transparent; line-height:1.6}
+  .phase.done{color:var(--muted)}
+  .phase.now{background:var(--chip); border-color:var(--accent)}
+  .pnum{color:var(--accent); font-weight:600}
+  .pmin{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .pstate{color:var(--muted); white-space:nowrap}
+  .phase.now .pstate{color:var(--accent); font-weight:600}
+
+  /* ② 卷面结构 */
+  .bars{display:flex; flex-direction:column; gap:.15em; margin:.7em 0 .2em}
+  .bar{display:grid; grid-template-columns:9.6em minmax(0,1fr) 3.6em; gap:.7em; align-items:center; width:100%; font:inherit; font-size:1rem; color:var(--fg); background:none; border:0; border-radius:6px; padding:.32em .25em; cursor:pointer; text-align:left}
+  .bar:hover{background:var(--chip)}
+  .bar[aria-pressed=true]{background:var(--chip); outline:1px solid var(--accent)}
+  .bar:focus-visible{outline:2px solid var(--accent2); outline-offset:1px}
+  .track{height:1em; background:var(--chip); border-radius:4px; overflow:hidden}
+  .bar[aria-pressed=true] .track{background:var(--panel)}
+  .fill{display:block; height:100%; background:var(--accent); border-radius:4px}
+  .bar .num{text-align:right; font-variant-numeric:tabular-nums; color:var(--muted)}
+  .detail{margin-top:.75em; padding:.7em .9em; border-left:3px solid var(--accent); background:var(--chip); border-radius:0 8px 8px 0; font-size:1rem; line-height:1.75}
+  .detail strong{display:block; margin-bottom:.2em; font-size:1.02rem}
+  .detail p{margin:.4em 0}
+  .detail b{color:var(--muted); font-weight:600}
+  .fmt{list-style:none; margin:.35em 0 .2em; padding:0}
+  .fmt li{margin:.3em 0; padding-left:1em; text-indent:-1em}
+  code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.96em; padding:.02em .3em; border-radius:4px; background:var(--panel); border:1px solid var(--line)}
+
+  /* ③ 十格清单 */
+  .ringwrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.4em 1.1em; align-items:center}
+  .pmeta{margin:.1em 0 .3em; font-size:1rem; color:var(--muted); font-variant-numeric:tabular-nums}
+  .pbar{height:.72em; background:var(--chip); border:1px solid var(--line); border-radius:999px; overflow:hidden; margin:.35em 0 .5em}
+  .pbar span{display:block; height:100%; width:0; background:var(--accent)}
+  .todo{margin:.35em 0; font-size:1rem; line-height:1.7}
+  .verdict{margin:.5em 0 0; font-size:1rem; line-height:1.7}
+  .verdict.warn{color:var(--warn)}
+  .verdict.ok{color:var(--ok)}
+  .cells{list-style:none; margin:.7em 0 .1em; padding:0}
+  .cellrow{display:grid; grid-template-columns:2.3em minmax(0,1fr) auto; grid-template-areas:"k name stat" "k cks cks"; gap:.14em .6em; padding:.42em .35em; border-radius:6px; border-bottom:1px solid var(--line)}
+  .cellrow:last-child{border-bottom:0}
+  .cellrow:hover{background:var(--chip)}
+  .ckey{grid-area:k; color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums}
+  .cname{grid-area:name; font-size:1rem; line-height:1.55}
+  .cstat{grid-area:stat; align-self:center; font-size:1rem; line-height:1.6; color:var(--muted); white-space:nowrap; border:1px solid var(--line); border-radius:999px; padding:0 .55em}
+  .cstat.s2{color:var(--ok); border-color:var(--ok)}
+  .cstat.s1{color:var(--accent2); border-color:var(--accent2)}
+  .cks{grid-area:cks; display:flex; flex-wrap:wrap; gap:.15em 1.2em; font-size:1rem}
+  .cklab{display:inline-flex; align-items:center; gap:.42em; cursor:pointer; color:var(--muted)}
+  .cklab input{width:1.1em; height:1.1em; margin:0; accent-color:var(--accent); flex:0 0 auto}
+
+  /* ④ 公式卡 */
+  .ftools{display:flex; flex-wrap:wrap; align-items:center; gap:.5em 1em; margin:.3em 0 .5em; font-size:1rem}
+  .toggle{display:inline-flex; align-items:center; gap:.5em; cursor:pointer; color:var(--muted)}
+  .toggle input{width:1.15em; height:1.15em; margin:0; accent-color:var(--accent)}
+  .fdeck{display:grid; gap:.55em; margin:.6em 0 .2em}
+  .fcard{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.7em .85em .75em}
+  .fdeck.mask .fcard{cursor:pointer}
+  .fcard.open{border-color:var(--accent)}
+  .fhead{display:flex; gap:.5em; align-items:baseline; font-weight:600; margin-bottom:.35em}
+  .fno{color:var(--accent); font-variant-numeric:tabular-nums}
+  .ftitle{font-size:1rem}
+  .fcrit{margin:.35em 0 .1em; font-size:1rem; line-height:1.7}
+  .fcrit b{color:var(--muted); font-weight:600}
+  .fdeck.mask .fcard .fcrit{filter:blur(5px); user-select:none}
+  .fdeck.mask .fcard.open .fcrit{filter:none}
+  .fuse{margin:.3em 0 .1em; font-size:1rem; color:var(--muted)}
+  .reveal{font:inherit; font-size:1rem; line-height:1.6; padding:.16em .7em; border-radius:999px; border:1px solid var(--accent2); background:var(--panel); color:var(--accent2); cursor:pointer; margin:.35em 0 .1em}
+  .reveal:hover{background:var(--chip)}
+  .reveal:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+
+  /* ⑤ 六处卡点 */
+  .stucks{display:grid; gap:.55em; margin:.55em 0 .2em}
+  .stuck{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .sthead{display:grid; grid-template-columns:1.9em minmax(0,1fr); gap:0 .6em; width:100%; text-align:left; font:inherit; font-size:1rem; color:var(--fg); background:none; border:0; padding:.6em .9em .58em; cursor:pointer; align-items:baseline}
+  .sthead:hover{background:var(--chip)}
+  .sthead[aria-expanded=true]{background:var(--chip)}
+  .sthead:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+  .sno{color:var(--accent); font-weight:600}
+  .sname{font-weight:600}
+  .ssym{grid-column:1 / -1; color:var(--muted); line-height:1.6}
+  .smark{grid-column:1 / -1; color:var(--accent2); font-size:1rem; line-height:1.6}
+  .sbody{padding:.15em .9em .8em; border-top:1px dashed var(--line); font-size:1rem; line-height:1.75}
+  .sbody p{margin:.4em 0}
+  .sbody b{color:var(--muted); font-weight:600}
+
+  /* ⑥ 流程 */
+  ol.steps{margin:.5em 0; padding-left:1.45em}
+  ol.steps li{margin:.5em 0}
+  .gate{margin:.6em 0 .1em}
+
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:1rem; color:var(--muted); line-height:1.75}
+  .print-only{display:none}
+
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    .timer{grid-template-columns:1fr}
+    .tclock{font-size:2.4rem}
+    .phase{grid-template-columns:1.9em minmax(0,1fr); row-gap:.1em}
+    .pmin{grid-column:2 / -1; justify-self:start}
+    .pstate{grid-column:2 / -1; justify-self:start}
+    .bar{grid-template-columns:minmax(0,1fr) 3.4em; row-gap:.1em}
+    .bar .track{grid-column:1 / -1; grid-row:2}
+    .ringwrap{grid-template-columns:1fr}
+    .cellrow{grid-template-columns:2.1em minmax(0,1fr); grid-template-areas:"k name" "k stat" "k cks"}
+    .cstat{justify-self:start}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    body{font-size:10.5pt; line-height:1.6}
+    main{max-width:none; padding:0}
+    h2{break-after:avoid}
+    .card,.detail,.cellrow,.fcard,.stuck,.note,.trap,.cv-wrap{break-inside:avoid}
+    #s-paper .card,#s-check .card{break-inside:auto}
+    .bars{break-inside:avoid}
+    #timer-live,.donutwrap,.tbtns,.ftools{display:none!important}
+    .print-only{display:block; font-size:9.5pt; color:#333; margin:.35em 0}
+    .detail[hidden],.sbody[hidden],.fcrit[hidden],.reveal{display:block!important}
+    .reveal,.smark{display:none!important}
+    .fdeck.mask .fcard .fcrit{filter:none}
+    .pbar span{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .cellrow{break-inside:avoid}
+    .cklab input{width:1em; height:1em}
+    a{color:#000}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 09 课伴读</p>
+  <h1>实验一：时域到 DFT 纸面验收 · 验收台</h1>
+  <p class="sub">对应实验：第 09 课 · 实验一：时域到 DFT 纸面验收（节点 dsp.lab1）</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
+  <p>这一页不是课件，也不是答案纸：它是<strong>考前准备 + 交卷检查</strong>的工作台。五块卷面在阅读端的说明页与 <code>lab/0009-时域到DFT/作答/作答.md</code> 里，题面只有那里有；这一页只放结构、计时、清单、公式与判据，<strong>不写任何一格的结果</strong>。</p>
+  <p>用法建议：先点 ① 的「开始」，把 40 分钟摆到屏幕上；动笔前扫一眼 ② 的五块，把 6 / 8 / 8 / 8 / 10 写在纸角；边写边在 ③ 勾状态；卡住时回 ④ 找公式、⑤ 找那个「一步动作」；十格都齐了再去 ⑥ 过闸门、跑一次判分。</p>
+  <p class="cap">闭卷的意思：40 分钟里只有纸笔和这张卷。本页在开卷前看一眼就够了，做题中不要停在这一页上。</p>
+</header>
+
+<section id="s-timer">
+  <h2>① 验收台：40 分钟，五块建议用时 6 / 8 / 8 / 8 / 10</h2>
+  <p>按下「开始」后，下面会亮出建议节奏：第 1–6 分钟块一，6–14 块二，14–22 块三，22–30 块四，30–40 块五。它不催你，只是把「现在该在哪一块」摆在眼前；剩余 10 分钟内数字换成提醒色，5 分钟内再重一档。计时器只在本页里走，刷新或关页就归零——纸上的开始时间照样要自己写。</p>
+
+  <div class="card">
+    <div id="timer-live">
+      <div class="timer">
+        <div>
+          <p class="tclock" id="t-clock">40:00</p>
+          <p class="tleft" id="t-left">还剩 40 分钟</p>
+        </div>
+        <div>
+          <div class="tbtns">
+            <button type="button" class="btn primary" id="btn-start">开始</button>
+            <button type="button" class="btn" id="btn-pause" disabled>暂停</button>
+            <button type="button" class="btn" id="btn-reset">重置</button>
+          </div>
+          <p class="tmeta">状态：<span id="t-state">未开始</span></p>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--accent)"></i>已经过去的分钟</span>
+        <span><i class="sw" style="background:var(--accent); opacity:.24; border:1px dashed var(--accent2)"></i>现在这一块</span>
+        <span><i class="sw" style="background:var(--chip); border:1px solid var(--line)"></i>还没到</span>
+      </div>
+      <div class="cv-wrap"><canvas id="cv-timeline" role="img" aria-label="40 分钟被切成五段：6、8、8、8、10 分钟，一条竖线随计时推进，走过的那几段填满"></canvas></div>
+      <p class="cap">横轴是从开始到现在的分钟数；两段之间的刻度就是该换块的时刻（6、14、22、30、40）。</p>
+      <ol class="phases off" id="rhythm">
+        <li class="phase" data-i="0"><span class="pnum">一</span><span class="pname">时域运算与卷积和</span><span class="pmin">0–6 分 · 6 分钟</span><span class="pstate" id="ps-0">待做</span></li>
+        <li class="phase" data-i="1"><span class="pnum">二</span><span class="pname">DTFT</span><span class="pmin">6–14 分 · 8 分钟</span><span class="pstate" id="ps-1">待做</span></li>
+        <li class="phase" data-i="2"><span class="pnum">三</span><span class="pname">抽样与混叠</span><span class="pmin">14–22 分 · 8 分钟</span><span class="pstate" id="ps-2">待做</span></li>
+        <li class="phase" data-i="3"><span class="pnum">四</span><span class="pname">频响与零极点</span><span class="pmin">22–30 分 · 8 分钟</span><span class="pstate" id="ps-3">待做</span></li>
+        <li class="phase" data-i="4"><span class="pnum">五</span><span class="pname">DFT 与循环卷积</span><span class="pmin">30–40 分 · 10 分钟</span><span class="pstate" id="ps-4">待做</span></li>
+      </ol>
+    </div>
+    <p class="print-only" id="timer-print">时间：40 分钟（五块建议用时 6 / 8 / 8 / 8 / 10 分钟；本页不代计时，倒计时用你自己的表）。</p>
+  </div>
+
+  <div class="note">上一段走完就该换块，不管那一块有没有做完：<strong>40 分钟里最先丢分的不是算错，是在一块上耗掉了两块的钟点</strong>。换块时在纸角记一句「卡在哪、卡了几分钟」，交卷后那一行比分数有用。</div>
+</section>
+
+<section id="s-paper">
+  <h2>② 卷面结构：五块 × 20 分，每块两小问各 10 分</h2>
+  <p>条形画的是<strong>建议用时</strong>（不是分值——五块的分值一样，都是 20）。点任意一块，展开三样东西：这块考什么、答案行要写成什么形状、过程要写哪几行。形状里的省略号不是答案，是留给你填的格子。</p>
+
+  <div class="card">
+    <div class="bars" role="group" aria-label="五块卷面的建议用时">
+      <button type="button" class="bar" data-k="b1" aria-pressed="true"><span class="bname">一 · 时域与卷积和</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="num">6 分</span></button>
+      <button type="button" class="bar" data-k="b2" aria-pressed="false"><span class="bname">二 · DTFT</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="num">8 分</span></button>
+      <button type="button" class="bar" data-k="b3" aria-pressed="false"><span class="bname">三 · 抽样与混叠</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="num">8 分</span></button>
+      <button type="button" class="bar" data-k="b4" aria-pressed="false"><span class="bname">四 · 频响与零极点</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="num">8 分</span></button>
+      <button type="button" class="bar" data-k="b5" aria-pressed="false"><span class="bname">五 · DFT 与循环卷积</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">10 分</span></button>
+    </div>
+
+    <div class="detail" id="bd-b1">
+      <strong>一 · 时域运算与卷积和（20 分 · 6 分钟）</strong>
+      <p><b>考什么：</b>线性卷积和的全部样点与 n 的范围；循环移位与循环反转各一串值。对着第 02 课「翻转、平移与循环移位」和第 05 课「算卷积和」那半条 objective。</p>
+      <p><b>答案格式要求：</b></p>
+      <ul class="fmt">
+        <li>1a 写成 <code>y={…}, 0≤n≤…</code>：大括号包住样点、逗号分隔，<b>末尾必须标出 n 的起止</b>；样点里的 0 也要写。</li>
+        <li>1b 写成 <code>移位={…}；反转={…}</code>：两串等长的值，按 n=0,1,… 的顺序，负下标一个都不许留。</li>
+        <li>过程：长度怎么定（一行判据）、下标怎么折（一行中间值），2–4 行就够。</li>
+      </ul>
+      <p><b>落笔前自查：</b>数一遍样点个数对不对得上长度判据；两串循环结果是不是都还在 0 ≤ n ≤ N−1 里。</p>
+    </div>
+
+    <div class="detail" id="bd-b2" hidden>
+      <strong>二 · DTFT（20 分 · 8 分钟）</strong>
+      <p><b>考什么：</b>三个取巧值（全和、交错和、2π x[0]）；一个谱能否是实序列的 DTFT，以及它的 x[n] 与偶部。对着第 03 课「从定义推出 2π 周期性与共轭对称性」。</p>
+      <p><b>答案格式要求：</b></p>
+      <ul class="fmt">
+        <li>2a 写成 <code>X(e^j0)=…；X(e^jπ)=…；∫=…</code>：第三个<b>写含 π 的式子</b>，别化成小数。</li>
+        <li>2b 写成 <code>能/不能；x={…}；x_ev={…}</code>：先落判词，两个序列按 n 的顺序写并<b>标出区间</b>。</li>
+        <li>过程：判据一行（实部偶、虚部奇），再把 e^jω 的系数认成 x[±1] 的那一行。</li>
+      </ul>
+      <p><b>落笔前自查：</b>三个值能不能各自用「全和 / 交错和 / 2π x[0]」一句话说清；偶部那一行不是把原序列抄一遍（除非它本来就偶）。</p>
+    </div>
+
+    <div class="detail" id="bd-b3" hidden>
+      <strong>三 · 抽样与混叠（20 分 · 8 分钟）</strong>
+      <p><b>考什么：</b>折叠频率、各分量折回后的频率（带符号）与 x[n]；抗混叠截止上限、谱线间隔、频率分辨率，以及补零之后这两者各自怎么变。对着第 04 课 objective。</p>
+      <p><b>答案格式要求：</b></p>
+      <ul class="fmt">
+        <li>3a 写成 <code>折叠频率 … Hz；折回 … Hz；x[n]=…</code>：频率一律<b>带单位 Hz</b>，折回那一个要<b>带符号</b>。</li>
+        <li>3b 写成 <code>截止 … Hz；间隔 … Hz；分辨率 … Hz；补零后 间隔 … Hz、分辨率 … Hz</code>：五个数五个单位，别把间隔与分辨率并成一格。</li>
+        <li>过程：折回写「减 2π 的整数倍，再把 sin 的奇性带上」；3b 写清「间隔看 N、分辨率看实际样点数」。</li>
+      </ul>
+      <p><b>落笔前自查：</b>折回的频率落在 (−f_s/2, f_s/2] 里；sin 分量翻号、cos 不翻；补零只动间隔。</p>
+    </div>
+
+    <div class="detail" id="bd-b4" hidden>
+      <strong>四 · 频响与零极点（20 分 · 8 分钟）</strong>
+      <p><b>考什么：</b>由 H(z) 的零极点几何判类型并算三点增益；由差分方程写 H(z) 再回判类型、FIR/IIR 与稳定。对着第 06 课「由零极点草图判断滤波器类型与频响形状」。</p>
+      <p><b>答案格式要求：</b></p>
+      <ul class="fmt">
+        <li>4a 写成 <code>零点 z=…；极点 z=…；H=…、…、…；低通/高通/带通/带阻</code>：三个增益按 ω=0、π/2、π 的顺序，最后落一个类型词。</li>
+        <li>4b 写成 <code>H(z)=…；零点 z=…、极点 z=…；H(e^j0)=…、H(e^jπ)=…；低通/高通、FIR/IIR、稳定/不稳定</code>：三个判词都要落，别只给 H(z)。</li>
+        <li>过程：先化正次幂再读零极点；类型判据写成「三点增益 + 圆上零点」。</li>
+      </ul>
+      <p><b>落笔前自查：</b>零点在分子、极点在分母；圆上的零点对上了「哪个 ω 处归零」；稳定性看极点是否都在单位圆内。</p>
+    </div>
+
+    <div class="detail" id="bd-b5" hidden>
+      <strong>五 · DFT 与循环卷积（20 分 · 10 分钟）</strong>
+      <p><b>考什么：</b>4 点 DFT 用矩阵式写出四个值；4 点循环卷积与线性卷积不混叠所需的最少点数。对着第 07 课「N 点 DFT 的矩阵形式并手算 4 点 DFT」与第 08 课「循环卷积、判混叠、补零实现线性卷积」。</p>
+      <p><b>答案格式要求：</b></p>
+      <ul class="fmt">
+        <li>5a 写成 <code>X={…}</code>：四个值按 k=0,1,2,3 的顺序；<b>复数写 a+bj</b>，别只写模。</li>
+        <li>5b 写成 <code>y_C={…}；最少 … 点</code>：四个值按 n=0,1,2,3 的顺序；最后那个「最少」写整数。</li>
+        <li>过程：5a 写一行 W<sub>4</sub><sup>kn</sup> 只取 1,−j,−1,j，再留一行 X[N−k]=X<sup>*</sup>[k] 的校验；5b 写 N ≥ N<sub>x</sub>+N<sub>h</sub>−1 再取最小。</li>
+      </ul>
+      <p><b>落笔前自查：</b>5a 用 X[3]=X<sup>*</sup>[1] 反查过；5b 的下标全程折回 0..3，没出现负下标。</p>
+    </div>
+
+    <p class="cap">每块里两小问各 10 分。<strong>按块记，不取平均</strong>：一块的两小问都空着，那一块就是 0 分；反过来，一块里只要有一小问立得住，这一类题就算能算。</p>
+  </div>
+
+  <div class="note"><strong>先扫一遍再动笔</strong>：40 分钟不是「从第一题一路死磕到底」的 40 分钟。翻开卷子先看五块的标题与小问号，把 6 / 8 / 8 / 8 / 10 写在纸角，哪一块一眼有把握就先做哪一块——顺序由你定，钟点不动。</div>
+</section>
+
+<section id="s-check">
+  <h2>③ 交卷检查清单：十格，每格两笔</h2>
+  <p>十格就是五块 × 两小问。每格只勾两件事：<strong>答案行写了没有</strong>、<strong>过程写了没有</strong>。这里只记状态，不存内容——本页从头到尾不替你写任何一格的结果，也不替你判断对错。两样都勾上的格子才算「齐」。</p>
+
+  <div class="card">
+    <div class="ringwrap">
+      <div class="donutwrap">
+        <div class="cv-wrap"><canvas id="cv-ring" role="img" aria-label="十格清单的环形进度：十段各代表一格，两样都齐的填满，只勾一样的半色，还空着的是空心段"></canvas></div>
+        <p class="cap">十段 = 十格；中间是「两样都齐」的格数。</p>
+      </div>
+      <div>
+        <p class="pmeta" id="ck-meta">答案写了 0 / 10　过程写了 0 / 10　两样都齐 0 / 10</p>
+        <div class="pbar" id="ck-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="十格完成度"><span id="ck-fill"></span></div>
+        <p class="todo" id="ck-miss">还差的格子会列在这里：勾一格少一个。</p>
+        <p class="verdict" id="ck-verdict">十格都还空着：从 1a 开始，写完一小问就回来勾一小问。</p>
+        <div class="tbtns"><button type="button" class="btn" id="ck-reset">清空勾选</button></div>
+      </div>
+    </div>
+    <p class="print-only" id="ck-print">打印时的勾选状态：答案 0 / 10、过程 0 / 10、两样都齐 0 / 10。</p>
+
+    <ul class="cells">
+      <li class="cellrow" data-k="1a">
+        <span class="ckey">1a</span>
+        <span class="cname">卷积和：全部样点与 n 的范围</span>
+        <span class="cstat" id="cs-1a">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="1a" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="1a" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="1b">
+        <span class="ckey">1b</span>
+        <span class="cname">循环移位与循环反转：各一串值</span>
+        <span class="cstat" id="cs-1b">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="1b" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="1b" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="2a">
+        <span class="ckey">2a</span>
+        <span class="cname">DTFT 的三个取巧值</span>
+        <span class="cstat" id="cs-2a">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="2a" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="2a" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="2b">
+        <span class="ckey">2b</span>
+        <span class="cname">能否是实序列的 DTFT：x[n] 与偶部</span>
+        <span class="cstat" id="cs-2b">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="2b" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="2b" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="3a">
+        <span class="ckey">3a</span>
+        <span class="cname">折叠频率、折回后的频率与 x[n]</span>
+        <span class="cstat" id="cs-3a">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="3a" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="3a" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="3b">
+        <span class="ckey">3b</span>
+        <span class="cname">截止、谱线间隔、分辨率与补零后的变化</span>
+        <span class="cstat" id="cs-3b">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="3b" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="3b" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="4a">
+        <span class="ckey">4a</span>
+        <span class="cname">零极点、三点增益与类型</span>
+        <span class="cstat" id="cs-4a">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="4a" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="4a" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="4b">
+        <span class="ckey">4b</span>
+        <span class="cname">由差分方程写 H(z)、判类型与稳定</span>
+        <span class="cstat" id="cs-4b">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="4b" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="4b" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="5a">
+        <span class="ckey">5a</span>
+        <span class="cname">4 点 DFT 的四个值</span>
+        <span class="cstat" id="cs-5a">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="5a" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="5a" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+      <li class="cellrow" data-k="5b">
+        <span class="ckey">5b</span>
+        <span class="cname">4 点循环卷积与最少点数</span>
+        <span class="cstat" id="cs-5b">还空着</span>
+        <span class="cks"><label class="cklab"><input type="checkbox" class="ck" data-k="5b" data-part="ans"><span>答案行写了</span></label><label class="cklab"><input type="checkbox" class="ck" data-k="5b" data-part="proc"><span>过程写了</span></label></span>
+      </li>
+    </ul>
+    <p class="cap">勾的是状态，不是内容：勾上「答案行写了」只说明那一行不再空着，对错由判分脚本与你自己按 objective 逐题标的三档来说。</p>
+  </div>
+
+  <div class="trap"><strong>只写答案的那一格拿不到步骤分</strong>判分脚本对「过程写没写」只核一句话，但卷面的步骤分要看判据与中间值。所以每格两笔都得勾上，缺一笔就是缺一格。</div>
+</section>
+
+<section id="s-formula">
+  <h2>④ 公式与记法卡：七张，只给公式与判据</h2>
+  <p>七张卡各管一类题。公式一直看得见；勾上「遮住判据」以后，判据那一行会糊掉，先自己说一遍再点「看判据」——这是本页唯一允许你「考自己」的地方，它也不含任何一格的结果。每张卡末尾的「本卷用在」只说用在哪一格，不给那一格的值。</p>
+
+  <div class="ftools">
+    <label class="toggle"><input type="checkbox" id="in-mask"><span>遮住判据，自己先说一遍</span></label>
+    <span class="cap" style="margin:0">（公式不动；判据逐张点开）</span>
+  </div>
+
+  <div class="fdeck" id="fdeck">
+    <article class="fcard" data-k="f1">
+      <div class="fhead"><span class="fno">①</span><span class="ftitle">卷积长度：先定长度，再逐行填</span></div>
+      <div class="formula">y[n] = x[n] * h[n]　→　样点数 = N<sub>x</sub> + N<sub>h</sub> − 1</div>
+      <p class="fcrit" id="fc-1"><b>判据：</b>动笔前先把 N<sub>x</sub>+N<sub>h</sub>−1 写在纸角，按这个长度排好行数再逐行填；结果里冒出来的 0 也是样点，不能当结尾。</p>
+      <button type="button" class="reveal" id="fr-1" data-k="f1" hidden>看判据</button>
+      <p class="fuse">本卷用在 1a。范围跟着搬：n 从 0 起，止于 N<sub>x</sub>+N<sub>h</sub>−2；循环移位、循环反转的结果则留在 0 ≤ n ≤ N−1。</p>
+    </article>
+
+    <article class="fcard" data-k="f2">
+      <div class="fhead"><span class="fno">②</span><span class="ftitle">折回三步：把 ω 折进 (−π, π]</span></div>
+      <div class="formula">ω ← ω − 2πk，k = round(ω / 2π)　使　−π &lt; ω ≤ π</div>
+      <p class="fcrit" id="fc-2"><b>三步：</b>① 把频率换成数字角频率；② 减 2π 的整数倍，折进 (−π, π]；③ 借 cos 偶、sin 奇写回时域——折到负频，sin 前面要带负号。</p>
+      <button type="button" class="reveal" id="fr-2" data-k="f2" hidden>看判据</button>
+      <p class="fuse">本卷用在 3a。同一件事在 f 轴上说：折回落在 (−f<sub>s</sub>/2, f<sub>s</sub>/2]；折叠频率是 f<sub>s</sub>/2。</p>
+    </article>
+
+    <article class="fcard" data-k="f3">
+      <div class="fhead"><span class="fno">③</span><span class="ftitle">数字角频率：连续频率除以采样率再乘 2π</span></div>
+      <div class="formula">ω<sub>0</sub> = 2π f / f<sub>s</sub>　（f 为连续频率，f<sub>s</sub> 为采样率）</div>
+      <p class="fcrit" id="fc-3"><b>判据：</b>序列的周期看 ω<sub>0</sub>/(2π) 能不能写成既约分数 p/q——能，周期就是 q；写不成（无理数），这个序列没有周期。正弦序列的周期性是这一条的直接后果。</p>
+      <button type="button" class="reveal" id="fr-3" data-k="f3" hidden>看判据</button>
+      <p class="fuse">本卷用在 3a 的 x[n] 与「正弦序列周期」那一类填空。落笔时写清用的是 Hz 还是 rad。</p>
+    </article>
+
+    <article class="fcard" data-k="f4">
+      <div class="fhead"><span class="fno">④</span><span class="ftitle">三个取巧值：不展开求和式</span></div>
+      <div class="formula">X(e<sup>j0</sup>) = Σ x[n]　　X(e<sup>jπ</sup>) = Σ (−1)<sup>n</sup> x[n]　　 ∫<sub>−π</sub><sup>π</sup> X(e<sup>jω</sup>) dω = 2π x[0]</div>
+      <p class="fcrit" id="fc-4"><b>判据：</b>全和、交错和、2π x[0]——三条近路。交错和的 (−1)<sup>n</sup> 要按原来的下标带符号，负下标处别丢号；第三个结果一定含 π。</p>
+      <button type="button" class="reveal" id="fr-4" data-k="f4" hidden>看判据</button>
+      <p class="fuse">本卷用在 2a。第二个值验一遍「x[n] 的奇偶对称」，第三个值验一遍「x[0] 有没有算错」。</p>
+    </article>
+
+    <article class="fcard" data-k="f5">
+      <div class="fhead"><span class="fno">⑤</span><span class="ftitle">DFT 矩阵元素：W<sub>N</sub> 是那个旋转因子</span></div>
+      <div class="formula">X[k] = Σ<sub>n=0</sub><sup>N−1</sup> x[n] W<sub>N</sub><sup>kn</sup>，　W<sub>N</sub> = e<sup>−j2π/N</sup>；N=4 时 W<sub>4</sub><sup>kn</sup> 只取 1, −j, −1, j</div>
+      <p class="fcrit" id="fc-5"><b>判据：</b>4 点 DFT 不必默写整张矩阵，写出 W<sub>4</sub><sup>kn</sup> 的四种取值就够；算完用 X[N−k] = X<sup>*</sup>[k] 反查一遍，四个值里应有一对共轭。</p>
+      <button type="button" class="reveal" id="fr-5" data-k="f5" hidden>看判据</button>
+      <p class="fuse">本卷用在 5a。四个值按 k=0,1,2,3 写，复数写成 a+bj。</p>
+    </article>
+
+    <article class="fcard" data-k="f6">
+      <div class="fhead"><span class="fno">⑥</span><span class="ftitle">循环卷积：点数够不够，先判再算</span></div>
+      <div class="formula">y<sub>C</sub>[n] = Σ<sub>r</sub> y<sub>L</sub>[n + rN]；　不混叠条件　N ≥ N<sub>x</sub> + N<sub>h</sub> − 1</div>
+      <p class="fcrit" id="fc-6"><b>判据：</b>N 小于 N<sub>x</sub>+N<sub>h</sub>−1 时，循环卷积就是线性卷积按 N 折回、叠在一起的结果；N 取得够大，两者才逐点相等。算循环卷积时下标永远折回 0..N−1。</p>
+      <button type="button" class="reveal" id="fr-6" data-k="f6" hidden>看判据</button>
+      <p class="fuse">本卷用在 5b。要上机实现时，再把这个 N 补到 2 的幂。</p>
+    </article>
+
+    <article class="fcard" data-k="f7">
+      <div class="fhead"><span class="fno">⑦</span><span class="ftitle">谱线间隔与频率分辨率：一个看 N，一个看实际样点数</span></div>
+      <div class="formula">谱线间隔 = f<sub>s</sub> / N　（N 是 DFT 点数）　　；　　频率分辨率 = f<sub>s</sub> / L　（L 是实际样点数）</div>
+      <p class="fcrit" id="fc-7"><b>判据：</b>补零只让 N 变大——谱线更密，间隔更小；分辨率由真正观测到的那段长度 L/f<sub>s</sub> 决定，补零不会让它变好。两格是两个数，别写成同一个。</p>
+      <button type="button" class="reveal" id="fr-7" data-k="f7" hidden>看判据</button>
+      <p class="fuse">本卷用在 3b。抗混叠截止先看折叠频率，再看实际滤波器能不能做到。</p>
+    </article>
+  </div>
+  <p class="cap">卡上没有任何一格的数值：这一页不给答案，只给「拿什么去核对」。</p>
+</section>
+
+<section id="s-stuck">
+  <h2>⑤ 最容易卡住的六处：症状 → 一步动作</h2>
+  <p>照说明页「最可能卡在哪」那张表改写的六处。每一处只两行：现场常是什么样（症状），以及此刻立刻做的那一个动作。别一次点开六条——卡在哪一处，就只点那一处。</p>
+
+  <div class="stucks">
+    <article class="stuck">
+      <button type="button" class="sthead" id="sh-s1" data-k="s1" aria-expanded="false" aria-controls="sb-1">
+        <span class="sno">①</span><span class="sname">卷积样点数少了</span>
+        <span class="ssym">症状：写到结果里冒出一个 0 就收笔，后面几个样点整段丢掉。</span>
+        <span class="smark" id="sm-s1">点开看一步动作</span>
+      </button>
+      <div class="sbody" id="sb-1" hidden>
+        <p><b>当场怎么办（一步动作）：</b>停笔，先在纸角写 N<sub>x</sub>+N<sub>h</sub>−1，按这个个数把空位一排画好；然后从左到右逐行填，中间那个 0 也照填——它也是一个样点。</p>
+        <p><b>为什么：</b>卷积和是「反转—平移—相乘—求和」，只要平移窗口还叠着，输出就还没结束；0 只说明这一格的两段没对上，不说明序列到头了。</p>
+      </div>
+    </article>
+
+    <article class="stuck">
+      <button type="button" class="sthead" id="sh-s2" data-k="s2" aria-expanded="false" aria-controls="sb-2">
+        <span class="sno">②</span><span class="sname">循环移位当成线性移位</span>
+        <span class="ssym">症状：前两位直接补零，负下标留在草稿纸上没折回去。</span>
+        <span class="smark" id="sm-s2">点开看一步动作</span>
+      </button>
+      <div class="sbody" id="sb-2" hidden>
+        <p><b>当场怎么办（一步动作）：</b>先不算值，先把下标单独写一行：把 n−n<sub>0</sub> 与 −n 逐个模 N 折回 0..N−1（加或减 N 的整数倍），折好之后再按这行下标去取数。</p>
+        <p><b>为什么：</b>循环移位只在自己的那一圈里转，不往两边长：取数下标永远是 0..N−1，所以结果里既没有补零位、也没有负下标。</p>
+      </div>
+    </article>
+
+    <article class="stuck">
+      <button type="button" class="sthead" id="sh-s3" data-k="s3" aria-expanded="false" aria-controls="sb-3">
+        <span class="sno">③</span><span class="sname">折回之后忘了翻号</span>
+        <span class="ssym">症状：越过折叠频率的 sin 分量，折回来还是写成正号。</span>
+        <span class="smark" id="sm-s3">点开看一步动作</span>
+      </button>
+      <div class="sbody" id="sb-3" hidden>
+        <p><b>当场怎么办（一步动作）：</b>折完频率先别写 x[n]：在草稿上标一句「cos 偶、sin 奇」，再看这个分量折到的是正频还是负频——折到负频，sin 前面补一个负号，cos 不动，然后才代回时域。</p>
+        <p><b>为什么：</b>折回靠的是 e<sup>jω</sup> 的 2π 周期性；cos 与 sin 对 −ω 的反应不一样，符号的那一步正是最容易漏的。</p>
+      </div>
+    </article>
+
+    <article class="stuck">
+      <button type="button" class="sthead" id="sh-s4" data-k="s4" aria-expanded="false" aria-controls="sb-4">
+        <span class="sno">④</span><span class="sname">谱线间隔与分辨率混着写</span>
+        <span class="ssym">症状：两格都写成 f<sub>s</sub>/N，补零那一问也照抄一遍。</span>
+        <span class="smark" id="sm-s4">点开看一步动作</span>
+      </button>
+      <div class="sbody" id="sb-4" hidden>
+        <p><b>当场怎么办（一步动作）：</b>在纸上把两个符号分开写：间隔用 N（DFT 点数），分辨率用 L（实际样点数）；补零那一问只动 N、L 不动，所以只有间隔变。</p>
+        <p><b>为什么：</b>补零是在序列尾巴上添 0，观测到的信号长度没变——谱线更密了，但两条谱线之间的事仍然分不出来。</p>
+      </div>
+    </article>
+
+    <article class="stuck">
+      <button type="button" class="sthead" id="sh-s5" data-k="s5" aria-expanded="false" aria-controls="sb-5">
+        <span class="sno">⑤</span><span class="sname">只看 ω=0 就判类型</span>
+        <span class="ssym">症状：算出 H(e<sup>j0</sup>) 是 0，顺手就写「低通」。</span>
+        <span class="smark" id="sm-s5">点开看一步动作</span>
+      </button>
+      <div class="sbody" id="sb-5" hidden>
+        <p><b>当场怎么办（一步动作）：</b>再补两点：ω=π 与单位圆上零点所在的那个 ω，三点增益连成一条曲线之后再落类型词。零点在圆上，那一点的增益本来就是 0，它只说明「这里被挖掉了」。</p>
+        <p><b>为什么：</b>类型看的是整条幅频的形状：低频高、高频低才叫低通；中间挖掉一段是带阻。一个点定不了类型。</p>
+      </div>
+    </article>
+
+    <article class="stuck">
+      <button type="button" class="sthead" id="sh-s6" data-k="s6" aria-expanded="false" aria-controls="sb-6">
+        <span class="sno">⑥</span><span class="sname">循环卷积点数取得不够</span>
+        <span class="ssym">症状：直接用 N=4 算循环卷积，交上去才发现那是混叠的情形。</span>
+        <span class="smark" id="sm-s6">点开看一步动作</span>
+      </button>
+      <div class="sbody" id="sb-6" hidden>
+        <p><b>当场怎么办（一步动作）：</b>先写判据 N ≥ N<sub>x</sub>+N<sub>h</sub>−1，算出满足条件的最小整数，再回答「最少几点」；对「算 4 点循环卷积」那一问，照题面给的 N 算，但要在过程里说明它是不是混叠的。</p>
+        <p><b>为什么：</b>N 不够时循环卷积等于线性卷积按 N 折回叠加，两个答案不是一回事；题目问「不混叠最少几点」时，问的就是那条不等式。</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="s-submit">
+  <h2>⑥ 交卷流程：写满十格，才去跑判分</h2>
+  <p>顺序是这样的，别跳步——尤其别在交卷前翻参考解。</p>
+
+  <ol class="steps">
+    <li><strong>写满十格</strong>：每小问两条标记行都落笔——<code>过程</code> 那片写判据与中间值（2–4 行），<code>答案</code> 行照那一小问末尾的「答案格式」写。只写答案的那一格，卷面拿不到步骤分。</li>
+    <li><strong>过一遍 ③ 的清单</strong>：十格逐格看，答案写了没有、过程写了没有，两样都勾上。</li>
+    <li><strong>跑一次判分</strong>：阅读端文末「交卷后跑一次判分」那一格的「跑一次」，跑的就是任务目录 <code>lab/0009-时域到DFT/</code> 里的 <code>sh check.sh</code>；在终端里手敲同一条命令，结果一模一样。</li>
+    <li><strong>读它印的逐格事实</strong>：<code>答案 1a 读到：…</code>、<code>对不上 3b：缺「…」</code>，最后是这一次的退出码。<strong>非零退出码不是判决，是事实</strong>——它只说「这一格此刻立不住」，判不判、怎么判不归它。</li>
+    <li><strong>没过就回那一格改</strong>：按它指出的那一项回 ④ 找公式、回 ⑤ 找一步动作，重算之后改写那一格；<b>别改答案行去凑</b>——凑上去的那一格，交卷后自己按 objective 标三档时也立不住。</li>
+    <li><strong>最后才翻参考解</strong>：十格都对上之后，对照做法与易错；然后逐题标一次「这题我能独立算完 / 要回看书上的公式 / 算不出」，连这张卷一起交给总控。</li>
+  </ol>
+
+  <div class="card">
+    <h3>闸门：十格都齐了吗</h3>
+    <p class="cap" style="margin:.1em 0 .6em">这一下不判对错，只数格子：两样都勾上的算齐。齐了才值得去跑判分——省得跑出来一排「还空着」。</p>
+    <div class="gate">
+      <div class="tbtns"><button type="button" class="btn primary" id="gate-btn">我做完了，过闸门</button></div>
+      <p class="verdict" id="gate-verdict">还没查：先在 ③ 里把十格逐格过一遍，再点这里。</p>
+    </div>
+  </div>
+
+  <div class="trap"><strong>交卷前别翻参考解</strong>翻一次，这张卷就只能当练习，不能当验收证据。闭卷 40 分钟里没有参考解，只有纸笔和这张卷。</div>
+
+  <div class="note"><strong>非零不是判决，是事实</strong>：判分脚本逐格告诉你它读到了什么、哪一格空着、对不上时缺哪一项；它不给你评分，也不替你判断「这一类题会不会」。步骤分与判据写得清不清，仍要看卷面本身。</div>
+
+  <div class="note">时间超了也别慌：在纸上记一句「卡在哪一块、卡了几分钟」，交卷后连同三档标记一起交给总控——那一条比分数更值钱。</div>
+</section>
+
+<footer>
+  <p>对应实验：第 09 课 · 实验一：时域到 DFT 纸面验收</p>
+  <p>本页是验收准备页（验收台 + 交卷检查台），正式说明与题目在阅读端：五块卷面在 <code>lab/0009-时域到DFT/作答/作答.md</code>，lab 说明书在 <code>lab/README.md</code>，判分入口是 <code>lab/0009-时域到DFT/check.sh</code>。本页不写答案、不抄题面、也不出题；无外部依赖，离线可用。</p>
+</footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var META = {
+    '--fg': '#1b1b1b', '--bg': '#fbfaf7', '--muted': '#5f5f5f', '--line': '#d8d4cc',
+    '--accent': '#b8451f', '--accent2': '#1f6f8b', '--warn': '#b3261e',
+    '--ok': '#2e7d32', '--chip': '#f1ede5'
+  };
+  var PRINT_META = {
+    '--fg': '#000000', '--bg': '#ffffff', '--muted': '#333333', '--line': '#a8a8a8',
+    '--accent': '#8c2f12', '--accent2': '#14506a', '--warn': '#8a1f19',
+    '--ok': '#215c26', '--chip': '#efefef'
+  };
+  var PRINT = false;
+  var C = {};
+
+  function $(id) { return document.getElementById(id); }
+  function eachEl(sel, fn) {
+    var n = document.querySelectorAll(sel);
+    for (var i = 0; i < n.length; i++) { fn(n[i], i); }
+  }
+  function col(name) { return C[name] || META[name]; }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function txt(id, s) { var el = $(id); if (el) { el.textContent = s; } }
+  function nowMs() { return Date.now(); }
+
+  function refreshColors() {
+    for (var k in META) {
+      var v = '';
+      if (!PRINT) {
+        try {
+          v = getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+        } catch (e) {
+          v = '';
+        }
+      }
+      C[k] = v || (PRINT ? PRINT_META[k] : META[k]);
+    }
+  }
+
+  function prep(cv, height) {
+    var w = cv.clientWidth || 640;
+    if (w < 240) { w = 240; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    cv.style.height = height + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height, dpr: dpr };
+  }
+
+  /* ---------- ① 40 分钟验收台 ---------- */
+
+  var TOTAL = 40 * 60;
+  var PHASES = [
+    { no: '一', name: '时域运算与卷积和', min: 6 },
+    { no: '二', name: 'DTFT', min: 8 },
+    { no: '三', name: '抽样与混叠', min: 8 },
+    { no: '四', name: '频响与零极点', min: 8 },
+    { no: '五', name: 'DFT 与循环卷积', min: 10 }
+  ];
+  var T = { left: TOTAL, running: false, started: false, last: 0, timer: null };
+
+  function fmtClock(sec) {
+    var s = Math.max(0, Math.round(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function elapsedSec() { return TOTAL - T.left; }
+  function phaseCum(i) {
+    var acc = 0;
+    for (var j = 0; j <= i; j++) { acc += PHASES[j].min * 60; }
+    return acc;
+  }
+  function phaseIndex() {
+    var e = elapsedSec();
+    for (var i = 0; i < PHASES.length; i++) {
+      if (e < phaseCum(i)) { return i; }
+    }
+    return PHASES.length;
+  }
+  function showRhythm(on) {
+    var el = $('rhythm');
+    if (el) { el.className = on ? 'phases' : 'phases off'; }
+  }
+
+  function updatePhases() {
+    var idx = T.started ? phaseIndex() : -1;
+    eachEl('.phase', function (el) {
+      var i = parseInt(el.getAttribute('data-i'), 10);
+      var cls = 'phase';
+      var mark = '待做';
+      if (idx >= 0) {
+        if (i < idx) { cls += ' done'; mark = '已过'; }
+        else if (i === idx) { cls += ' now'; mark = '现在'; }
+      }
+      el.className = cls;
+      txt('ps-' + i, mark);
+    });
+  }
+
+  function renderTimer() {
+    var clk = $('t-clock');
+    if (clk) {
+      clk.textContent = fmtClock(T.left);
+      clk.className = 'tclock' + (T.left <= 300 ? ' late' : (T.left <= 600 ? ' near' : ''));
+    }
+    var lf = $('t-left');
+    if (lf) {
+      lf.textContent = (T.left <= 0)
+        ? '时间到：停笔，记下卡在哪一块、卡了几分钟'
+        : ('还剩 ' + Math.ceil(T.left / 60) + ' 分钟');
+      lf.className = 'tleft' + (T.left <= 300 ? ' late' : (T.left <= 600 ? ' near' : ''));
+    }
+    txt('t-state', (T.left <= 0) ? '已结束' : (T.running ? '计时中' : (T.started ? '暂停' : '未开始')));
+    var sb = $('btn-start');
+    if (sb) {
+      sb.disabled = T.running || T.left <= 0;
+      sb.textContent = T.running ? '进行中' : ((T.started && T.left > 0) ? '继续' : '开始');
+    }
+    var pb = $('btn-pause');
+    if (pb) { pb.disabled = !T.running; }
+    updatePhases();
+    drawTimeline();
+  }
+
+  function stepTimer() {
+    if (!T.running) { return; }
+    var t = nowMs();
+    var dt = (t - T.last) / 1000;
+    T.last = t;
+    if (dt <= 0) { return; }
+    T.left = Math.max(0, T.left - dt);
+    if (T.left <= 0) {
+      T.left = 0;
+      T.running = false;
+      if (T.timer) { clearInterval(T.timer); T.timer = null; }
+    }
+    renderTimer();
+  }
+
+  function startTimer() {
+    if (T.running || T.left <= 0) { return; }
+    T.running = true;
+    T.started = true;
+    T.last = nowMs();
+    if (T.timer) { clearInterval(T.timer); }
+    T.timer = setInterval(stepTimer, 200);
+    showRhythm(true);
+    renderTimer();
+  }
+
+  function pauseTimer() {
+    if (!T.running) { return; }
+    T.running = false;
+    if (T.timer) { clearInterval(T.timer); T.timer = null; }
+    renderTimer();
+  }
+
+  function resetTimer() {
+    T.running = false;
+    T.started = false;
+    if (T.timer) { clearInterval(T.timer); T.timer = null; }
+    T.left = TOTAL;
+    showRhythm(false);
+    renderTimer();
+  }
+
+  function drawTimeline() {
+    var cv = $('cv-timeline');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 540;
+    var p = prep(cv, narrow ? 94 : 106);
+    var ctx = p.ctx;
+    var b = { x0: 8, x1: p.w - 8, y0: 30, y1: p.h - 30 };
+    b.w = b.x1 - b.x0;
+    b.h = b.y1 - b.y0;
+
+    var totalMin = 0;
+    for (var t = 0; t < PHASES.length; t++) { totalMin += PHASES[t].min; }
+    var eMin = elapsedSec() / 60;
+    var X = function (mi) { return b.x0 + (mi / totalMin) * b.w; };
+
+    ctx.font = '13px ' + FONT;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = col('--muted');
+    ctx.fillText('建议节奏 6 / 8 / 8 / 8 / 10 分钟', b.x0 + 2, b.y0 - 20);
+    if (T.left <= 0) {
+      ctx.fillStyle = col('--warn');
+      ctx.textAlign = 'right';
+      ctx.fillText('时间到', b.x1 - 2, b.y0 - 20);
+    } else if (T.started) {
+      ctx.fillStyle = col('--muted');
+      ctx.textAlign = 'right';
+      ctx.fillText('已用 ' + Math.floor(eMin) + ' 分钟', b.x1 - 2, b.y0 - 20);
+    }
+
+    var acc = 0;
+    for (var i = 0; i < PHASES.length; i++) {
+      var ph = PHASES[i];
+      var xa = X(acc);
+      var xb = X(acc + ph.min);
+      var wSeg = Math.max(2, xb - xa - 2);
+      var past = eMin >= acc + ph.min - 1e-9;
+      var cur = !past && eMin >= acc;
+      ctx.fillStyle = (past || cur) ? col('--accent') : col('--chip');
+      ctx.globalAlpha = past ? 1 : (cur ? 0.24 : 1);
+      ctx.fillRect(xa + 1, b.y0, wSeg, b.h);
+      ctx.globalAlpha = 1;
+      if (cur) {
+        ctx.strokeStyle = col('--accent2');
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(xa + 1.5, b.y0 + 0.5, wSeg - 1, b.h - 1);
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = past ? col('--bg') : col('--fg');
+      ctx.font = '600 13px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ph.no, xa + (xb - xa) / 2, b.y0 + b.h / 2);
+      acc += ph.min;
+    }
+
+    ctx.font = '12px ' + FONT;
+    ctx.fillStyle = col('--muted');
+    ctx.textBaseline = 'top';
+    var marks = [0, 6, 14, 22, 30, 40];
+    for (var m = 0; m < marks.length; m++) {
+      var px = X(marks[m]);
+      ctx.textAlign = (m === 0) ? 'left' : (m === marks.length - 1 ? 'right' : 'center');
+      ctx.fillText(marks[m] + '′', clamp(px, b.x0, b.x1), b.y1 + 6);
+    }
+
+    var hx = X(clamp(eMin, 0, totalMin));
+    ctx.strokeStyle = col('--accent2');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(hx, b.y0 - 1);
+    ctx.lineTo(hx, b.y1 + 1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(hx, b.y0, 3.4, 0, 6.2832);
+    ctx.fillStyle = col('--accent2');
+    ctx.fill();
+  }
+
+  function bindTimer() {
+    var sb = $('btn-start');
+    if (sb) { sb.addEventListener('click', function () { startTimer(); }); }
+    var pb = $('btn-pause');
+    if (pb) { pb.addEventListener('click', function () { pauseTimer(); }); }
+    var rb = $('btn-reset');
+    if (rb) { rb.addEventListener('click', function () { resetTimer(); }); }
+  }
+
+  /* ---------- ② 五块 ---------- */
+
+  var BLOCK_BOX = { b1: 'bd-b1', b2: 'bd-b2', b3: 'bd-b3', b4: 'bd-b4', b5: 'bd-b5' };
+
+  function showBlock(key) {
+    eachEl('.bar', function (el) {
+      el.setAttribute('aria-pressed', el.getAttribute('data-k') === key ? 'true' : 'false');
+    });
+    for (var k in BLOCK_BOX) {
+      if (!BLOCK_BOX.hasOwnProperty(k)) { continue; }
+      var box = $(BLOCK_BOX[k]);
+      if (box) { box.hidden = (k !== key); }
+    }
+  }
+
+  function bindBlocks() {
+    eachEl('.bar', function (el) {
+      el.addEventListener('click', function () { showBlock(el.getAttribute('data-k')); });
+    });
+    showBlock('b1');
+  }
+
+  /* ---------- ③ 十格清单 ---------- */
+
+  var CELLS = [
+    { k: '1a' }, { k: '1b' }, { k: '2a' }, { k: '2b' }, { k: '3a' },
+    { k: '3b' }, { k: '4a' }, { k: '4b' }, { k: '5a' }, { k: '5b' }
+  ];
+  var STATE = {};
+
+  function readChecks() {
+    var map = {};
+    for (var i = 0; i < CELLS.length; i++) {
+      map[CELLS[i].k] = { a: false, p: false };
+    }
+    eachEl('.ck', function (el) {
+      var k = el.getAttribute('data-k');
+      if (!map[k]) { return; }
+      if (el.getAttribute('data-part') === 'ans') { map[k].a = !!el.checked; }
+      else { map[k].p = !!el.checked; }
+    });
+    return map;
+  }
+
+  function tally() {
+    var map = readChecks();
+    var ans = 0, proc = 0, full = 0, miss = [];
+    var i, k, s;
+    for (i = 0; i < CELLS.length; i++) {
+      k = CELLS[i].k;
+      s = map[k];
+      if (s.a) { ans += 1; }
+      if (s.p) { proc += 1; }
+      if (s.a && s.p) { full += 1; }
+      else if (s.a) { miss.push(k + '（缺过程）'); }
+      else if (s.p) { miss.push(k + '（缺答案）'); }
+      else { miss.push(k + '（还空着）'); }
+    }
+    return { map: map, ans: ans, proc: proc, full: full, miss: miss };
+  }
+
+  function updateChecks() {
+    var c = tally();
+    STATE = c.map;
+    var i, k, s, el;
+    for (i = 0; i < CELLS.length; i++) {
+      k = CELLS[i].k;
+      s = c.map[k];
+      el = $('cs-' + k);
+      if (!el) { continue; }
+      if (s.a && s.p) { el.textContent = '两样都齐'; el.className = 'cstat s2'; }
+      else if (s.a) { el.textContent = '缺过程'; el.className = 'cstat s1'; }
+      else if (s.p) { el.textContent = '缺答案'; el.className = 'cstat s1'; }
+      else { el.textContent = '还空着'; el.className = 'cstat s0'; }
+    }
+    txt('ck-meta', '答案写了 ' + c.ans + ' / ' + CELLS.length +
+      '　过程写了 ' + c.proc + ' / ' + CELLS.length +
+      '　两样都齐 ' + c.full + ' / ' + CELLS.length);
+    var fill = $('ck-fill');
+    if (fill) { fill.style.width = (c.full / CELLS.length * 100) + '%'; }
+    var bar = $('ck-bar');
+    if (bar) {
+      bar.setAttribute('aria-valuenow', String(c.full));
+      bar.setAttribute('aria-valuemax', String(CELLS.length));
+    }
+    if (c.full === CELLS.length) {
+      txt('ck-miss', '十格全齐：答案行与过程都落了笔。去 ⑥ 过闸门、跑一次判分。');
+    } else {
+      txt('ck-miss', '还差 ' + (CELLS.length - c.full) + ' 格：' + c.miss.join('、') + '。两样都勾上才算一格。');
+    }
+    var vd = $('ck-verdict');
+    if (vd) {
+      if (c.full === CELLS.length) {
+        vd.className = 'verdict ok';
+        vd.textContent = '十格都齐了。交卷前再做一件事：把 1a–5b 的 n、k 范围逐格扫一遍，范围跟着搬的那几格最容易漏。';
+      } else if (c.full === 0) {
+        vd.className = 'verdict';
+        vd.textContent = '一格都没齐：从 1a 开始，写完一小问就回来勾一小问，别攒到最后一起勾。';
+      } else {
+        vd.className = 'verdict';
+        vd.textContent = '已齐 ' + c.full + ' 格，还剩 ' + (CELLS.length - c.full) + ' 格。先补「缺过程」的——只写答案的那一格，卷面拿不到步骤分。';
+      }
+    }
+    txt('ck-print', '打印时的勾选状态：答案 ' + c.ans + ' / 10、过程 ' + c.proc + ' / 10、两样都齐 ' + c.full + ' / 10。' +
+      (c.full === CELLS.length ? '十格全齐。' : '还差 ' + (CELLS.length - c.full) + ' 格：' + c.miss.join('、') + '。'));
+    drawRing(c);
+  }
+
+  function drawRing(c) {
+    var cv = $('cv-ring');
+    if (!cv) { return; }
+    if (!c) { c = tally(); }
+    var narrow = (cv.clientWidth || 520) < 380;
+    var p = prep(cv, narrow ? 196 : 178);
+    var ctx = p.ctx;
+    var cx = p.w / 2;
+    var cy = p.h / 2;
+    var R = Math.min(p.w, p.h) / 2 - 8;
+    var r = R * 0.6;
+    var n = CELLS.length;
+    var seg = (2 * Math.PI) / n;
+
+    for (var i = 0; i < n; i++) {
+      var s = c.map[CELLS[i].k] || { a: false, p: false };
+      var a0 = -Math.PI / 2 + i * seg + 0.025;
+      var a1 = a0 + seg - 0.05;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, a0, a1);
+      ctx.arc(cx, cy, r, a1, a0, true);
+      ctx.closePath();
+      if (s.a && s.p) {
+        ctx.fillStyle = col('--accent');
+        ctx.fill();
+      } else if (s.a || s.p) {
+        ctx.fillStyle = col('--accent2');
+        ctx.globalAlpha = 0.55;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = col('--chip');
+        ctx.fill();
+        ctx.strokeStyle = col('--line');
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = col('--fg');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 24px ' + FONT;
+    ctx.fillText(c.full + '/' + n, cx, cy - 6);
+    ctx.font = '12px ' + FONT;
+    ctx.fillStyle = col('--muted');
+    ctx.fillText('两样都齐', cx, cy + 15);
+  }
+
+  function bindChecks() {
+    eachEl('.ck', function (el) {
+      el.addEventListener('change', updateChecks);
+    });
+    var rb = $('ck-reset');
+    if (rb) {
+      rb.addEventListener('click', function () {
+        eachEl('.ck', function (el) { el.checked = false; });
+        updateChecks();
+      });
+    }
+  }
+
+  /* ---------- ④ 公式卡 ---------- */
+
+  var MASK = false;
+  var REVEALED = {};
+
+  function syncFormulas() {
+    var deck = $('fdeck');
+    if (deck) { deck.className = MASK ? 'fdeck mask' : 'fdeck'; }
+    for (var i = 1; i <= 7; i++) {
+      var k = 'f' + i;
+      var body = $('fc-' + i);
+      var btn = $('fr-' + i);
+      var shown = !MASK || !!REVEALED[k];
+      if (body) { body.hidden = !shown; }
+      if (btn) { btn.hidden = shown; }
+    }
+    var maskEl = $('in-mask');
+    if (maskEl) { maskEl.checked = MASK; }
+  }
+
+  function bindFormulas() {
+    var maskEl = $('in-mask');
+    if (maskEl) {
+      maskEl.addEventListener('change', function () {
+        MASK = !!maskEl.checked;
+        if (MASK) { REVEALED = {}; }
+        syncFormulas();
+      });
+    }
+    eachEl('.reveal', function (el) {
+      el.addEventListener('click', function () {
+        REVEALED[el.getAttribute('data-k')] = true;
+        syncFormulas();
+      });
+    });
+  }
+
+  /* ---------- ⑤ 六处卡点 ---------- */
+
+  function bindStuck() {
+    eachEl('.sthead', function (el) {
+      el.addEventListener('click', function () {
+        var key = el.getAttribute('data-k');
+        var body = $('sb-' + key.replace(/^s/, ''));
+        if (!body) { return; }
+        var open = body.hidden;
+        body.hidden = !open;
+        el.setAttribute('aria-expanded', open ? 'true' : 'false');
+        txt('sm-' + key, open ? '点这行收起' : '点开看一步动作');
+      });
+    });
+  }
+
+  /* ---------- ⑥ 闸门 ---------- */
+
+  function bindGate() {
+    var btn = $('gate-btn');
+    if (!btn) { return; }
+    btn.addEventListener('click', function () {
+      var c = tally();
+      var vd = $('gate-verdict');
+      if (!vd) { return; }
+      if (c.full === CELLS.length) {
+        vd.className = 'verdict ok';
+        vd.textContent = '闸门开了：十格都齐。去任务目录跑一次 sh check.sh，逐格读它印的事实——非零退出码不是判决，只是说明某一格此刻立不住；没过就回那一格重算，别改答案行去凑。';
+      } else {
+        vd.className = 'verdict warn';
+        vd.textContent = '闸门还关着：还有 ' + (CELLS.length - c.full) + ' 格没齐 —— ' +
+          c.miss.join('、') + '。先回 ③ 补齐，再回来点。';
+      }
+    });
+  }
+
+  /* ---------- 汇总 ---------- */
+
+  function drawAll() {
+    refreshColors();
+    drawTimeline();
+    drawRing();
+  }
+
+  function boot() {
+    refreshColors();
+    bindTimer();
+    bindBlocks();
+    bindChecks();
+    bindFormulas();
+    bindStuck();
+    bindGate();
+    syncFormulas();
+    renderTimer();
+    updateChecks();
+
+    if (typeof window !== 'undefined') {
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) { clearTimeout(rt); }
+        rt = setTimeout(function () { drawAll(); }, 140);
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { drawAll(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+      window.addEventListener('beforeprint', function () { PRINT = true; drawAll(); });
+      window.addEventListener('afterprint', function () { PRINT = false; drawAll(); });
+    }
+  }
+
+  boot();
+})();
+</script>
+
+</body>
+</html>
