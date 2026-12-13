@@ -1,4 +1,4 @@
-updated_at: "2026-12-13T22:00:00+08:00"
+updated_at: "2026-12-13T22:30:00+08:00"
 nodes:
   dsp.intro:
     status: 学习中
@@ -30,6 +30,9 @@ nodes:
   dsp.zt:
     status: 学习中
     notes: 课件、8 题与伴读页已交付；z 变换是零基础块，从定义与 ROC 起步
+  dsp.inverse-zt:
+    status: 学习中
+    notes: 课件、9 题与伴读页已交付（部分分式/长除/ROC 定方向/极点判因果稳定）
   dsp.review:
     status: 学习中
     notes: 已按学生要求先做（第 24 次课完整版），课件+7 题+伴读页已交付；待学生做限时套卷后回灌错题

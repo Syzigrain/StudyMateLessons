@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 11 课伴读 · 逆 z 变换与系统分析</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
+    --accent:#b8451f; --accent2:#1f6f8b; --warn:#b3261e; --ok:#2e7d32;
+    --chip:#f1ede5; --tabon:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1b1e24; --fg:#e9e7e4; --muted:#a2a6ad; --line:#343a45;
+      --accent:#ff9d6b; --accent2:#6fd0e8; --warn:#ff8a80; --ok:#8fd694;
+      --chip:#232830; --tabon:#14161a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%; font-size:17px}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:46em; margin:0 auto; padding:26px 20px 64px}
+  header{margin:0 0 8px}
+  .eyebrow{margin:0 0 .3em; font-size:1rem; letter-spacing:.06em; color:var(--muted)}
+  h1{font-size:1.5rem; line-height:1.35; margin:0 0 .35em; letter-spacing:.01em}
+  h2{font-size:1.16rem; line-height:1.5; margin:0 0 .55em; padding-bottom:.32em; border-bottom:1px solid var(--line)}
+  h3{font-size:1.02rem; margin:1.5em 0 .45em}
+  p{margin:.6em 0}
+  .sub{margin:0 0 .5em; color:var(--muted); font-size:1rem}
+  .badges{margin:.2em 0 .9em}
+  .badge{display:inline-block; font-size:.95rem; line-height:1.7; padding:.05em .62em; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin:0 .4em .35em 0}
+  section{margin:2.7em 0 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
+  canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
+  #cv-pf-plane,#cv-pv-plane{touch-action:none}
+  .cv-wrap{margin:.35em 0 0}
+  .duo{display:grid; grid-template-columns:1.15fr .85fr; gap:.9em; align-items:start}
+  .duo.even{grid-template-columns:1fr 1fr}
+  .duo > div{min-width:0}
+  .legend{display:flex; flex-wrap:wrap; gap:.15em 1.15em; font-size:.95rem; color:var(--muted); margin:.15em 0 .55em}
+  .legend span{display:inline-flex; align-items:center; gap:.4em}
+  .legend i{display:inline-block; width:1.5em; border-top:2px solid currentColor}
+  .legend i.acc{color:var(--accent)}
+  .legend i.acc2{color:var(--accent2)}
+  .legend i.dash{color:var(--muted); border-top-style:dashed}
+  .legend i.solid{color:var(--accent2); border-top-width:2.5px}
+  .legend i.dot{width:.66em; height:.66em; border:0; border-radius:50%; background:var(--accent); align-self:center}
+  .legend i.ring{width:.7em; height:.7em; border:2px solid var(--accent2); border-radius:50%; background:transparent; align-self:center}
+  .legend i.cross{width:.66em; height:.66em; border:0; background:transparent; align-self:center; color:var(--warn); position:relative}
+  .cap{font-size:.95rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.65}
+  .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
+  .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.96rem; flex-wrap:wrap}
+  .ctrl-head span{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ctrl input[type=range]{width:100%; margin:0; accent-color:var(--accent)}
+  .readout{display:flex; flex-wrap:wrap; gap:.3em 1.6em; margin:.75em 0 .1em; padding-top:.65em; border-top:1px dashed var(--line)}
+  .readout div{display:flex; gap:.45em; align-items:baseline; font-size:.96rem; flex-wrap:wrap}
+  .readout .k{color:var(--muted)}
+  .readout .v{font-variant-numeric:tabular-nums; font-weight:600; word-break:break-word}
+  .readout .v.ok{color:var(--ok)}
+  .readout .v.warn{color:var(--warn)}
+  .formula{margin:0 0 .7em; padding:.55em .8em; background:var(--chip); border-radius:6px; font-family:"STIX Two Math","Latin Modern Math","Times New Roman","Noto Serif CJK SC",serif; font-size:1.02rem; line-height:1.9; overflow-x:auto; white-space:nowrap}
+  sup,sub{font-size:.7em; line-height:0}
+  .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.98em; white-space:nowrap}
+  .note{margin:.9em 0; padding:.65em .9em; background:var(--chip); border-radius:8px; font-size:.96rem; line-height:1.75}
+  .trap{margin:.7em 0; padding:.6em .9em; border-left:3px solid var(--warn); background:var(--chip); border-radius:0 8px 8px 0; font-size:.95rem; line-height:1.75}
+  .trap strong{display:block; margin-bottom:.15em; color:var(--warn)}
+  .presets{display:flex; flex-wrap:wrap; gap:.4em; margin:.55em 0 .2em; align-items:center}
+  .preset{font:inherit; font-size:.95rem; line-height:1.6; padding:.26em .8em; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer}
+  .preset:hover{border-color:var(--accent2)}
+  .preset[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:var(--tabon)}
+  .preset:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
+  .preset:disabled{opacity:.45; cursor:default}
+  table{width:100%; border-collapse:collapse; font-size:.95rem; margin:.5em 0 .2em}
+  th,td{padding:.34em .4em; text-align:center; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  th{color:var(--muted); font-weight:600; font-size:.95rem}
+  th:first-child,td:first-child{white-space:nowrap}
+  td.l,th.l{text-align:left}
+  .a-row.on td{background:var(--chip); color:var(--accent); font-weight:600}
+  .tbl-scroll{overflow-x:auto}
+  .calc{margin:.55em 0; padding:.6em .85em; background:var(--chip); border-radius:8px; font-size:.95rem; line-height:1.85; font-variant-numeric:tabular-nums; word-break:break-word}
+  .calc .lbl{color:var(--muted)}
+  .calc b{color:var(--accent); font-weight:600}
+  .calc div{margin:.12em 0}
+  .tagline{display:flex; flex-wrap:wrap; gap:.35em; margin:.45em 0 .1em}
+  .tag{display:inline-block; font-size:.95rem; line-height:1.6; padding:0 .55em; border:1px solid var(--line); border-radius:999px; color:var(--muted)}
+  .tag.in{color:var(--ok); border-color:var(--ok)}
+  .tag.out{color:var(--warn); border-color:var(--warn)}
+  .wrong{margin:.5em 0 0; padding:.5em .7em; background:var(--chip); border-radius:6px; font-size:.95rem; line-height:1.7}
+  .wrong .bad{color:var(--warn); text-decoration:line-through}
+  .wrong .good{color:var(--ok); font-weight:600}
+  .wrong .lbl{color:var(--muted)}
+  .detail{margin-top:.75em; padding:.7em .9em; border-left:3px solid var(--accent); background:var(--chip); border-radius:0 8px 8px 0; font-size:.96rem; line-height:1.75}
+  .detail strong{display:block; margin-bottom:.2em}
+  .detail p{margin:.35em 0}
+  ol.steps{margin:.5em 0; padding-left:1.4em}
+  ol.steps li{margin:.5em 0}
+  ul.check{margin:.5em 0; padding-left:1.3em}
+  ul.check li{margin:.45em 0}
+  .chk{display:flex; align-items:flex-start; gap:.6em; padding:.55em .7em; border:1px solid var(--line); border-radius:8px; margin:.5em 0; font-size:.97rem; line-height:1.7; cursor:pointer}
+  .chk input{margin-top:.3em; accent-color:var(--accent); width:1.1em; height:1.1em; flex:0 0 auto}
+  .chk.done{border-color:var(--ok)}
+  .chk.done .ct{color:var(--ok)}
+  .prog{font-variant-numeric:tabular-nums; font-weight:600}
+  .tri-row{border:1px solid var(--line); border-radius:8px; padding:.6em .75em .45em; margin:.65em 0}
+  .tri-row.on{border-color:var(--accent); background:var(--chip)}
+  .tri-head{display:flex; align-items:center; gap:.5em; flex-wrap:wrap; font-size:.96rem}
+  .tri-head .mono{font-weight:600}
+  .tri-head .k{color:var(--muted)}
+  .ld-pre{margin:.5em 0 .2em; padding:.6em .8em; background:var(--chip); border-radius:8px; font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.9rem; line-height:1.55; overflow-x:auto; white-space:pre}
+  footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:.95rem; color:var(--muted); line-height:1.8}
+  .print-only{display:none}
+  @media (max-width:620px){
+    main{padding:20px 15px 52px}
+    .duo,.duo.even{grid-template-columns:minmax(0,1fr)}
+    table{font-size:.95rem}
+    th,td{padding:.3em .25em}
+    .readout{gap:.3em 1em}
+    .mono,.formula{white-space:normal; overflow-wrap:anywhere}
+    .ld-pre{font-size:.78rem}
+    th:first-child,td:first-child{white-space:normal}
+  }
+  @media print{
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --fg:#000000; --muted:#333333; --line:#999999;
+      --accent:#8c2f12; --accent2:#14506a; --warn:#8a1f19; --ok:#215c26;
+      --chip:#efefef; --tabon:#ffffff; --shadow:none;
+    }
+    body{font-size:10.5pt; line-height:1.6}
+    main{max-width:none; padding:0}
+    .card{box-shadow:none; border-color:#888}
+    h2{break-after:avoid}
+    section{break-before:page}
+    .print-only{display:block; font-size:.95rem; color:#333; margin:.6em 0}
+    footer{break-before:avoid}
+    .cv-wrap,table,.calc,.detail,.wrong,.note,.trap,.chk,.tri-row,.ld-pre{break-inside:avoid}
+    .presets,.ctrl,.chk input{display:none}
+    .tag{border-color:#666; color:#333}
+    .tag.in,.tag.out{color:#333}
+    .tri-row{background:none}
+    .formula,.mono{white-space:normal; overflow-wrap:anywhere}
+    .formula,.tbl-scroll,.ld-pre{overflow:visible}
+    .ld-pre{font-size:8.4pt}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">数字信号处理 · 第 11 课伴读</p>
+  <h1>逆 z 变换与系统分析 · 拖一拖极点与收敛域</h1>
+  <p class="sub">对应课件：第 11 课 · 逆 z 变换与系统分析（节点 dsp.inverse-zt）</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
+  <p>这一页把第 11 课的三个对象放在同一张屏幕上：<b>部分分式</b>、<b>收敛域</b>、<b>极点位置</b>。每一块都能拖、能点、能对照——拖极点看系数怎么变，切收敛域看每一项的方向怎么翻，拖长除的步数看商与样点怎么对上。数字与课件同源：极点 <span class="mono">0.5</span> 与 <span class="mono">−2</span> 的 <span class="mono">H(z)</span>、共轭极点 <span class="mono">0.9e<sup>±j60°</sup></span>、差分方程 <span class="mono">y[n] − 0.6y[n−1] + 0.08y[n−2] = 2x[n] − x[n−1]</span>、长除商的 <span class="mono">1 / 1.6 / −0.52 / 0.4</span> 全部从课件里来。</p>
+  <p>建议顺序：先在 ① 里把极点拖出单位圆，看 <span class="mono">B<sub>k</sub></span> 与「先除以 z」那一步的系数；再切 ② 的三段收敛域，盯住每一项从 <span class="mono">a<sup>n</sup>μ[n]</span> 翻成 <span class="mono">−a<sup>n</sup>μ[−n−1]</span>；然后到 ③ 看同一个 <span class="mono">H(z)</span> 为什么给出三条 <span class="mono">h[n]</span>；④ 用「下一步」把长除的商与样点对齐；⑤ 拖极点过 1 看临界；最后用 ⑥ 的差分方程与自查清单收口。</p>
+  <p class="cap">本页只做可视化与自查，<b>不出题</b>；题目、答案与判分在阅读端。页面里的图全部由 canvas 在本地画，不加载任何外部文件。</p>
+  <p class="print-only">打印版：每一节从新页开始；按钮、滑块与勾选框在打印时隐藏，图上的读数、公式与表格照常保留。</p>
+  <noscript><p class="cap">这一页的图与交互靠脚本在本地绘制；脚本被关掉时，下面的公式、表格与文字说明照常可读。</p></noscript>
+</header>
+
+<section id="s-pf">
+  <h2>① 部分分式：先把 H(z) 除以 z，再乘回来</h2>
+  <p>查表要的形状是 <span class="mono">A / (1 − pz<sup>−1</sup>)</span>，它等于 <span class="mono">Az / (z − p)</span>，分子上带着一个 <span class="mono">z</span>。若直接按分母的因式 <span class="mono">(z − p<sub>k</sub>)</span> 把 <span class="mono">H(z)</span> 拆成 <span class="mono">B<sub>k</sub> / (z − p<sub>k</sub>)</span>，拿到的是 <span class="mono">(B<sub>k</sub>/z) · z/(z − p<sub>k</sub>)</span>：这一项带着一个 <span class="mono">z<sup>−1</sup></span>（相当于挪后一拍），系数也不是表里那个。统一的正确做法只多一步——先把 <span class="mono">H(z)</span> 除以 <span class="mono">z</span>：</p>
+  <div class="formula">H(z)/z = (b<sub>0</sub>z + b<sub>1</sub>) / [(z − p<sub>1</sub>)(z − p<sub>2</sub>)] = B<sub>1</sub>/(z − p<sub>1</sub>) + B<sub>2</sub>/(z − p<sub>2</sub>)，　B<sub>k</sub> = (z − p<sub>k</sub>)·H(z)/z |<sub>z = p<sub>k</sub></sub></div>
+  <div class="formula">两边乘回 z：H(z) = Σ<sub>k</sub> B<sub>k</sub>z/(z − p<sub>k</sub>) = Σ<sub>k</sub> A<sub>k</sub>/(1 − p<sub>k</sub>z<sup>−1</sup>)，　A<sub>k</sub> = B<sub>k</sub></div>
+  <p>下面这个 <span class="mono">H(z)</span> 可以换形态、换分子、拖极点：两个一阶实极点时逐项用遮盖法求系数；一对共轭复极点时只算一个，另一个取共轭。两个形态的默认值就是课件里那两条——<span class="mono">z / [(z − 0.5)(z + 2)]</span> 与 <span class="mono">1/(1 − 0.9z<sup>−1</sup> + 0.81z<sup>−2</sup>)</span>。</p>
+  <div class="card">
+    <div class="presets">
+      <button type="button" class="preset pf-form" data-f="real" aria-pressed="true">两个一阶实极点</button>
+      <button type="button" class="preset pf-form" data-f="pair" aria-pressed="false">一对共轭复极点</button>
+    </div>
+    <div class="presets">
+      <span class="cap" style="margin:0 .2em 0 0">分子：</span>
+      <button type="button" class="preset pf-num" data-num="zinv" aria-pressed="true">z<sup>−1</sup></button>
+      <button type="button" class="preset pf-num" data-num="one" aria-pressed="false">1</button>
+      <button type="button" class="preset pf-num" data-num="onepl" aria-pressed="false">1 + z<sup>−1</sup></button>
+      <button type="button" class="preset pf-num" data-num="twopl" aria-pressed="false">2 + 1.5z<sup>−1</sup></button>
+    </div>
+    <div class="ctrl" id="pf-ctrl-p1">
+      <div class="ctrl-head"><label for="in-pf-p1">极点 p₁（拖滑块，或直接在图上拖叉）</label><span id="pf-p1v">p₁ = 0.50</span></div>
+      <input id="in-pf-p1" type="range" min="-2.5" max="2.5" step="0.05" value="0.5">
+    </div>
+    <div class="ctrl" id="pf-ctrl-p2">
+      <div class="ctrl-head"><label for="in-pf-p2">极点 p₂</label><span id="pf-p2v">p₂ = −2.00</span></div>
+      <input id="in-pf-p2" type="range" min="-2.5" max="2.5" step="0.05" value="-2">
+    </div>
+    <div class="ctrl" id="pf-ctrl-rho" hidden>
+      <div class="ctrl-head"><label for="in-pf-rho">极点半径 ρ</label><span id="pf-rhov">ρ = 0.90</span></div>
+      <input id="in-pf-rho" type="range" min="0.2" max="1.6" step="0.01" value="0.9">
+    </div>
+    <div class="ctrl" id="pf-ctrl-theta" hidden>
+      <div class="ctrl-head"><label for="in-pf-theta">极点辐角 θ</label><span id="pf-thetav">θ = 60°</span></div>
+      <input id="in-pf-theta" type="range" min="0" max="180" step="1" value="60">
+    </div>
+    <div class="cv-wrap"><canvas id="cv-pf-plane" role="img" aria-label="z 平面：当前极点的位置，每个极点模画一个圆，虚线单位圆也在；右下角用小圆圈标出极点模切出的几段收敛域"></canvas></div>
+    <p class="cap" id="pf-cap">…</p>
+    <div class="readout">
+      <div><span class="k">形态</span><span class="v" id="pf-kind">…</span></div>
+      <div><span class="k">极点</span><span class="v" id="pf-poles">…</span></div>
+    </div>
+    <div class="calc" id="pf-hz">…</div>
+    <div class="calc" id="pf-deg">…</div>
+    <div class="calc" id="pf-div">…</div>
+    <div class="calc" id="pf-b">…</div>
+    <div class="calc" id="pf-a">…</div>
+    <div class="calc" id="pf-check">…</div>
+    <div class="detail" id="pf-pairblock" hidden>
+      <strong>共轭两项合成一个实的衰减振荡</strong>
+      <p id="pf-pair-b">…</p>
+      <p id="pf-pair-phi">…</p>
+      <p id="pf-pair-cos">…</p>
+      <p id="pf-pair-h0">…</p>
+    </div>
+    <p class="wrong" id="pf-wrong">…</p>
+  </div>
+  <div class="trap"><strong>省掉「除以 z」会少什么</strong>直接对 <span class="mono">H(z)</span> 按 <span class="mono">(z − p<sub>k</sub>)</span> 拆，拿到的数是 <span class="mono">p<sub>k</sub> · B<sub>k</sub></span>——差一个 <span class="mono">p<sub>k</sub></span> 因子。课件里那个例子：正确的 <span class="mono">B<sub>1</sub> = 0.4</span>，省掉这一步得 <span class="mono">0.5 × 0.4 = 0.2</span>，系数少了一半。上面那个「省掉会写成」的读数会跟着极点实时算给你看。</div>
+</section>
+
+<section id="s-roc">
+  <h2>② 收敛域决定每一项的方向：圆外取因果，圆内取反因果</h2>
+  <p>拆分完，每一项都是 <span class="mono">A/(1 − pz<sup>−1</sup>)</span>，剩下的事只有一件：按收敛域决定这一项取因果还是反因果。判法一句话：<b>收敛域在极点圆之外，这一项取因果；在极点圆之内，这一项取反因果。</b>同一道题里两项可以取相反方向，这正是圆环收敛域给出的双边序列。下面这组部分分式直接取自 ① 当前拖出来的 <span class="mono">H(z)</span>——换一个极点、换一个分子，这里的项与右侧的序列图跟着换。</p>
+  <div class="formula">A/(1 − pz<sup>−1</sup>)：|z| &gt; |p|（圆外，含 ∞）→ A p<sup>n</sup>μ[n]；　|z| &lt; |p|（圆内，含 0）→ −A p<sup>n</sup>μ[−n−1]</div>
+  <div class="card">
+    <div class="presets" id="roc-segs">
+      <button type="button" class="preset roc-seg" id="roc-seg0" aria-pressed="true">…</button>
+      <button type="button" class="preset roc-seg" id="roc-seg1" aria-pressed="false">…</button>
+      <button type="button" class="preset roc-seg" id="roc-seg2" aria-pressed="false" hidden>…</button>
+    </div>
+    <div class="legend">
+      <span><i class="solid"></i>收敛域边界（圆上就是极点）</span>
+      <span><i class="dash"></i>单位圆 |z| = 1</span>
+      <span><i class="acc"></i>n ≥ 0 的样点</span>
+      <span><i class="acc2"></i>n &lt; 0 的样点</span>
+    </div>
+    <div class="duo">
+      <div>
+        <div class="cv-wrap"><canvas id="cv-roc-plane" role="img" aria-label="z 平面：蓝色区域是当前收敛域，青色粗圈是它的边界，两个叉是极点，浅灰虚线是单位圆"></canvas></div>
+        <p class="cap">蓝色是当前收敛域。边界一定过极点；极点本身不在收敛域里。</p>
+      </div>
+      <div>
+        <div class="cv-wrap"><canvas id="cv-roc-seq" role="img" aria-label="当前收敛域对应的序列样点：橙色是 n 大于等于 0 的部分，青色是 n 小于 0 的部分"></canvas></div>
+        <p class="cap" id="roc-cap">…</p>
+      </div>
+    </div>
+    <div class="readout">
+      <div><span class="k">收敛域</span><span class="v" id="roc-roc">…</span></div>
+      <div><span class="k">因果</span><span class="v" id="roc-causal">…</span></div>
+      <div><span class="k">稳定</span><span class="v" id="roc-stable">…</span></div>
+    </div>
+    <div class="tagline">
+      <span class="tag" id="roc-tag-inf">∞</span>
+      <span class="tag" id="roc-tag-unit">单位圆</span>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th class="l">项</th><th>极点</th><th class="l">ROC 与极点圆</th><th class="l">方向</th><th class="l">这一项 =</th></tr></thead>
+        <tbody id="roc-terms"></tbody>
+      </table>
+    </div>
+    <div class="calc"><span class="lbl">逐项相加：</span><span id="roc-seq">…</span></div>
+    <div class="calc" id="roc-rule">…</div>
+  </div>
+  <div class="note">两个问题分开看：<b>因果</b>只看收敛域是不是「最外层极点之外的圆外」（含 <span class="mono">∞</span>）；<b>稳定</b>只看单位圆落没落在收敛域里。圆环收敛域给的是双边序列，但它恰好在单位圆以内或以外时并不稳定——双边与稳定是两个问题。</div>
+</section>
+
+<section id="s-tri">
+  <h2>③ 同一个 H(z)：因果的一条与稳定的一条</h2>
+  <p>课件 §一个系统函数几条序列 里的例子：</p>
+  <div class="formula">H(z) = 1/(1 − 0.5z<sup>−1</sup>) + 1/(1 + 2z<sup>−1</sup>) = (2 + 1.5z<sup>−1</sup>)/(1 + 1.5z<sup>−1</sup> − z<sup>−2</sup>)</div>
+  <p>极点在 <span class="mono">z = 0.5</span> 与 <span class="mono">z = −2</span>。两个模值把 z 平面切成三段收敛域，对应三个系统；三个系统共用同一张差分方程——差分方程与零极点都不随收敛域变，变的只有 <span class="mono">h[n]</span> 与它决定的性质：</p>
+  <div class="formula">y[n] + 1.5y[n−1] − y[n−2] = 2x[n] + 1.5x[n−1]</div>
+  <div class="card">
+    <div class="presets">
+      <button type="button" class="preset tri-roc" data-k="0" aria-pressed="true">|z| &gt; 2（含 ∞）</button>
+      <button type="button" class="preset tri-roc" data-k="1" aria-pressed="false">0.5 &lt; |z| &lt; 2（圆环）</button>
+      <button type="button" class="preset tri-roc" data-k="2" aria-pressed="false">|z| &lt; 0.5（含 0）</button>
+    </div>
+    <p class="cap">三行同时显示，点按钮只把选中的一行挑亮——三行的 <span class="mono">h[n]</span> 属于同一个 <span class="mono">H(z)</span>，挑哪一行就是挑哪个系统。</p>
+
+    <div class="tri-row on" id="tri-row-0">
+      <div class="tri-head"><span class="k">收敛域</span><span class="mono">|z| &gt; 2（含 ∞）</span><span class="tag in">因果</span><span class="tag out">不稳定</span></div>
+      <div class="cv-wrap"><canvas id="cv-tri-0" role="img" aria-label="收敛域在单位圆外时 h[n] 的样点：只在 n 大于等于 0 一侧有样点，随 n 增大发散"></canvas></div>
+      <div class="calc" id="tri-h-0">h[n] = [(0.5)<sup>n</sup> + (−2)<sup>n</sup>]μ[n]</div>
+      <p class="cap" id="tri-why-0">支撑全在 <span class="mono">n ≥ 0</span>，系统因果；<span class="mono">(−2)<sup>n</sup></span> 随 <span class="mono">n</span> 增长，绝对和发散，系统不稳定。</p>
+    </div>
+
+    <div class="tri-row" id="tri-row-1">
+      <div class="tri-head"><span class="k">收敛域</span><span class="mono">0.5 &lt; |z| &lt; 2（含单位圆）</span><span class="tag out">非因果</span><span class="tag in">稳定</span></div>
+      <div class="cv-wrap"><canvas id="cv-tri-1" role="img" aria-label="圆环收敛域对应的 h[n]：n 大于等于 0 与 n 小于 0 两侧都有样点，两侧都衰减"></canvas></div>
+      <div class="calc" id="tri-h-1">h[n] = (0.5)<sup>n</sup>μ[n] − (−2)<sup>n</sup>μ[−n−1]</div>
+      <p class="cap" id="tri-why-1">圆环含单位圆，绝对和有限，系统稳定；<span class="mono">h[n]</span> 在 <span class="mono">n &lt; 0</span> 有样点，系统非因果。</p>
+    </div>
+
+    <div class="tri-row" id="tri-row-2">
+      <div class="tri-head"><span class="k">收敛域</span><span class="mono">|z| &lt; 0.5（含 0）</span><span class="tag out">非因果</span><span class="tag out">不稳定</span></div>
+      <div class="cv-wrap"><canvas id="cv-tri-2" role="img" aria-label="收敛域在最内层极点以内时 h[n] 的样点：只在 n 小于等于负 1 一侧有样点，往负方向发散"></canvas></div>
+      <div class="calc" id="tri-h-2">h[n] = −(0.5)<sup>n</sup>μ[−n−1] − (−2)<sup>n</sup>μ[−n−1]</div>
+      <p class="cap" id="tri-why-2">支撑全在 <span class="mono">n ≤ −1</span>，系统非因果；收敛域不含单位圆，系统也不稳定。</p>
+    </div>
+
+    <div class="calc" id="tri-summary">…</div>
+    <p class="cap">三行纵轴各自按本行最大值缩放，行与行之间不能直接比高矮；要读的是「哪一侧有样点」与「发散还是衰减」。</p>
+  </div>
+  <div class="trap"><strong>因果与稳定在这道题里只能挑一个</strong>因果要求收敛域在最外层极点之外（含 <span class="mono">∞</span>），稳定要求收敛域含单位圆；两者同时成立 ⇔ 全部极点在单位圆内。这个 <span class="mono">H(z)</span> 有一个极点在 <span class="mono">−2</span>，模大于 1，所以题面只写 <span class="mono">H(z)</span>、分两小问时，两小问的答案本来就是两条不同的序列。</div>
+</section>
+
+<section id="s-ld">
+  <h2>④ 长除法：降幂读右边，升幂读左边</h2>
+  <p>z 变换的定义本身就是一条幂级数，<span class="mono">z<sup>−k</sup></span> 的系数就是 <span class="mono">x[k]</span>。把一个有理 <span class="mono">X(z)</span> 化成这样的和，办法是长除法：每写出一项商，就定一个样点。方向由收敛域定——<b>收敛域在圆外</b>，样点落在 <span class="mono">n ≥ 0</span>，除法按 <span class="mono">z<sup>−1</sup></span> 的升幂走；<b>收敛域在圆内</b>，样点落在 <span class="mono">n ≤ −1</span>，级数里出现 <span class="mono">z</span> 的正次幂，除法改成按 <span class="mono">z</span> 的升幂走。</p>
+  <div class="formula" id="ld-formula">…</div>
+  <div class="card">
+    <div class="presets">
+      <button type="button" class="preset ld-dir" data-d="desc" aria-pressed="true">降幂 · 右边序列（按 z<sup>−1</sup> 升幂除）</button>
+      <button type="button" class="preset ld-dir" data-d="asc" aria-pressed="false">升幂 · 左边序列（按 z 升幂除）</button>
+    </div>
+    <div class="readout">
+      <div><span class="k">X(z)</span><span class="v" id="ld-x">…</span></div>
+      <div><span class="k">收敛域</span><span class="v" id="ld-roc">…</span></div>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-ld-stems" role="img" aria-label="长除商对应的样点：橙色是 n 大于等于 0 的方向，青色是 n 小于 0 的方向，带圈的一项是刚除出来的"></canvas></div>
+    <p class="cap">商串起来就是序列：橙色落在 <span class="mono">n ≥ 0</span>，青色落在 <span class="mono">n ≤ −1</span>；带圈的是新除出来的那一项。</p>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>第几步</th><th class="l">商项</th><th>对应样点</th><th class="l">减完的余式</th></tr></thead>
+        <tbody id="ld-steps"></tbody>
+      </table>
+    </div>
+    <div class="calc"><span class="lbl">商串起来：</span><span id="ld-q">…</span></div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>样点</th><th>长除商的系数</th><th class="l">闭式 a<sup>n</sup> 序列的值</th></tr></thead>
+        <tbody id="ld-check"></tbody>
+      </table>
+    </div>
+    <p class="cap" id="ld-checknote">…</p>
+    <div class="presets">
+      <button type="button" class="preset" id="ld-next">下一步</button>
+      <button type="button" class="preset" id="ld-reset">重来</button>
+    </div>
+    <p class="cap">课件里那道竖式（数字逐字相同，本页只是换个方向看同样的系数）：</p>
+    <pre class="ld-pre" id="ld-ref-desc">                          1 + 1.6z^-1 − 0.52z^-2 + 0.4z^-3 − ⋯
+    1 + 0.4z^-1 − 0.12z^-2 ) 1 + 2z^-1
+                          1 + 0.4z^-1 − 0.12z^-2
+                          ----------------------
+                              1.6z^-1 + 0.12z^-2
+                              1.6z^-1 + 0.64z^-2 − 0.192z^-3
+                              ------------------------------
+                                        − 0.52z^-2 + 0.192z^-3
+                                        − 0.52z^-2 − 0.208z^-3 + 0.0624z^-4
+                                        -----------------------------------
+                                                     0.4z^-3 − 0.0624z^-4</pre>
+    <pre class="ld-pre" id="ld-ref-asc" hidden>                −2z − 4z^2 − 8z^3 − ⋯
+    −0.5 + z )  z
+                z − 2z^2
+                --------
+                    2z^2
+                    2z^2 − 4z^3
+                    -----------
+                           4z^3</pre>
+  </div>
+  <div class="trap"><strong>长除前先把缺项补齐</strong>分母写成 <span class="mono">1 − 0.25z<sup>−2</sup></span> 时缺了 <span class="mono">z<sup>−1</sup></span> 那一项，对齐要当 <span class="mono">1 + 0z<sup>−1</sup> − 0.25z<sup>−2</sup></span> 来除。省掉这个 <span class="mono">0</span>，从第二项起整列错位，商里的每个数都不对。</div>
+  <div class="note">长除到什么时候停：有限长序列除到余式为零就停，商就是整条序列；无限长序列永远除不完，长除只给前几项，给不出通项——要通项就得转 ① 的部分分式。</div>
+</section>
+
+<section id="s-pv">
+  <h2>⑤ 极点位置判因果稳定</h2>
+  <p>上一节的两条结论可以写成判据，判断的对象全是<b>极点</b>，动笔时不必先求 <span class="mono">h[n]</span>。因果 ⇔ <span class="mono">h[n]</span> 只在 <span class="mono">n ≥ 0</span> 有样点 ⇔ 收敛域是某个圆外 <span class="mono">|z| &gt; R</span> 且含 <span class="mono">z = ∞</span>（等价于分子次数不超过分母次数）；稳定 ⇔ <span class="mono">H(z)</span> 的收敛域包含单位圆。两条并起来：<b>因果且稳定，当且仅当全部极点在单位圆内。</b></p>
+  <div class="card">
+    <div class="presets">
+      <span class="cap" style="margin:0 .2em 0 0">预设极点：</span>
+      <button type="button" class="preset pv-preset" data-re="0.5" data-im="0" aria-pressed="true">z = 0.5</button>
+      <button type="button" class="preset pv-preset" data-re="-0.8" data-im="0" aria-pressed="false">z = −0.8</button>
+      <button type="button" class="preset pv-preset" data-re="0.45" data-im="0.7794" aria-pressed="false">z = 0.9e<sup>j60°</sup></button>
+      <button type="button" class="preset pv-preset" data-re="1" data-im="0" aria-pressed="false">z = 1（临界）</button>
+      <button type="button" class="preset pv-preset" data-re="1.25" data-im="0" aria-pressed="false">z = 1.25</button>
+      <button type="button" class="preset pv-preset" data-re="-2" data-im="0" aria-pressed="false">z = −2</button>
+      <button type="button" class="preset pv-preset" data-re="0.5" data-im="0.5" aria-pressed="false">z = 0.5 + j0.5</button>
+    </div>
+    <p class="cap">在图上按住那个叉拖：半径与辐角都跟着动，读数与结论实时更新；拖过单位圆时会在 <span class="mono">|z| = 1</span> 附近吸住，方便看临界。</p>
+    <div class="cv-wrap"><canvas id="cv-pv-plane" role="img" aria-label="z 平面：一个可以拖的极点与它的共轭，浅灰虚线是单位圆，青色粗圈是极点模决定的圆；圆外与圆内两块分别淡色标出"></canvas></div>
+    <div class="legend">
+      <span><i class="solid"></i>极点圆 |z| = |p|</span>
+      <span><i class="dash"></i>单位圆 |z| = 1</span>
+      <span><i class="acc"></i>圆外：因果候选</span>
+      <span><i class="acc2"></i>圆内：反因果候选</span>
+    </div>
+    <div class="readout">
+      <div><span class="k">极点</span><span class="v" id="pv-p">…</span></div>
+      <div><span class="k">|p|</span><span class="v" id="pv-abs">…</span></div>
+      <div><span class="k">位置</span><span class="v" id="pv-zone">…</span></div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th class="l">取哪一段收敛域</th><th>因果</th><th>稳定</th></tr></thead>
+        <tbody>
+          <tr class="a-row" id="pv-row-outer"><td class="l">|z| &gt; |p|（含 ∞，圆外）</td><td id="pv-outer-c">…</td><td id="pv-outer-s">…</td></tr>
+          <tr id="pv-row-inner"><td class="l">|z| &lt; |p|（含 0，圆内）</td><td id="pv-inner-c">…</td><td id="pv-inner-s">…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="calc" id="pv-note">…</div>
+  </div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th class="l">要判的</th><th class="l">时域说法</th><th class="l">z 域（看极点）</th></tr></thead>
+      <tbody>
+        <tr><td class="l">因果</td><td class="l">h[n] = 0（n &lt; 0）</td><td class="l">收敛域在最外层极点之外且含 ∞；分子次数不超过分母</td></tr>
+        <tr><td class="l">稳定</td><td class="l">Σ<sub>n</sub>|h[n]| &lt; ∞</td><td class="l">单位圆落在收敛域内：单位圆上没有极点</td></tr>
+        <tr><td class="l">因果且稳定</td><td class="l">两条同时成立</td><td class="l">全部极点模小于 1</td></tr>
+        <tr><td class="l">频响存在</td><td class="l">序列的频谱有定义</td><td class="l">同上，单位圆落在收敛域内</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">判稳定要当心边界那一种：极点落在单位圆<b>上</b>时，单位圆不能进收敛域（收敛域内没有极点），稳定判据不成立，系统停在临界状态——响应既不衰减到零，也不发散成无穷。<span class="mono">z = 1</span> 是常见的一例：<span class="mono">H(z) = 1/(1 − z<sup>−1</sup>)</span> 配 <span class="mono">h[n] = μ[n]</span>，阶跃不衰减；<span class="mono">z = e<sup>jθ</sup></span> 时是一对等幅振荡。</div>
+</section>
+
+<section id="s-de">
+  <h2>⑥ 差分方程 ↔ 系统函数：输入侧进分子，输出侧进分母</h2>
+  <p>对 <span class="mono">Σ<sub>k=0</sub><sup>N</sup>d<sub>k</sub>y[n−k] = Σ<sub>k=0</sub><sup>M</sup>p<sub>k</sub>x[n−k]</span> 两边取 z 变换（初始条件取零），时移给 <span class="mono">z<sup>−k</sup></span>，整理就得系统函数：</p>
+  <div class="formula">H(z) = Y(z)/X(z) = (Σ<sub>k=0</sub><sup>M</sup>p<sub>k</sub>z<sup>−k</sup>) / (Σ<sub>k=0</sub><sup>N</sup>d<sub>k</sub>z<sup>−k</sup>)</div>
+  <p>对照系数最省事的记法：<b>输入侧的系数进分子，输出侧的系数进分母</b>，且都按 <span class="mono">z<sup>−1</sup></span> 的幂对齐。点下面几个方程，看 <span class="mono">H(z)</span>、零极点、收敛域与 <span class="mono">h[n]</span> 怎么一条线走下来；首样点 <span class="mono">h[0] = H(∞)</span> 是写完就能对的自检。</p>
+  <div class="card">
+    <div class="presets">
+      <button type="button" class="preset de-preset" data-k="0" aria-pressed="true">因果 · 二阶</button>
+      <button type="button" class="preset de-preset" data-k="1" aria-pressed="false">因果 · 二阶（另一组）</button>
+      <button type="button" class="preset de-preset" data-k="2" aria-pressed="false">只给 H(z)，没写 ROC</button>
+      <button type="button" class="preset de-preset" data-k="3" aria-pressed="false">FIR · 没有反馈</button>
+    </div>
+    <div class="cv-wrap"><canvas id="cv-de-plane" role="img" aria-label="当前差分方程对应的零极点图：叉是极点，圈是零点，虚线是单位圆"></canvas></div>
+    <div class="calc"><span class="lbl">差分方程：</span><span id="de-eq">…</span></div>
+    <div class="calc" id="de-h">…</div>
+    <div class="calc" id="de-hz">…</div>
+    <div class="calc" id="de-zp">…</div>
+    <div class="calc" id="de-roc">…</div>
+    <div class="calc" id="de-hn">…</div>
+    <div class="calc" id="de-h0">…</div>
+    <p class="wrong" id="de-warn" hidden>…</p>
+  </div>
+  <div class="trap"><strong>只给 H(z) 不写 ROC，答案不唯一</strong>同一个 <span class="mono">H(z)</span> 配不同收敛域就是不同的系统：差分方程与零极点都不变，变的是 <span class="mono">h[n]</span>、因果与稳定。题面只写一个 <span class="mono">H(z)</span> 时，别只写一条 <span class="mono">h[n]</span>——按「因果」与「稳定」各挑一段收敛域，各写一条（见 ③）。</div>
+  <div class="note">三种写法各有用处：多项式形式（系数就是差分方程系数，算数值、做长除用它）、因式形式（看零极点、判类型用它）、部分分式形式（求 <span class="mono">h[n]</span> 用它）。FIR 系统没有输出侧的反馈，分母是 1，<span class="mono">H(z)</span> 是一个多项式，零点有限个、极点只在 <span class="mono">z = 0</span> 处。</div>
+</section>
+
+<section id="s-try">
+  <h2>动手试：六个动作</h2>
+  <ol class="steps">
+    <li>在 ① 里把 <span class="mono">p₂</span> 从 <span class="mono">−2</span> 拖到 <span class="mono">−0.4</span>：盯住 <span class="mono">B₁</span> 与 <span class="mono">B₂</span> 的变化，再看「省掉除以 z」那一行——错解永远是正确系数的 <span class="mono">p<sub>k</sub></span> 倍。</li>
+    <li>在 ① 里切到「一对共轭复极点」，把 <span class="mono">ρ</span> 拖到 <span class="mono">0.9</span>、<span class="mono">θ</span> 拖到 <span class="mono">60°</span>：读数应当给出 <span class="mono">|B| = 1/√3</span> 与 <span class="mono">φ = −30°</span>，合成式就是课件里那条 <span class="mono">2/√3 · (0.9)<sup>n</sup>cos(πn/3 − π/6)</span>。</li>
+    <li>在 ② 里把收敛域从「圆外」切到「圆环」再切到「圆内」：每一项的方向都会翻，右侧序列从单边变双边再变另一边；同时读「因果」「稳定」两格与两个标签。</li>
+    <li>在 ③ 里点三行收敛域：三行的样点图同时在场，比较哪一行往 <span class="mono">n &gt; 0</span> 长、哪一行往 <span class="mono">n &lt; 0</span> 长、哪一行两侧都衰减。</li>
+    <li>在 ④ 里点「下一步」直到第 4 项，把商 <span class="mono">1 / 1.6 / −0.52 / 0.4</span> 与下面那张对照表的闭式值对齐；再切到「升幂」，商变成 <span class="mono">−2z / −4z² / −8z³</span>，样点落到 <span class="mono">n ≤ −1</span>。</li>
+    <li>在 ⑤ 里点「z = 1（临界）」再点「z = 1.25」：一个是圆上、一个是圆外，两行判据的结论不同；把叉拖过单位圆来回几次，看清判据只在 <span class="mono">|p|</span> 与 1 的比较上翻。</li>
+  </ol>
+</section>
+
+<section id="s-check">
+  <h2>自查清单（四条）</h2>
+  <div class="card">
+    <div class="chk" id="sc-0">
+      <input type="checkbox" class="sc-box" id="sc-box-0">
+      <span><b class="ct">① 逆变换的输入是一对</b>：每道题先把收敛域抄在纸边。只写 <span class="mono">X(z)</span> 或只写 <span class="mono">H(z)</span> 时，先问一句「它配哪一段收敛域」，再动笔拆。</span>
+    </div>
+    <div class="chk" id="sc-1">
+      <input type="checkbox" class="sc-box" id="sc-box-1">
+      <span><b class="ct">② 系数走「先除以 z」</b>：按 <span class="mono">z</span> 的正次幂作分式时，先算 <span class="mono">H(z)/z</span> 的 <span class="mono">B<sub>k</sub></span>，再乘回 <span class="mono">z</span> 得到 <span class="mono">A<sub>k</sub> = B<sub>k</sub></span>；按 <span class="mono">z<sup>−1</sup></span> 形式作分式时直接对 <span class="mono">1 − p<sub>i</sub>z<sup>−1</sup></span> 用遮盖法。共轭复极点只算一个，另一个取共轭。</span>
+    </div>
+    <div class="chk" id="sc-2">
+      <input type="checkbox" class="sc-box" id="sc-box-2">
+      <span><b class="ct">③ 方向逐项落</b>：每一项看自己的极点落在收敛域哪一侧——圆外取 <span class="mono">A p<sup>n</sup>μ[n]</span>，圆内取 <span class="mono">−A p<sup>n</sup>μ[−n−1]</span>；不是按极点模的大小排先后。</span>
+    </div>
+    <div class="chk" id="sc-3">
+      <input type="checkbox" class="sc-box" id="sc-box-3">
+      <span><b class="ct">④ 两条判据分开写</b>：判因果看收敛域是否在最外层极点之外（含 <span class="mono">∞</span>），判稳定看单位圆在不在收敛域里；两者同时成立 ⇔ 全部极点在单位圆内。极点落在单位圆上时是临界，判据不成立。</span>
+    </div>
+    <p class="cap" style="margin:.7em 0 .2em"><span class="prog" id="sc-prog">0 / 4</span> <button type="button" class="preset" id="sc-reset">清空勾选</button></p>
+  </div>
+  <div class="note">写完 <span class="mono">h[n]</span> 再花十秒做一次自检：因果系统满足 <span class="mono">h[0] = H(∞)</span>（也就是分子首项系数）；<span class="mono">Σ<sub>k</sub>A<sub>k</sub></span> 应当等于同一个数。两处对不上，先回头查「除以 z」那一步。</div>
+</section>
+
+<footer>
+  <p>本页是伴读可视化：极点、收敛域与序列全由 canvas 在本地绘制，拖点、切档、拖滑块都只在本页内生效；正式课件、题目与练习在阅读端。无外部依赖，离线可用。</p>
+  <p>对应课件：第 11 课 · 逆 z 变换与系统分析</p>
+</footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var TAU = Math.PI * 2;
+  var MINUS = '\u2212';
+  var FONT = '-apple-system, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var META = {
+    '--fg': '#1b1b1b', '--bg': '#fbfaf7', '--muted': '#5f5f5f', '--line': '#d8d4cc',
+    '--accent': '#b8451f', '--accent2': '#1f6f8b', '--warn': '#b3261e',
+    '--ok': '#2e7d32', '--chip': '#f1ede5', '--panel': '#ffffff'
+  };
+  var PRINT_META = {
+    '--fg': '#000000', '--bg': '#ffffff', '--muted': '#333333', '--line': '#a8a8a8',
+    '--accent': '#8c2f12', '--accent2': '#14506a', '--warn': '#8a1f19',
+    '--ok': '#215c26', '--chip': '#efefef', '--panel': '#ffffff'
+  };
+  var PRINT = false;
+  var CV = {};
+  var THEME_DARK = false;
+
+  function $(id) { return document.getElementById(id); }
+  function eachEl(sel, fn) {
+    var n = document.querySelectorAll(sel);
+    for (var i = 0; i < n.length; i++) { fn(n[i], i); }
+  }
+  function on(el, ev, fn) { if (el && el.addEventListener) { el.addEventListener(ev, fn); } }
+  function setText(el, s) { if (el) { el.textContent = s; } }
+  function setHTML(el, s) { if (el) { el.innerHTML = s; } }
+  function setPressed(el, v) { if (el && el.setAttribute) { el.setAttribute('aria-pressed', v ? 'true' : 'false'); } }
+  function setHidden(el, v) { if (el) { el.hidden = !!v; } }
+  function setVal(id, s, cls) {
+    var el = $(id);
+    if (!el) { return; }
+    el.textContent = s;
+    el.className = 'v' + (cls ? ' ' + cls : '');
+  }
+  function col(k) { return CV[k] || META[k] || '#000'; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  function refreshColors() {
+    for (var k in META) {
+      if (!META.hasOwnProperty(k)) { continue; }
+      var v = '';
+      if (!PRINT) {
+        try {
+          v = getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+        } catch (e) { v = ''; }
+      }
+      CV[k] = v || (PRINT ? PRINT_META[k] : META[k]);
+    }
+    THEME_DARK = isDarkColor(CV['--bg']);
+  }
+
+  function isDarkColor(s) {
+    if (!s) { return false; }
+    var h = String(s).trim();
+    if (h.charAt(0) === '#') {
+      var hex = h.slice(1);
+      if (hex.length === 3) { hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2); }
+      if (hex.length < 6) { return false; }
+      var r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128;
+    }
+    var m = h.match(/\d+/g);
+    if (m && m.length >= 3) { return (0.2126 * +m[0] + 0.7152 * +m[1] + 0.0722 * +m[2]) < 128; }
+    return false;
+  }
+
+  function prep(cv, height) {
+    if (!cv || !cv.getContext) { return null; }
+    var w = cv.clientWidth || 640;
+    if (!w && cv.getBoundingClientRect) {
+      try { w = cv.getBoundingClientRect().width || 0; } catch (e) { w = 0; }
+    }
+    if (!w) { w = 640; }
+    if (w < 240) { w = 240; }
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(height * dpr);
+    if (cv.style) { cv.style.height = height + 'px'; }
+    var ctx = cv.getContext('2d');
+    if (!ctx) { return null; }
+    if (ctx.setTransform) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    ctx.clearRect(0, 0, w, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx: ctx, w: w, h: height, dpr: dpr };
+  }
+
+  function localXY(cv, ev) {
+    if (ev && typeof ev.offsetX === 'number') { return [ev.offsetX, ev.offsetY]; }
+    var r = (cv && cv.getBoundingClientRect) ? cv.getBoundingClientRect() : { left: 0, top: 0 };
+    return [(ev.clientX || 0) - r.left, (ev.clientY || 0) - r.top];
+  }
+
+  function fx(v, d) {
+    if (d === undefined) { d = 2; }
+    if (!isFinite(v)) { return '\u221e'; }
+    if (Math.abs(v) < 0.5 * Math.pow(10, -d)) { v = 0; }
+    return v.toFixed(d).replace('-', MINUS);
+  }
+  function fa(v) {
+    if (!isFinite(v)) { return '\u221e'; }
+    if (Math.abs(v) < 1e-9) { return '0'; }
+    if (Math.abs(v - Math.round(v)) < 1e-9) { return String(Math.round(v)).replace('-', MINUS); }
+    return fx(v, 2);
+  }
+  function nm(v, d) {
+    if (d === undefined) { d = 4; }
+    if (!isFinite(v)) { return '\u221e'; }
+    if (Math.abs(v) < Math.pow(10, -d) * 0.5) { return '0'; }
+    var s = Math.abs(v).toFixed(d);
+    if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, '').replace(/\.$/, ''); }
+    return (v < 0 ? MINUS : '') + s;
+  }
+  function nTxt(n) { return n < 0 ? MINUS + Math.abs(n) : String(n); }
+  function piTxt(v) {
+    if (Math.abs(v) < 1e-9) { return '0'; }
+    var dens = [1, 2, 3, 4, 6, 8, 12], i, den, n;
+    for (i = 0; i < dens.length; i++) {
+      den = dens[i];
+      n = v / Math.PI * den;
+      if (Math.abs(n - Math.round(n)) < 1e-6) {
+        n = Math.round(n);
+        if (n === 0) { return '0'; }
+        var sn = (n === 1 ? '' : (n === -1 ? MINUS : String(n).replace('-', MINUS)));
+        var sd = den === 1 ? '' : ('/' + den);
+        return sn + '\u03c0' + sd;
+      }
+    }
+    return fx(v, 3);
+  }
+
+  /* ---------- 复数 ---------- */
+
+  function cadd(a, b) { return { re: a.re + b.re, im: a.im + b.im }; }
+  function cmul(a, b) { return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }; }
+  function cdiv(a, b) {
+    var d = b.re * b.re + b.im * b.im;
+    return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+  }
+  function cabs(a) { return Math.sqrt(a.re * a.re + a.im * a.im); }
+  function cfmt(z, d) {
+    var im = Math.abs(z.im) < 0.5 * Math.pow(10, -(d || 4)) ? 0 : z.im;
+    if (im === 0) { return nm(z.re, d); }
+    return nm(z.re, d) + (im > 0 ? ' + j' : ' \u2212 j') + nm(Math.abs(im), d);
+  }
+
+  /* ---------- 画布基础 ---------- */
+
+  function line(ctx, x1, y1, x2, y2, color, width, dash) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    if (dash) { ctx.setLineDash(dash); }
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function circle(ctx, x, y, r, color, width, dash, fill) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    if (fill) { ctx.fillStyle = color; ctx.fill(); }
+    if (width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dash) { ctx.setLineDash(dash); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function label(ctx, s, x, y, color, font, align, baseline) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font || ('11px ' + FONT);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = baseline || 'middle';
+    ctx.fillText(s, x, y);
+    ctx.restore();
+  }
+
+  function makeView(w, h, rView) {
+    var s = Math.min(w, h) / (2 * rView);
+    return { w: w, h: h, s: s, cx: w / 2, cy: h / 2, rView: rView };
+  }
+
+  function drawFrame(ctx, v, opt) {
+    opt = opt || {};
+    var cx = v.cx, cy = v.cy, s = v.s;
+    line(ctx, 0, cy, v.w, cy, col('--line'), 1.2);
+    line(ctx, cx, 0, cx, v.h, col('--line'), 1.2);
+    ctx.save();
+    ctx.fillStyle = col('--line');
+    ctx.beginPath();
+    ctx.moveTo(v.w - 1, cy);
+    ctx.lineTo(v.w - 9, cy - 4.5);
+    ctx.lineTo(v.w - 9, cy + 4.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx, 1);
+    ctx.lineTo(cx - 4.5, 9);
+    ctx.lineTo(cx + 4.5, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    label(ctx, 'Re', v.w - 8, cy + 14, col('--muted'), '11px ' + FONT, 'right', 'middle');
+    label(ctx, 'Im', cx + 8, 12, col('--muted'), '11px ' + FONT, 'left', 'middle');
+    label(ctx, '0', cx - 9, cy + 12, col('--muted'), '11px ' + FONT, 'right', 'middle');
+    if (opt.unit !== false) {
+      circle(ctx, cx, cy, s, col('--muted'), 1, [5, 4]);
+      tagText(ctx, '|z|=1', cx + s * 0.7, cy - s * 0.72, col('--muted'), 10, 'left');
+    }
+  }
+
+  function drawROC(ctx, v, kind, R1, R2, alpha, color) {
+    var cx = v.cx, cy = v.cy, s = v.s;
+    ctx.save();
+    ctx.globalAlpha = alpha === undefined ? (THEME_DARK ? 0.28 : 0.16) : alpha;
+    ctx.fillStyle = color || col('--accent2');
+    if (kind === 'out') {
+      ctx.beginPath();
+      ctx.rect(0, 0, v.w, v.h);
+      ctx.arc(cx, cy, R1 * s, 0, TAU, true);
+      ctx.fill('evenodd');
+    } else if (kind === 'in') {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R1 * s, 0, TAU);
+      ctx.fill();
+    } else if (kind === 'ring') {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R2 * s, 0, TAU);
+      ctx.arc(cx, cy, R1 * s, 0, TAU, true);
+      ctx.fill('evenodd');
+    } else if (kind === 'plane') {
+      ctx.fillRect(0, 0, v.w, v.h);
+    }
+    ctx.restore();
+  }
+
+  function drawBoundary(ctx, v, R) {
+    circle(ctx, v.cx, v.cy, R * v.s, col('--accent2'), 2);
+  }
+
+  function textW(s, px) {
+    var w = 0, i, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charCodeAt(i);
+      w += ch > 255 ? px * 0.92 : px * 0.56;
+    }
+    return w;
+  }
+
+  function tagText(ctx, s, x, y, color, px, align, halo) {
+    var w = textW(s, px);
+    var tx = x;
+    if (align === 'center') { tx = x - w / 2; }
+    else if (align === 'right') { tx = x - w; }
+    if (halo !== false) {
+      ctx.save();
+      ctx.globalAlpha = 0.84;
+      ctx.fillStyle = col('--panel');
+      ctx.fillRect(tx - 2, y - (px + 1) / 2, w + 4, px + 1);
+      ctx.restore();
+    }
+    label(ctx, s, x, y, color, px + 'px ' + FONT, align, 'middle');
+  }
+
+  function drawBoundaryLabel(ctx, v, R, s, quad, color) {
+    var ang = (quad === 'bl') ? (3 * Math.PI / 4) : (Math.PI / 5);
+    var ux = Math.cos(ang), uy = -Math.sin(ang);
+    var x = v.cx + R * v.s * ux + ux * 8;
+    var y = v.cy + R * v.s * uy + uy * 8;
+    var align = (quad === 'bl') ? 'right' : 'left';
+    var w = textW(s, 10);
+    if (align === 'left' && x + w > v.w - 3) { align = 'right'; x = Math.min(x, v.w - 3) - 4; }
+    if (align === 'right' && x - w < 3) { align = 'left'; x = Math.max(x, 3) + 4; }
+    tagText(ctx, s, x, y, color || col('--accent2'), 10, align, false);
+  }
+
+  function drawCross(ctx, v, z, txt, dx, dy) {
+    var x = v.cx + z.re * v.s, y = v.cy - z.im * v.s;
+    line(ctx, x - 5, y - 5, x + 5, y + 5, col('--warn'), 2);
+    line(ctx, x - 5, y + 5, x + 5, y - 5, col('--warn'), 2);
+    if (txt) {
+      var tw = textW(txt, 10), align = 'left', tx = x + (dx || 7);
+      if (tx + tw > v.w - 3) { align = 'right'; tx = x - 7; }
+      if (tx - tw < 3) { align = 'left'; tx = x + 7; }
+      tagText(ctx, txt, tx, y + (dy || -10), col('--warn'), 10, align);
+    }
+  }
+
+  function drawZero(ctx, v, z, txt) {
+    var x = v.cx + z.re * v.s, y = v.cy - z.im * v.s;
+    circle(ctx, x, y, 4, col('--accent'), 1.6);
+    if (txt) { label(ctx, txt, x + 7, y - 9, col('--accent'), '10px ' + FONT, 'left', 'middle'); }
+  }
+
+  function drawStems(ctx, w, h, data, opt) {
+    opt = opt || {};
+    var l = 42, r = 14, t = 20, b = 26;
+    var plotW = Math.max(20, w - l - r);
+    var plotH = Math.max(20, h - t - b);
+    var nmin = opt.nmin, nmax = opt.nmax;
+    var ymax = opt.ymax || 1;
+    var zeroY = t + plotH / 2;
+    var X = function (n) { return l + (n - nmin) / (nmax - nmin) * plotW; };
+    var Y = function (val) { return zeroY - val / ymax * (plotH / 2); };
+
+    label(ctx, opt.ylabel || 'h[n]', 3, t - 9, col('--muted'), '11px ' + FONT, 'left', 'middle');
+    if (opt.peak) { label(ctx, '\u5cf0\u503c ' + opt.peak, w - 3, t - 9, col('--muted'), '10px ' + FONT, 'right', 'middle'); }
+    line(ctx, l, zeroY, w - r + 4, zeroY, col('--line'), 1);
+    label(ctx, 'n', w - 2, zeroY + 20, col('--muted'), '11px ' + FONT, 'right', 'top');
+
+    var step = opt.step || 2;
+    for (var n = nmin; n <= nmax; n += 1) {
+      var x = X(n);
+      if ((n - nmin) % step === 0) {
+        line(ctx, x, zeroY, x, zeroY + 4, col('--line'), 1);
+        if (x < w - 26) {
+          label(ctx, nTxt(n), x, zeroY + 7, col('--muted'), '10px ' + FONT, 'center', 'top');
+        }
+      }
+    }
+
+    for (var i = 0; i < data.length; i++) {
+      var d = data[i];
+      if (d.n < nmin || d.n > nmax) { continue; }
+      var x2 = X(d.n), y2 = Y(d.v);
+      if (Math.abs(d.v) < 1e-12) {
+        ctx.save();
+        ctx.globalAlpha = 0.4;
+        circle(ctx, x2, zeroY, 1.6, col('--muted'), 0, null, true);
+        ctx.restore();
+        continue;
+      }
+      var c = d.color ? col(d.color) : (d.v >= 0 ? col('--accent') : col('--accent2'));
+      line(ctx, x2, zeroY, x2, y2, c, 2);
+      circle(ctx, x2, y2, 3, c, 0, null, true);
+      if (d.hl) { circle(ctx, x2, y2, 6.5, c, 1.4); }
+    }
+    return { l: l, r: r, t: t, b: b, plotW: plotW, plotH: plotH, zeroY: zeroY, X: X, Y: Y };
+  }
+
+  /* ---------- 多项式字串 ---------- */
+
+  function zinvTerm(k) { return k === 0 ? '' : (k === 1 ? 'z<sup>\u22121</sup>' : 'z<sup>\u2212' + k + '</sup>'); }
+  function zTerm(k) { return k === 0 ? '' : (k === 1 ? 'z' : 'z<sup>' + k + '</sup>'); }
+
+  function joinTerms(list) {
+    var out = '';
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i].c, s = list[i].s;
+      if (Math.abs(c) < 1e-12) { continue; }
+      var a = Math.abs(c);
+      var cs = nm(a);
+      var body = (!s) ? cs : ((cs === '1') ? s : cs + s);
+      if (!out) { out = (c < 0 ? MINUS : '') + body; }
+      else { out += (c < 0 ? ' ' + MINUS + ' ' : ' + ') + body; }
+    }
+    return out || '0';
+  }
+
+  function oneMinusZinv(p) {
+    if (Math.abs(p) < 1e-9) { return '1'; }
+    return p > 0 ? ('1 \u2212 ' + nm(p) + zinvTerm(1)) : ('1 + ' + nm(-p) + zinvTerm(1));
+  }
+  function oneMinusZ(p) {
+    if (Math.abs(p) < 1e-9) { return 'z'; }
+    return p > 0 ? ('z \u2212 ' + nm(p)) : ('z + ' + nm(-p));
+  }
+  function modList(ps) {
+    var out = [], i, j, m, dup;
+    for (i = 0; i < ps.length; i++) {
+      m = Math.sqrt(ps[i].re * ps[i].re + ps[i].im * ps[i].im);
+      if (m < 1e-6) { continue; }
+      dup = false;
+      for (j = 0; j < out.length; j++) { if (Math.abs(out[j] - m) < 1e-6) { dup = true; } }
+      if (!dup) { out.push(m); }
+    }
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+
+  /* ==================== ① 部分分式 ==================== */
+
+  var PF_NUM = {
+    zinv: { b0: 0, b1: 1 },
+    one: { b0: 1, b1: 0 },
+    onepl: { b0: 1, b1: 1 },
+    twopl: { b0: 2, b1: 1.5 }
+  };
+  var PF = { form: 'real', p1: 0.5, p2: -2, rho: 0.9, theta: 60, num: 'zinv', drag: 0 };
+
+  function pfPoles() {
+    if (PF.form === 'pair') {
+      var th = PF.theta * Math.PI / 180;
+      return [{ re: PF.rho * Math.cos(th), im: PF.rho * Math.sin(th) },
+              { re: PF.rho * Math.cos(th), im: -PF.rho * Math.sin(th) }];
+    }
+    return [{ re: PF.p1, im: 0 }, { re: PF.p2, im: 0 }];
+  }
+
+  function pfTerms() {
+    var nz = PF_NUM[PF.num] || PF_NUM.zinv;
+    var ps = pfPoles();
+    if (PF.form === 'pair') {
+      var p = ps[0];
+      var num = { re: nz.b0 * p.re + nz.b1, im: nz.b0 * p.im };
+      var den = { re: p.re - ps[1].re, im: p.im - ps[1].im };
+      var B = cdiv(num, den);
+      return { ps: ps, b0: nz.b0, b1: nz.b1, kind: 'pair', B: B, A: [B, { re: B.re, im: -B.im }], rho: PF.rho, th: PF.theta * Math.PI / 180 };
+    }
+    var p1 = ps[0].re, p2 = ps[1].re;
+    var B1 = (nz.b0 * p1 + nz.b1) / (p1 - p2);
+    var B2 = (nz.b0 * p2 + nz.b1) / (p2 - p1);
+    return { ps: ps, b0: nz.b0, b1: nz.b1, kind: 'real', A: [{ re: B1, im: 0 }, { re: B2, im: 0 }], Bs: [B1, B2] };
+  }
+
+  function numExpr(b0, b1, v) {
+    var out = '';
+    if (Math.abs(b0) > 1e-12) {
+      out = (b0 < 0 ? MINUS : '') + (Math.abs(b0) === 1 ? '' : nm(Math.abs(b0)) + '\u00b7') + v;
+    }
+    if (Math.abs(b1) > 1e-12) {
+      if (!out) { out = (b1 < 0 ? MINUS : '') + nm(Math.abs(b1)); }
+      else { out += (b1 < 0 ? ' ' + MINUS + ' ' : ' + ') + nm(Math.abs(b1)); }
+    }
+    return out || '0';
+  }
+
+  function segLabel(seg) { return seg.label; }
+
+  function rocSegsFromPoles(ps) {
+    var ms = modList(ps), segs = [];
+    if (ms.length <= 1) {
+      var m0 = ms.length ? ms[0] : 1;
+      segs.push({ kind: 'out', r0: m0, r1: Infinity, short: '\u5706\u5916', label: '\u5706\u5916 |z| > ' + fa(m0) });
+      segs.push({ kind: 'in', r0: 0, r1: m0, short: '\u5706\u5185', label: '\u5706\u5185 |z| < ' + fa(m0) });
+    } else {
+      var lo = ms[0], hi = ms[ms.length - 1];
+      segs.push({ kind: 'out', r0: hi, r1: Infinity, short: '\u5706\u5916', label: '\u5706\u5916 |z| > ' + fa(hi) });
+      segs.push({ kind: 'ring', r0: lo, r1: hi, short: '\u5706\u73af', label: '\u5706\u73af ' + fa(lo) + ' < |z| < ' + fa(hi) });
+      segs.push({ kind: 'in', r0: 0, r1: lo, short: '\u5706\u5185', label: '\u5706\u5185 |z| < ' + fa(lo) });
+    }
+    return segs;
+  }
+
+  function segMarkerR(seg, hiMod) {
+    if (seg.kind === 'out') { return Math.min(hiMod * 1.12, 2.9); }
+    if (seg.kind === 'ring') {
+      var rr = Math.sqrt(seg.r0 * seg.r1);
+      if (Math.abs(rr - 1) < 0.16) { rr = (rr < 1) ? rr * 1.3 : rr * 1.28; }
+      return Math.min(rr, seg.r1 * 0.88);
+    }
+    return Math.max(0.16, seg.r0 * 0.52);
+  }
+
+  function pfPlaneDraw(T) {
+    var cv = $('cv-pf-plane');
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 520;
+    var p = prep(cv, narrow ? 330 : 350);
+    if (!p) { return; }
+    var ctx = p.ctx;
+    var mods = modList(T.ps);
+    var hi = 1;
+    for (var i = 0; i < mods.length; i++) { hi = Math.max(hi, mods[i]); }
+    var rView = Math.min(3.0, Math.max(1.35, hi * 1.24));
+    var v = makeView(p.w, p.h, rView);
+    drawFrame(ctx, v);
+
+    for (i = 0; i < mods.length; i++) {
+      if (Math.abs(mods[i] - 1) < 0.02) { continue; }
+      drawBoundary(ctx, v, mods[i]);
+      drawBoundaryLabel(ctx, v, mods[i], '|z| = ' + fa(mods[i]), i === 0 ? 'bl' : 'tr');
+    }
+
+    if (T.kind === 'pair') {
+      drawCross(ctx, v, T.ps[0], 'p', 7, -11);
+      drawCross(ctx, v, T.ps[1], 'p*', 7, 10);
+    } else {
+      drawCross(ctx, v, { re: PF.p1, im: 0 }, 'p\u2081', 7, -11);
+      drawCross(ctx, v, { re: PF.p2, im: 0 }, 'p\u2082', 7, -11);
+    }
+
+    var segs = rocSegsFromPoles(T.ps);
+    var marks = ['\u2460', '\u2461', '\u2462'];
+    var angs = [-0.52, -1.24, Math.PI / 2];
+    for (i = 0; i < segs.length; i++) {
+      var rr = segMarkerR(segs[i], hi);
+      var ang = angs[i] || -0.52;
+      var x = v.cx + rr * v.s * Math.cos(ang);
+      var y = v.cy - rr * v.s * Math.sin(ang);
+      circle(ctx, x, y, 2.6, col('--accent2'), 0, null, true);
+      tagText(ctx, marks[i], x + 6, y - 7, col('--accent2'), 10, 'left');
+    }
+  }
+
+  function pfRender() {
+    var T = pfTerms();
+    var isPair = (T.kind === 'pair');
+    var nz = PF_NUM[PF.num] || PF_NUM.zinv;
+
+    eachEl('.pf-form', function (el) { setPressed(el, el.getAttribute('data-f') === PF.form); });
+    eachEl('.pf-num', function (el) { setPressed(el, el.getAttribute('data-num') === PF.num); });
+
+    setHidden($('pf-ctrl-p1'), isPair);
+    setHidden($('pf-ctrl-p2'), isPair);
+    setHidden($('pf-ctrl-rho'), !isPair);
+    setHidden($('pf-ctrl-theta'), !isPair);
+    if ($('in-pf-p1')) { $('in-pf-p1').value = String(PF.p1); }
+    if ($('in-pf-p2')) { $('in-pf-p2').value = String(PF.p2); }
+    if ($('in-pf-rho')) { $('in-pf-rho').value = String(PF.rho); }
+    if ($('in-pf-theta')) { $('in-pf-theta').value = String(PF.theta); }
+    setText($('pf-p1v'), 'p\u2081 = ' + fx(PF.p1, 2));
+    setText($('pf-p2v'), 'p\u2082 = ' + fx(PF.p2, 2));
+    setText($('pf-rhov'), '\u03c1 = ' + fx(PF.rho, 2));
+    setText($('pf-thetav'), '\u03b8 = ' + fa(PF.theta) + '\u00b0');
+
+    if ($('pf-kind')) {
+      $('pf-kind').textContent = isPair ? '\u4e00\u5bf9\u5171\u8f6d\u590d\u6781\u70b9' : '\u4e24\u4e2a\u4e00\u9636\u5b9e\u6781\u70b9';
+    }
+    var poleTxt;
+    if (isPair) {
+      poleTxt = 'p = ' + cfmt(T.ps[0], 3) + '\uff0cp* = ' + cfmt(T.ps[1], 3) + '\uff08\u03c1 = ' + fx(PF.rho, 2) + '\u3001\u03b8 = ' + fa(PF.theta) + '\u00b0\uff09';
+    } else {
+      poleTxt = 'p\u2081 = ' + fx(PF.p1, 2) + '\uff0cp\u2082 = ' + fx(PF.p2, 2);
+    }
+    setText($('pf-poles'), poleTxt);
+
+    var numZinv = joinTerms([{ c: nz.b0, s: '' }, { c: nz.b1, s: zinvTerm(1) }]);
+    var numZ = joinTerms([{ c: nz.b0, s: zTerm(2) }, { c: nz.b1, s: zTerm(1) }]);
+
+    if (isPair) {
+      var a1 = -2 * PF.rho * Math.cos(T.th);
+      var a2 = PF.rho * PF.rho;
+      var denZinv = joinTerms([{ c: 1, s: '' }, { c: a1, s: zinvTerm(1) }, { c: a2, s: zinvTerm(2) }]);
+      var denZ = joinTerms([{ c: 1, s: zTerm(2) }, { c: a1, s: zTerm(1) }, { c: a2, s: '' }]);
+      setHTML($('pf-hz'),
+        '<div><span class="lbl">H(z)\uff08z\u207b\u00b9 \u5f62\u5f0f\uff09\uff1a</span>H(z) = ' + numZinv + ' / [' + denZinv + ']</div>' +
+        '<div><span class="lbl">H(z)\uff08z \u7684\u6b63\u6b21\u5e42\uff09\uff1a</span>H(z) = ' + numZ + ' / [' + denZ + ']</div>');
+    } else {
+      var f1 = oneMinusZinv(PF.p1), f2 = oneMinusZinv(PF.p2);
+      var g1 = oneMinusZ(PF.p1), g2 = oneMinusZ(PF.p2);
+      setHTML($('pf-hz'),
+        '<div><span class="lbl">H(z)\uff08z\u207b\u00b9 \u5f62\u5f0f\uff09\uff1a</span>H(z) = ' + numZinv + ' / [(' + f1 + ')(' + f2 + ')]</div>' +
+        '<div><span class="lbl">H(z)\uff08z \u7684\u6b63\u6b21\u5e42\uff09\uff1a</span>H(z) = ' + numZ + ' / [(' + g1 + ')(' + g2 + ')]</div>');
+    }
+
+    var degP = (Math.abs(nz.b1) > 1e-12) ? 1 : 0;
+    var degZ = (Math.abs(nz.b0) > 1e-12) ? 2 : 1;
+    setHTML($('pf-deg'),
+      '\u9636\u6570\uff1a\u6309 z\u207b\u00b9 \u6392\u597d\u65f6\u5206\u5b50\u6700\u9ad8\u6b21 ' + degP + ' \u3001\u5206\u6bcd 2\uff0c' +
+      '\u5c5e\u4e8e<b>\u771f\u5206\u5f0f</b>\uff0c\u53ef\u4ee5\u76f4\u63a5\u62c6\uff1b' +
+      '\u6309 z \u7684\u6b63\u6b21\u5e42\u5199\u65f6\u5206\u5b50\u6b21\u6570 ' + degZ + ' \u3001\u5206\u6bcd 2\uff0c' +
+      (degZ >= 2 ? '\u4e24\u8fb9\u540c\u9636\uff0c\u6c42\u7cfb\u6570\u5148\u628a H(z) \u9664\u4ee5 z\u3002' : '\u5206\u5b50\u6b21\u6570\u4f4e\u4e00\u9636\uff0c\u4f46\u62c6\u6210 B\u2096/(z \u2212 p\u2096) \u4ecd\u8981\u5148\u9664\u4ee5 z\u3002'));
+
+    var sumA = 0;
+    for (var i = 0; i < T.A.length; i++) { sumA += T.A[i].re; }
+
+    if (isPair) {
+      var B = T.B;
+      var mag = cabs(B);
+      var phi = Math.atan2(B.im, B.re);
+      var phiDeg = phi * 180 / Math.PI;
+      var pnum = numExpr(nz.b0, nz.b1, 'p');
+      if (pnum.indexOf(' + ') >= 0 || pnum.indexOf(' ' + MINUS + ' ') >= 0) { pnum = '(' + pnum + ')'; }
+      var pFac = Math.abs(T.ps[0].im) < 1e-6
+        ? '(' + oneMinusZ(T.ps[0].re) + ')\u00b2'
+        : '(' + oneMinusZ(T.ps[0].re) + ' \u00b1 j' + nm(Math.abs(T.ps[0].im), 4) + ')(z \u2212 p*)';
+      setHTML($('pf-div'),
+        '<div><span class="lbl">\u5148\u9664\u4ee5 z\uff1a</span>H(z)/z = ' + numExpr(nz.b0, nz.b1, 'z') + ' / [' + pFac + ']</div>' +
+        '<div>= B/(z \u2212 p) + B*/(z \u2212 p*)\uff0c\u4e24\u4e2a\u7cfb\u6570\u4e92\u4e3a\u5171\u8f6d\u3002</div>');
+      setHTML($('pf-b'),
+        '<div><span class="lbl">B = (b\u2080\u00b7p + b\u2081)/(p \u2212 p*)\uff1a</span>B = ' + pnum + '/(p \u2212 p*) = ' + cfmt(B, 4) + '\uff0c\u53e6\u4e00\u4e2a\u53d6\u5171\u8f6d B* = ' + cfmt(T.A[1], 4) + '</div>' +
+        '<div><span class="lbl">|B|\u3001\u03c6 = arg B\uff1a</span>|B| = ' + nm(mag, 4) + '\uff0c\u03c6 = ' + fa(phiDeg) + '\u00b0</div>');
+      setHTML($('pf-a'),
+        '<div><span class="lbl">\u4e58\u56de z\uff1a</span>H(z) = B/(1 \u2212 pz\u207b\u00b9) + B*/(1 \u2212 p*z\u207b\u00b9)\uff0cA = B = ' + cfmt(B, 4) + '</div>');
+      setHTML($('pf-check'),
+        '<div><span class="lbl">\u9996\u6837\u70b9\u81ea\u68c0\uff1a</span>h[0] = H(\u221e) = b\u2080 = ' + nm(nz.b0) + '\uff1bA + A* = 2|B|cos\u03c6 = ' + nm(2 * mag * Math.cos(phi), 4) + ' \u2713</div>');
+      setHTML($('pf-wrong'),
+        '<span class="lbl">\u7701\u6389\u9664\u4ee5 z \u4f1a\u5199\u6210\uff1a</span>p\u00b7B = ' + cfmt(cmul({ re: T.ps[0].re, im: T.ps[0].im }, B), 4) +
+        ' \uff08\u6a21 ' + nm(cabs(cmul(T.ps[0], B)), 4) + '\uff09\uff0c\u6b63\u786e\u7684\u662f |B| = ' + nm(mag, 4) + '\uff1b\u5dee\u4e00\u4e2a |p| = ' + nm(cabs(T.ps[0]), 4) + ' \u56e0\u5b50');
+      setHidden($('pf-pairblock'), false);
+      setHTML($('pf-pair-b'), '\u53ea\u7b97\u4e00\u4e2a\u7cfb\u6570\uff0c\u53e6\u4e00\u4e2a\u53d6\u5171\u8f6d\uff1aB = ' + cfmt(B, 4) + '\uff0cB* = ' + cfmt(T.A[1], 4) + '\u3002\u8fd9\u662f\u5377\u9762\u4e0a\u7701\u65f6\u95f4\u7684\u5730\u65b9\u3002');
+      setHTML($('pf-pair-phi'), '|B| = ' + nm(mag, 4) + '\uff0c\u03c6 = ' + fa(phiDeg) + '\u00b0\uff08= ' + piTxt(phi) + '\uff09\u3002');
+      setHTML($('pf-pair-cos'),
+        '\u4e24\u9879\u5408\u8d77\u6765\u662f\u4e00\u4e2a\u5b9e\u7684\u8870\u51cf\u632f\u8361\uff1a2|B|\u03c1\u207fcos(\u03b8n + \u03c6) = ' +
+        nm(2 * mag, 4) + '\u00b7(' + nm(PF.rho, 2) + ')<sup>n</sup>cos(' + piTxt(T.th) + 'n ' + (phi < 0 ? MINUS : '+') + ' ' + piTxt(Math.abs(phi)) + ')\u3002');
+      setHTML($('pf-pair-h0'),
+        '\u9996\u6837\u70b9\u81ea\u68c0\uff1a2|B|cos\u03c6 = ' + nm(2 * mag * Math.cos(phi), 4) + ' = b\u2080 = ' + nm(nz.b0) + ' \u2713\uff1b\u6781\u70b9\u6a21 \u03c1 \u5b9a\u8870\u51cf\u5feb\u6162\uff0c\u8f90\u89d2 \u03b8 \u5b9a\u632f\u8361\u5468\u671f 2\u03c0/\u03b8\u3002');
+      if ($('pf-cap')) {
+        $('pf-cap').textContent = '\u6781\u70b9\u5728 \u03c1e^\u00b1j\u03b8\uff0c\u4e24\u4e2a\u5706\u91cd\u5408\u6210\u4e00\u4e2a\uff08|z| = \u03c1\uff09\uff1b\u53ea\u6709\u4e00\u4e2a\u6a21\u503c\uff0c\u6536\u655b\u57df\u53ea\u5206\u5706\u5916\u4e0e\u5706\u5185\u4e24\u6bb5\u3002';
+      }
+    } else {
+      var B1 = T.Bs[0], B2 = T.Bs[1];
+      var m1 = PF.p1, m2 = PF.p2;
+      setHTML($('pf-div'),
+        '<div><span class="lbl">\u5148\u9664\u4ee5 z\uff1a</span>H(z)/z = ' + numExpr(nz.b0, nz.b1, 'z') + ' / [(' + oneMinusZ(m1) + ')(' + oneMinusZ(m2) + ')]</div>' +
+        '<div>= B\u2081/(z \u2212 p\u2081) + B\u2082/(z \u2212 p\u2082)</div>');
+      var n1 = numExpr(nz.b0, nz.b1, 'p\u2081');
+      var n2 = numExpr(nz.b0, nz.b1, 'p\u2082');
+      if (n1.indexOf(' + ') >= 0 || n1.indexOf(' ' + MINUS + ' ') >= 0) { n1 = '(' + n1 + ')'; }
+      if (n2.indexOf(' + ') >= 0 || n2.indexOf(' ' + MINUS + ' ') >= 0) { n2 = '(' + n2 + ')'; }
+      var d1 = nm(m1 - m2), d2 = nm(m2 - m1);
+      setHTML($('pf-b'),
+        '<div><span class="lbl">\u906e\u76d6\u6cd5\uff1a</span>B\u2081 = ' + n1 + '/(p\u2081 \u2212 p\u2082) = ' +
+        nm(nz.b0 * m1 + nz.b1) + '/' + d1 + ' = <b>' + nm(B1) + '</b></div>' +
+        '<div>B\u2082 = ' + n2 + '/(p\u2082 \u2212 p\u2081) = ' +
+        nm(nz.b0 * m2 + nz.b1) + '/' + d2 + ' = <b>' + nm(B2) + '</b></div>');
+      setHTML($('pf-a'),
+        '<div><span class="lbl">\u4e58\u56de z\uff1a</span>H(z) = ' + nm(B1) + '/(' + oneMinusZinv(m1) + ') ' +
+        (B2 < 0 ? MINUS : '+') + ' ' + nm(Math.abs(B2)) + '/(' + oneMinusZinv(m2) + ')</div>' +
+        '<div>A\u2081 = B\u2081 = ' + nm(B1) + '\uff0cA\u2082 = B\u2082 = ' + nm(B2) + '\uff08\u4e24\u4e2a\u7cfb\u6570\u5c31\u662f\u8981\u67e5\u8868\u7684\u90a3\u4e24\u4e2a\uff09</div>');
+      setHTML($('pf-check'),
+        '<div><span class="lbl">\u9996\u6837\u70b9\u81ea\u68c0\uff1a</span>h[0] = H(\u221e) = b\u2080 = ' + nm(nz.b0) + '\uff1bA\u2081 + A\u2082 = ' + nm(sumA) + ' \u2713</div>');
+      setHTML($('pf-wrong'),
+        '<span class="lbl">\u7701\u6389\u9664\u4ee5 z \u4f1a\u5199\u6210\uff1a</span>p\u2081\u00b7B\u2081 = ' + nm(m1 * B1) + '\uff08\u6b63\u786e ' + nm(B1) + '\uff09\u3001p\u2082\u00b7B\u2082 = ' + nm(m2 * B2) + '\uff08\u6b63\u786e ' + nm(B2) + '\uff09\u3002\u9519\u89e3\u6bd4\u6b63\u89e3\u5c11\u4e86\u4e00\u4e2a p\u2096 \u56e0\u5b50\u3002');
+      setHidden($('pf-pairblock'), true);
+      if ($('pf-cap')) {
+        var segs0 = rocSegsFromPoles(T.ps);
+        var lab = [];
+        for (var k = 0; k < segs0.length; k++) { lab.push(segs0[k].label); }
+        $('pf-cap').textContent = '\u6781\u70b9\u6a21\u5207\u51fa ' + segs0.length + ' \u6bb5\u6536\u655b\u57df\uff1a' + lab.join('\u3001') + '\u3002\u5706\u5708\u4e0a\u7684\u2460\u2461\u2462 \u6807\u7684\u5c31\u662f\u5b83\u4eec\u3002';
+      }
+    }
+
+    pfPlaneDraw(T);
+    rocRender();
+  }
+
+  function pfFixSep(which) {
+    var minSep = 0.06;
+    PF.p1 = clamp(PF.p1, -2.5, 2.5);
+    PF.p2 = clamp(PF.p2, -2.5, 2.5);
+    if (Math.abs(PF.p1 - PF.p2) < minSep) {
+      if (which === 1) { PF.p2 = clamp(PF.p1 + ((PF.p2 >= PF.p1) ? minSep : -minSep), -2.5, 2.5); }
+      else { PF.p1 = clamp(PF.p2 + ((PF.p1 >= PF.p2) ? minSep : -minSep), -2.5, 2.5); }
+    }
+  }
+
+  function pfPointer(ev) {
+    var cv = $('cv-pf-plane');
+    if (!cv) { return; }
+    var mods = modList(pfPoles());
+    var hi = 1;
+    for (var i = 0; i < mods.length; i++) { hi = Math.max(hi, mods[i]); }
+    var rView = Math.min(3.0, Math.max(1.35, hi * 1.24));
+    var w = cv.clientWidth || 640, h = cv.clientHeight || 350;
+    var v = makeView(w, h, rView);
+    var xy = localXY(cv, ev);
+    var re = (xy[0] - v.cx) / v.s;
+    var im = (v.cy - xy[1]) / v.s;
+    if (PF.form === 'pair') {
+      var rho = clamp(Math.sqrt(re * re + im * im), 0.2, 1.6);
+      var th = Math.abs(Math.atan2(im, re)) * 180 / Math.PI;
+      if (Math.abs(rho - 1) < 0.05) { rho = 1; }
+      PF.rho = Math.round(rho * 20) / 20;
+      PF.theta = clamp(Math.round(th), 0, 180);
+    } else {
+      var p = clamp(re, -2.5, 2.5);
+      if (Math.abs(p - 1) < 0.04) { p = 1; }
+      var d1 = Math.abs(p - PF.p1), d2 = Math.abs(p - PF.p2);
+      if (d1 <= d2) { PF.p1 = p; pfFixSep(1); } else { PF.p2 = p; pfFixSep(2); }
+    }
+    pfRender();
+  }
+
+  function bindPF() {
+    eachEl('.pf-form', function (el) {
+      on(el, 'click', function () {
+        PF.form = el.getAttribute('data-f');
+        PF.num = (PF.form === 'pair') ? 'one' : 'zinv';
+        pfRender();
+      });
+    });
+    eachEl('.pf-num', function (el) {
+      on(el, 'click', function () {
+        PF.num = el.getAttribute('data-num');
+        pfRender();
+      });
+    });
+    var p1El = $('in-pf-p1'), p2El = $('in-pf-p2'), rEl = $('in-pf-rho'), tEl = $('in-pf-theta');
+    on(p1El, 'input', function () {
+      var v = parseFloat(p1El.value);
+      PF.p1 = isFinite(v) ? clamp(v, -2.5, 2.5) : 0.5;
+      pfFixSep(1);
+      pfRender();
+    });
+    on(p2El, 'input', function () {
+      var v = parseFloat(p2El.value);
+      PF.p2 = isFinite(v) ? clamp(v, -2.5, 2.5) : -2;
+      pfFixSep(2);
+      pfRender();
+    });
+    on(rEl, 'input', function () {
+      var v = parseFloat(rEl.value);
+      PF.rho = isFinite(v) ? clamp(v, 0.2, 1.6) : 0.9;
+      pfRender();
+    });
+    on(tEl, 'input', function () {
+      var v = parseFloat(tEl.value);
+      PF.theta = isFinite(v) ? clamp(v, 0, 180) : 60;
+      pfRender();
+    });
+
+    var cv = $('cv-pf-plane');
+    on(cv, 'pointerdown', function (ev) {
+      PF.drag = 1;
+      if (ev.preventDefault) { ev.preventDefault(); }
+      if (cv.setPointerCapture && ev.pointerId !== undefined) {
+        try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
+      }
+      pfPointer(ev);
+    });
+    on(cv, 'pointermove', function (ev) {
+      if (!PF.drag) { return; }
+      if (ev.preventDefault) { ev.preventDefault(); }
+      pfPointer(ev);
+    });
+    on(cv, 'pointerup', function () { PF.drag = 0; });
+    on(cv, 'pointercancel', function () { PF.drag = 0; });
+    on(cv, 'pointerleave', function () { PF.drag = 0; });
+  }
+
+  /* ==================== ② 收敛域定方向 ==================== */
+
+  var ROC = { seg: 0, sig: '' };
+
+  function dirOf(mod, seg) { return (mod <= seg.r0 + 1e-9) ? 'causal' : 'anticausal'; }
+
+  function rocTermRows(T, seg) {
+    var rows = [], i;
+    var unitOnPole = false;
+    for (i = 0; i < T.ps.length; i++) {
+      var mm = Math.sqrt(T.ps[i].re * T.ps[i].re + T.ps[i].im * T.ps[i].im);
+      if (Math.abs(mm - 1) < 1e-9) { unitOnPole = true; }
+    }
+    if (T.kind === 'pair') {
+      var rho = tAbs(T.ps[0]);
+      var dir = dirOf(rho, seg);
+      var B = T.B;
+      var mag = cabs(B);
+      var phi = Math.atan2(B.im, B.re);
+      var expr;
+      if (dir === 'causal') {
+        expr = nm(2 * mag, 4) + '\u00b7(' + nm(rho, 2) + ')<sup>n</sup>cos(' + piTxt(T.th) + 'n ' + (phi < 0 ? MINUS : '+') + ' ' + piTxt(Math.abs(phi)) + ')\u03bc[n]';
+      } else {
+        expr = MINUS + nm(2 * mag, 4) + '\u00b7(' + nm(rho, 2) + ')<sup>n</sup>cos(' + piTxt(T.th) + 'n ' + (phi < 0 ? MINUS : '+') + ' ' + piTxt(Math.abs(phi)) + ')\u03bc[\u2212n\u22121]';
+      }
+      var rel = (dir === 'causal')
+        ? '\u6781\u70b9\u5706 |z| = ' + nm(rho, 2) + ' \u843d\u5728 ROC \u5185\u4fa7\uff08ROC \u5728\u5b83\u4e4b\u5916\uff09'
+        : '\u6781\u70b9\u5706 |z| = ' + nm(rho, 2) + ' \u843d\u5728 ROC \u5916\u4fa7\uff08ROC \u5728\u5b83\u4e4b\u5185\uff09';
+      rows.push('<tr><td class="l">B/(1 \u2212 pz\u207b\u00b9) + B*/(1 \u2212 p*z\u207b\u00b9)</td><td>' + nm(rho, 2) + '</td><td class="l">' + rel + '</td><td class="l">' + (dir === 'causal' ? '\u56e0\u679c' : '\u53cd\u56e0\u679c') + '</td><td class="l">' + expr + '</td></tr>');
+      return { rows: rows, unitOnPole: unitOnPole, exprs: [expr], dirs: [dir] };
+    }
+    var exprs = [], dirs = [];
+    for (i = 0; i < 2; i++) {
+      var p = T.ps[i].re, A = T.A[i].re;
+      var m = Math.abs(p);
+      if (Math.abs(m - 1) < 1e-9) { unitOnPole = true; }
+      var d = dirOf(m, seg);
+      dirs.push(d);
+      var ex;
+      var coef = (d === 'causal') ? nm(A) : (A > 0 ? MINUS + nm(A) : nm(-A));
+      var pw = '(' + nm(p, 2) + ')<sup>n</sup>';
+      ex = coef + '\u00b7' + pw + (d === 'causal' ? '\u03bc[n]' : '\u03bc[\u2212n\u22121]');
+      exprs.push(ex);
+      var r2 = (d === 'causal')
+        ? 'ROC \u5728 |z| = ' + nm(m, 2) + ' \u4e4b\u5916\uff08\u6781\u70b9\u5728 ROC \u5185\u4fa7\uff09'
+        : 'ROC \u5728 |z| = ' + nm(m, 2) + ' \u4e4b\u5185\uff08\u6781\u70b9\u5728 ROC \u5916\u4fa7\uff09';
+      rows.push('<tr><td class="l">' + nm(A) + '/(' + oneMinusZinv(p) + ')</td><td>' + nm(p, 2) + '</td><td class="l">' + r2 + '</td><td class="l">' + (d === 'causal' ? '\u56e0\u679c' : '\u53cd\u56e0\u679c') + '</td><td class="l">' + ex + '</td></tr>');
+    }
+    return { rows: rows, unitOnPole: unitOnPole, exprs: exprs, dirs: dirs };
+  }
+
+  function tAbs(z) { return Math.sqrt(z.re * z.re + z.im * z.im); }
+
+  function rocSeq(T, seg, info) {
+    var data = [], n, v, i;
+    for (n = -8; n <= 8; n++) {
+      v = 0;
+      if (T.kind === 'pair') {
+        var B = T.B, rho = tAbs(T.ps[0]), ph = Math.atan2(B.im, B.re);
+        var w = 2 * cabs(B) * Math.pow(rho, n) * Math.cos(T.th * n + ph);
+        if (info.dirs[0] === 'causal') { if (n >= 0) { v += w; } }
+        else { if (n <= -1) { v -= w; } }
+      } else {
+        for (i = 0; i < 2; i++) {
+          var p = T.ps[i].re, A = T.A[i].re;
+          if (info.dirs[i] === 'causal') { if (n >= 0) { v += A * Math.pow(p, n); } }
+          else { if (n <= -1) { v -= A * Math.pow(p, n); } }
+        }
+      }
+      data.push({ n: n, v: v, color: n >= 0 ? '--accent' : '--accent2' });
+    }
+    return data;
+  }
+
+  function rocSeqHtml(info) {
+    var out = '';
+    for (var i = 0; i < info.exprs.length; i++) {
+      var e = info.exprs[i];
+      if (!out) { out = e; }
+      else if (e.charAt(0) === MINUS) { out += ' ' + MINUS + ' ' + e.slice(1); }
+      else { out += ' + ' + e; }
+    }
+    return out;
+  }
+
+  function rocRender() {
+    var T = pfTerms();
+    var segs = rocSegsFromPoles(T.ps);
+    var sig = segs.map(function (s) { return s.kind + ':' + s.r0.toFixed(4) + ':' + s.r1; }).join('|');
+    if (sig !== ROC.sig) {
+      ROC.sig = sig;
+      if (ROC.seg >= segs.length) { ROC.seg = 0; }
+    }
+    var seg = segs[ROC.seg] || segs[0];
+    var info = rocTermRows(T, seg);
+
+    for (var k = 0; k < 3; k++) {
+      var btn = $('roc-seg' + k);
+      if (!btn) { continue; }
+      if (k < segs.length) {
+        setHidden(btn, false);
+        btn.textContent = segs[k].label;
+        setPressed(btn, k === ROC.seg);
+      } else {
+        setHidden(btn, true);
+        setPressed(btn, false);
+      }
+    }
+
+    var cv = $('cv-roc-plane');
+    if (cv) {
+      var narrow = (cv.clientWidth || 640) < 520;
+      var p = prep(cv, narrow ? 300 : 320);
+      if (p) {
+        var ctx = p.ctx;
+        var mods = modList(T.ps);
+        var hi = 1;
+        for (var i = 0; i < mods.length; i++) { hi = Math.max(hi, mods[i]); }
+        var v = makeView(p.w, p.h, Math.min(3.2, Math.max(1.4, hi * 1.22)));
+        drawROC(ctx, v, seg.kind, seg.r0, seg.r1);
+        drawFrame(ctx, v);
+        for (i = 0; i < mods.length; i++) {
+          var isB = (Math.abs(mods[i] - seg.r0) < 1e-9) || (Math.abs(mods[i] - seg.r1) < 1e-9);
+          if (Math.abs(mods[i] - 1) < 0.02) { continue; }
+          if (isB) {
+            drawBoundary(ctx, v, mods[i]);
+            drawBoundaryLabel(ctx, v, mods[i], '|z| = ' + fa(mods[i]), i === 0 ? 'bl' : 'tr');
+          } else {
+            circle(ctx, v.cx, v.cy, mods[i] * v.s, col('--muted'), 1, [3, 4]);
+            drawBoundaryLabel(ctx, v, mods[i], '|z| = ' + fa(mods[i]), i === 0 ? 'bl' : 'tr', col('--muted'));
+          }
+        }
+        if (T.kind === 'pair') {
+          drawCross(ctx, v, T.ps[0], 'p', 7, -11);
+          drawCross(ctx, v, T.ps[1], 'p*', 7, 10);
+        } else {
+          drawCross(ctx, v, { re: PF.p1, im: 0 }, 'p\u2081', 7, -11);
+          drawCross(ctx, v, { re: PF.p2, im: 0 }, 'p\u2082', 7, -11);
+        }
+        label(ctx, seg.short, 6, 12, col('--accent2'), '11px ' + FONT, 'left', 'middle');
+      }
+    }
+
+    var data = rocSeq(T, seg, info);
+    var maxA = 0;
+    for (var j = 0; j < data.length; j++) { maxA = Math.max(maxA, Math.abs(data[j].v)); }
+    var cs = $('cv-roc-seq');
+    if (cs) {
+      var narrow2 = (cs.clientWidth || 640) < 520;
+      var ps2 = prep(cs, narrow2 ? 270 : 320);
+      if (ps2) {
+        drawStems(ps2.ctx, ps2.w, ps2.h, data, { nmin: -8, nmax: 8, ymax: Math.max(1e-9, maxA * 1.12), peak: fa(maxA), step: (ps2.w < 480 ? 4 : 2) });
+      }
+    }
+
+    setText($('roc-roc'), seg.label);
+    setHTML($('roc-terms'), info.rows.join(''));
+
+    var causal = (seg.kind === 'out');
+    setVal('roc-causal', causal ? '\u662f' : '\u5426', causal ? 'ok' : 'warn');
+    var unitIn = (seg.r0 < 1 - 1e-9) && (seg.r1 > 1 + 1e-9);
+    var stableTxt, stableCls;
+    if (unitIn) { stableTxt = '\u662f'; stableCls = 'ok'; }
+    else if (info.unitOnPole) { stableTxt = '\u4e34\u754c'; stableCls = 'warn'; }
+    else { stableTxt = '\u5426'; stableCls = 'warn'; }
+    setVal('roc-stable', stableTxt, stableCls);
+    setHTML($('roc-seq'), rocSeqHtml(info));
+
+    var ti = $('roc-tag-inf'), tu = $('roc-tag-unit');
+    if (ti) {
+      ti.className = 'tag ' + (causal ? 'in' : 'out');
+      ti.textContent = causal ? '\u221e \u2208 ROC' : '\u221e \u2209 ROC';
+    }
+    if (tu) {
+      tu.className = 'tag ' + (unitIn ? 'in' : 'out');
+      tu.textContent = unitIn ? '\u5355\u4f4d\u5706 \u2208 ROC' : (info.unitOnPole ? '\u5355\u4f4d\u5706\u4e0a\u6709\u6781\u70b9\uff08\u4e34\u754c\uff09' : '\u5355\u4f4d\u5706 \u2209 ROC');
+    }
+    if ($('roc-cap')) {
+      $('roc-cap').textContent = causal
+        ? '\u53ea\u5728 n \u2265 0 \u6709\u6837\u70b9\uff0c\u5e8f\u5217\u5411 n > 0 \u4e00\u4fa7\u65e0\u9650\u5ef6\u4f38\uff1b\u7eb5\u8f74\u6309\u5cf0\u503c\u7f29\u653e\u3002'
+        : (seg.kind === 'ring' ? '\u4e24\u4fa7\u90fd\u6709\u6837\u70b9\uff1a\u5185\u5c42\u6781\u70b9\u90a3\u4e00\u9879\u56e0\u679c\uff0c\u5916\u5c42\u6781\u70b9\u90a3\u4e00\u9879\u53cd\u56e0\u679c\uff1b\u7eb5\u8f74\u6309\u5cf0\u503c\u7f29\u653e\u3002' : '\u53ea\u5728 n \u2264 \u22121 \u6709\u6837\u70b9\uff0c\u5e8f\u5217\u5411 n < 0 \u4e00\u4fa7\u65e0\u9650\u5ef6\u4f38\uff1b\u7eb5\u8f74\u6309\u5cf0\u503c\u7f29\u653e\u3002');
+    }
+
+    var why = [];
+    why.push('\u6536\u655b\u57df\u662f ' + seg.label + '\u3002');
+    why.push(causal
+      ? '\u5b83\u662f\u5706\u5916\u4e14\u542b \u221e\uff0c\u6240\u4ee5 h[n] \u53ea\u5728 n \u2265 0 \u6709\u6837\u70b9\uff0c\u7cfb\u7edf\u56e0\u679c\u3002'
+      : '\u5b83\u4e0d\u662f\u5706\u5916\uff08' + (seg.kind === 'ring' ? '\u4e24\u5934\u90fd\u6709\u754c' : '\u662f\u5706\u5185') + '\uff0c\u6240\u4ee5 h[n] \u5728 n < 0 \u6709\u6837\u70b9\uff0c\u7cfb\u7edf\u975e\u56e0\u679c\u3002');
+    why.push(unitIn
+      ? '\u5355\u4f4d\u5706 |z| = 1 \u843d\u5728\u6536\u655b\u57df\u91cc\uff0c\u5e8f\u5217\u7edd\u5bf9\u53ef\u548c\uff0c\u7cfb\u7edf\u7a33\u5b9a\u3002'
+      : (info.unitOnPole
+        ? '\u6781\u70b9\u843d\u5728\u5355\u4f4d\u5706\u4e0a\uff1a\u5355\u4f4d\u5706\u4e0d\u80fd\u8fdb\u6536\u655b\u57df\uff0c\u7a33\u5b9a\u5224\u636e\u4e0d\u6210\u7acb\uff0c\u505c\u5728\u4e34\u754c\u72b6\u6001\u3002'
+        : '\u5355\u4f4d\u5706\u4e0d\u5728\u6536\u655b\u57df\u91cc\uff0c\u7edd\u5bf9\u548c\u53d1\u6563\uff0c\u7cfb\u7edf\u4e0d\u7a33\u5b9a\u3002'));
+    setHTML($('roc-rule'), '<span class="lbl">\u4e3a\u4ec0\u4e48\uff1a</span>' + why.join(''));
+  }
+
+  function bindROC() {
+    for (var k = 0; k < 3; k++) {
+      (function (idx) {
+        var btn = $('roc-seg' + idx);
+        on(btn, 'click', function () { ROC.seg = idx; rocRender(); });
+      }(k));
+    }
+  }
+
+  /* ==================== ③ 三条序列 ==================== */
+
+  var TRI = [
+    {
+      fn: function (n) { return n >= 0 ? (Math.pow(0.5, n) + Math.pow(-2, n)) : 0; }
+    },
+    {
+      fn: function (n) { return n >= 0 ? Math.pow(0.5, n) : -Math.pow(-2, n); }
+    },
+    {
+      fn: function (n) { return n <= -1 ? (-Math.pow(0.5, n) - Math.pow(-2, n)) : 0; }
+    }
+  ];
+  var TRI_SEL = 0;
+
+  function drawTriRow(k) {
+    var cv = $('cv-tri-' + k);
+    if (!cv) { return; }
+    var narrow = (cv.clientWidth || 640) < 520;
+    var p = prep(cv, narrow ? 138 : 144);
+    if (!p) { return; }
+    var data = [], maxA = 0, n;
+    for (n = -6; n <= 6; n++) {
+      var v = TRI[k].fn(n);
+      data.push({ n: n, v: v, color: n >= 0 ? '--accent' : '--accent2' });
+      maxA = Math.max(maxA, Math.abs(v));
+    }
+    drawStems(p.ctx, p.w, p.h, data, { nmin: -6, nmax: 6, ymax: Math.max(1e-9, maxA * 1.12), peak: fa(maxA), step: 2 });
+  }
+
+  function triRender() {
+    for (var k = 0; k < 3; k++) {
+      var row = $('tri-row-' + k);
+      if (row) { row.className = 'tri-row' + (k === TRI_SEL ? ' on' : ''); }
+      drawTriRow(k);
+    }
+    eachEl('.tri-roc', function (el) {
+      setPressed(el, parseInt(el.getAttribute('data-k'), 10) === TRI_SEL);
+    });
+    var txt = '\u4e09\u884c\u5171\u7528\u540c\u4e00\u4e2a H(z) \u4e0e\u540c\u4e00\u5f20\u5dee\u5206\u65b9\u7a0b\uff1a\u56e0\u679c\u8981\u300c\u6700\u5916\u5c42\u6781\u70b9\u4e4b\u5916\u300d\uff0c\u7a33\u5b9a\u8981\u300c\u542b\u5355\u4f4d\u5706\u300d\u3002' +
+      '\u6781\u70b9 \u22122 \u7684\u6a21\u5927\u4e8e 1\uff0c\u4e24\u6761\u8981\u6c42\u4e0d\u80fd\u540c\u65f6\u6ee1\u8db3\uff1a\u7b2c\u4e00\u884c\u56e0\u679c\u4e0d\u7a33\u5b9a\uff08|z| > 2\uff09\uff0c\u7b2c\u4e8c\u884c\u7a33\u5b9a\u975e\u56e0\u679c\uff080.5 < |z| < 2\uff09\uff0c\u7b2c\u4e09\u884c\u4e24\u6761\u90fd\u4e0d\u6ee1\u8db3\u3002' +
+      '\u8981\u4e24\u6761\u90fd\u6ee1\u8db3\uff0c\u5f97\u628a\u6240\u6709\u6781\u70b9\u653e\u8fdb\u5355\u4f4d\u5706\u5185\u2014\u2014\u90a3\u5c31\u662f\u53e6\u4e00\u4e2a H(z) \u4e86\u3002';
+    setHTML($('tri-summary'), '<span class="lbl">\u5f52\u7eb3\uff1a</span>' + txt);
+  }
+
+  function bindTRI() {
+    eachEl('.tri-roc', function (el) {
+      on(el, 'click', function () {
+        var k = parseInt(el.getAttribute('data-k'), 10);
+        TRI_SEL = (isFinite(k) && k >= 0 && k <= 2) ? k : 0;
+        triRender();
+      });
+    });
+  }
+
+  /* ==================== ④ 长除法 ==================== */
+
+  var LD_CASES = {
+    desc: {
+      unit: 'zinv',
+      numer: { b: 0, c: [1, 2] },
+      denom: { b: 0, c: [1, 0.4, -0.12] },
+      max: 6,
+      mapN: function (e) { return e; },
+      title: '(1 + 2z\u207b\u00b9) / (1 + 0.4z\u207b\u00b9 \u2212 0.12z\u207b\u00b2)',
+      roc: '|z| &gt; 0.6\uff08\u6781\u70b9 0.2 \u4e0e \u22120.6 \u7684\u6700\u5916\u5c42\u4e4b\u5916\uff09',
+      closed: function (n) { return 2.75 * Math.pow(0.2, n) - 1.75 * Math.pow(-0.6, n); },
+      closedTxt: '\u95ed\u5f0f\uff1ax[n] = 2.75(0.2)<sup>n</sup> \u2212 1.75(\u22120.6)<sup>n</sup>\uff08n \u2265 0\uff09\uff0c\u7531\u90e8\u5206\u5206\u5f0f\u5f97\u5230\uff0c\u6b63\u597d\u4e0e\u957f\u9664\u7684\u5546\u4e00\u4e00\u5bf9\u4e0a\u3002',
+      note: '\u964d\u5e42\uff1a\u6bcf\u6b65\u62ff\u4f59\u5f0f\u7684\u6700\u4f4e\u6b21\u9879\u9664\u4ee5\u5206\u6bcd\u7684\u6700\u4f4e\u6b21\u9879\uff08\u90fd\u662f\u5e38\u6570\u9879\uff09\uff0c\u5546\u9879\u9f50\u7740 z\u207b\u00b9 \u7684\u5347\u5e42\u957f\u51fa\u53bb\u3002'
+    },
+    asc: {
+      unit: 'z',
+      numer: { b: 1, c: [1] },
+      denom: { b: 0, c: [-0.5, 1] },
+      max: 5,
+      mapN: function (e) { return -e; },
+      title: '1 / (1 \u2212 0.5z\u207b\u00b9) = z / (z \u2212 0.5)',
+      roc: '|z| &lt; 0.5\uff08\u6781\u70b9 0.5 \u4e4b\u5185\uff09',
+      closed: function (n) { return n <= -1 ? -Math.pow(0.5, n) : 0; },
+      closedTxt: '\u95ed\u5f0f\uff1ax[n] = \u2212(0.5)<sup>n</sup>\u03bc[\u2212n\u22121]\uff0c\u5c31\u662f\u7b2c 10 \u8bfe\u90a3\u5f20\u8868\u91cc\u53cd\u56e0\u679c\u7684\u4e00\u884c\u3002',
+      note: '\u5347\u5e42\uff1a\u5206\u6bcd\u6700\u4f4e\u6b21\u9879\u662f\u5e38\u6570 \u22120.5\uff0c\u6bcf\u6b65\u7528\u4f59\u5f0f\u7684\u6700\u4f4e\u6b21\u9879\u9664\u5b83\uff0c\u5546\u9879\u6309 z \u7684\u5347\u5e42\u957f\uff08\u5bf9\u5e94 x[\u22121]\u3001x[\u22122]\u3001x[\u22123]\uff09\u3002'
+    }
+  };
+  var LD = { dir: 'desc', steps: 3 };
+
+  function polyDivSteps(N, D, count) {
+    var rem = {}, i, j, steps = [], k, key;
+    for (i = 0; i < N.c.length; i++) { rem[N.b + i] = (rem[N.b + i] || 0) + N.c[i]; }
+    var d0 = D.c[0];
+    for (k = 0; k < count; k++) {
+      var eLow = null;
+      for (key in rem) {
+        if (Math.abs(rem[key]) > 1e-12) {
+          var e = +key;
+          if (eLow === null || e < eLow) { eLow = e; }
+        }
+      }
+      if (eLow === null) { break; }
+      var qc = rem[eLow] / d0;
+      var qe = eLow - D.b;
+      for (j = 0; j < D.c.length; j++) {
+        var e2 = D.b + j + qe;
+        rem[e2] = (rem[e2] || 0) - qc * D.c[j];
+        if (Math.abs(rem[e2]) < 1e-12) { rem[e2] = 0; }
+      }
+      var snap = [];
+      for (key in rem) {
+        var e3 = +key;
+        if (Math.abs(rem[e3]) > 1e-12) { snap.push({ e: e3, c: rem[e3] }); }
+      }
+      snap.sort(function (a, b) { return a.e - b.e; });
+      steps.push({ qe: qe, qc: qc, rem: snap, eLow: eLow, d0: d0 });
+    }
+    return steps;
+  }
+
+  function termHtml(c, e, unit) {
+    if (Math.abs(c) < 1e-12) { return ''; }
+    var s = (unit === 'zinv') ? zinvTerm(e) : zTerm(e);
+    var a = Math.abs(c);
+    var cs = nm(a);
+    var body = (!s) ? cs : ((cs === '1') ? s : cs + s);
+    return (c < 0 ? MINUS : '') + body;
+  }
+
+  function polyHtml(list, unit) {
+    if (!list || !list.length) { return '0'; }
+    var out = '', i, t;
+    for (i = 0; i < list.length; i++) {
+      var c = list[i].c;
+      if (Math.abs(c) < 1e-12) { continue; }
+      t = termHtml(Math.abs(c), list[i].e, unit);
+      if (!out) { out = (c < 0 ? MINUS : '') + t; }
+      else { out += (c < 0 ? ' ' + MINUS + ' ' : ' + ') + t; }
+    }
+    return out || '0';
+  }
+
+  function ldRender() {
+    var c = LD_CASES[LD.dir];
+    var steps = polyDivSteps(c.numer, c.denom, c.max);
+    var shown = clamp(LD.steps, 1, steps.length);
+
+    eachEl('.ld-dir', function (el) { setPressed(el, el.getAttribute('data-d') === LD.dir); });
+    setText($('ld-x'), c.title);
+    setHTML($('ld-roc'), c.roc);
+    setText($('ld-formula'), c.note);
+    setHidden($('ld-ref-desc'), LD.dir !== 'desc');
+    setHidden($('ld-ref-asc'), LD.dir !== 'asc');
+
+    var rows = [], qHtml = '', i, n, q, closed;
+    var stemData = [], maxA = 0;
+    for (i = 0; i < shown; i++) {
+      var st = steps[i];
+      n = c.mapN(st.qe);
+      q = termHtml(st.qc, st.qe, c.unit);
+      rows.push('<tr' + (i === shown - 1 ? ' class="a-row on"' : '') + '><td>' + (i + 1) + '</td><td class="l">' + q + '</td><td>x[' + nTxt(n) + '] = ' + nm(st.qc) + '</td><td class="l">' + polyHtml(st.rem, c.unit) + '</td></tr>');
+      if (!qHtml) { qHtml = q; } else { qHtml += (st.qc < 0 ? ' ' + MINUS + ' ' : ' + ') + ((st.qc < 0) ? termHtml(-st.qc, st.qe, c.unit) : q); }
+      stemData.push({ n: n, v: st.qc, color: n >= 0 ? '--accent' : '--accent2', hl: (i === shown - 1) });
+      maxA = Math.max(maxA, Math.abs(st.qc));
+    }
+    setHTML($('ld-steps'), rows.join(''));
+    setHTML($('ld-q'), 'X(z) = ' + (qHtml || '\u2026') + ' + \u22ef');
+
+    var chk = [];
+    var lastN = c.mapN(steps[shown - 1].qe);
+    var nmin = Math.min(0, lastN), nmax = Math.max(0, lastN);
+    for (n = nmin; n <= nmax; n += 1) {
+      var qv = null, idx;
+      for (idx = 0; idx < shown; idx++) {
+        if (c.mapN(steps[idx].qe) === n) { qv = steps[idx].qc; }
+      }
+      if (qv === null) { continue; }
+      closed = c.closed(n);
+      var ok = Math.abs(qv - closed) < 1e-9 ? ' \u2713' : '';
+      chk.push('<tr><td>x[' + nTxt(n) + ']</td><td>' + nm(qv) + '</td><td class="l">' + nm(closed) + ok + '</td></tr>');
+    }
+    setHTML($('ld-check'), chk.join(''));
+    setHTML($('ld-checknote'), c.closedTxt);
+
+    var cv = $('cv-ld-stems');
+    if (cv) {
+      var narrow = (cv.clientWidth || 640) < 520;
+      var p = prep(cv, narrow ? 186 : 192);
+      if (p) {
+        var lo = Math.min(-1, Math.min.apply(null, stemData.map(function (d) { return d.n; })) - 1);
+        var hiN = Math.max(1, Math.max.apply(null, stemData.map(function (d) { return d.n; })) + 1);
+        drawStems(p.ctx, p.w, p.h, stemData, { nmin: lo, nmax: hiN, ymax: Math.max(1e-9, maxA * 1.15), peak: fa(maxA), step: 1 });
+      }
+    }
+    var nextBtn = $('ld-next');
+    if (nextBtn) { nextBtn.disabled = (shown >= steps.length); }
+  }
+
+  function bindLD() {
+    eachEl('.ld-dir', function (el) {
+      on(el, 'click', function () {
+        LD.dir = el.getAttribute('data-d');
+        LD.steps = 3;
+        ldRender();
+      });
+    });
+    on($('ld-next'), 'click', function () {
+      var c = LD_CASES[LD.dir];
+      var total = polyDivSteps(c.numer, c.denom, c.max).length;
+      LD.steps = Math.min(LD.steps + 1, total);
+      ldRender();
+    });
+    on($('ld-reset'), 'click', function () {
+      LD.steps = 1;
+      ldRender();
+    });
+  }
+
+  /* ==================== ⑤ 极点判因果稳定 ==================== */
+
+  var PV = { re: 0.5, im: 0, drag: 0, view: null };
+
+  function pvRender() {
+    var r = Math.sqrt(PV.re * PV.re + PV.im * PV.im);
+    var zone, zoneCls, note;
+    var onUnit = Math.abs(r - 1) < 0.02;
+    if (onUnit) { zone = '\u5728\u5355\u4f4d\u5706\u4e0a\uff08|p| = 1\uff09'; zoneCls = 'warn'; }
+    else if (r < 1) { zone = '\u5728\u5355\u4f4d\u5706\u5185\uff08|p| < 1\uff09'; zoneCls = 'ok'; }
+    else { zone = '\u5728\u5355\u4f4d\u5706\u5916\uff08|p| > 1\uff09'; zoneCls = 'warn'; }
+
+    setText($('pv-p'), cfmt({ re: PV.re, im: PV.im }, 3));
+    setVal('pv-abs', nm(r, 3) + (onUnit ? ' = 1' : (r < 1 ? ' < 1' : ' > 1')), onUnit ? 'warn' : (r < 1 ? 'ok' : 'warn'));
+    setVal('pv-zone', zone, zoneCls);
+
+    var outerStable = r < 1 - 1e-9;
+    var innerStable = r > 1 + 1e-9;
+    setText($('pv-outer-c'), '\u662f');
+    setText($('pv-inner-c'), '\u5426');
+    setText($('pv-outer-s'), outerStable ? '\u662f' : (onUnit ? '\u4e34\u754c' : '\u5426'));
+    setText($('pv-inner-s'), innerStable ? '\u662f' : (onUnit ? '\u4e34\u754c' : '\u5426'));
+    var ro = $('pv-row-outer'), ri = $('pv-row-inner');
+    if (ro) { ro.className = 'a-row' + (r < 1 ? ' on' : ''); }
+    if (ri) { ri.className = (r > 1 ? 'a-row on' : ''); }
+
+    if (onUnit) {
+      note = '\u6781\u70b9\u843d\u5728\u5355\u4f4d\u5706\u4e0a\u3002\u6536\u655b\u57df\u91cc\u4e0d\u80fd\u6709\u6781\u70b9\uff0c\u6240\u4ee5 |z| > ' + nm(r, 2) + ' \u4e0e |z| < ' + nm(r, 2) + ' \u4e24\u6bb5\u90fd\u628a\u5355\u4f4d\u5706\u6392\u9664\u5728\u5916\uff0c\u7a33\u5b9a\u5224\u636e\u4e0d\u6210\u7acb\uff1a\u7cfb\u7edf\u505c\u5728<b>\u4e34\u754c\u72b6\u6001</b>\u2014\u2014\u54cd\u5e94\u65e2\u4e0d\u8870\u51cf\u5230\u96f6\uff0c\u4e5f\u4e0d\u53d1\u6563\u6210\u65e0\u7a77\u3002z = 1 \u65f6 h[n] = c\u00b7\u03bc[n]\uff08\u9636\u8dc3\u4e0d\u8870\u51cf\uff09\uff1bz = e^j\u03b8 \u65f6\u662f\u4e00\u5bf9\u7b49\u5e45\u632f\u8361\u3002';
+    } else if (r < 1) {
+      note = '\u6781\u70b9\u5728\u5355\u4f4d\u5706\u5185\uff1a\u53d6\u5706\u5916\u6536\u655b\u57df |z| > ' + nm(r, 2) + '\uff08\u56e0\u679c\uff09\u65f6\u4e24\u6761\u5224\u636e\u90fd\u8fc7\uff0c\u7cfb\u7edf<b>\u56e0\u679c\u4e14\u7a33\u5b9a</b>\uff1b\u53d6\u5706\u5185\u6536\u655b\u57df |z| < ' + nm(r, 2) + ' \u65f6\u975e\u56e0\u679c\uff0c\u4e14\u4e0d\u7a33\u5b9a\u3002\u5b9e\u9645\u7cfb\u7edf\u91cc\u5e38\u9009\u524d\u8005\u3002';
+    } else {
+      note = '\u6781\u70b9\u5728\u5355\u4f4d\u5706\u5916\uff1a\u53d6\u5706\u5916\u6536\u655b\u57df |z| > ' + nm(r, 2) + ' \u65f6\u56e0\u679c\uff0c\u4f46\u6536\u655b\u57df\u4e0d\u542b\u5355\u4f4d\u5706\uff0c\u6240\u4ee5<b>\u4e0d\u7a33\u5b9a</b>\uff1b\u53d6\u5706\u5185\u6536\u655b\u57df |z| < ' + nm(r, 2) + ' \u65f6\u7a33\u5b9a\uff0c\u4f46\u975e\u56e0\u679c\u3002\u4e24\u6761\u5224\u636e\u8fd9\u91cc\u53ea\u80fd\u6311\u4e00\u4e2a\u3002';
+    }
+    setHTML($('pv-note'), '<span class="lbl">\u7ed3\u8bba\uff1a</span>' + note);
+
+    eachEl('.pv-preset', function (el) {
+      var r2 = parseFloat(el.getAttribute('data-re'));
+      var i2 = parseFloat(el.getAttribute('data-im'));
+      setPressed(el, Math.abs(r2 - PV.re) < 1e-6 && Math.abs(i2 - PV.im) < 1e-6);
+    });
+
+    var cv = $('cv-pv-plane');
+    if (cv) {
+      var narrow = (cv.clientWidth || 640) < 520;
+      var p = prep(cv, narrow ? 340 : 360);
+      if (p) {
+        var ctx = p.ctx;
+        var rr = Math.max(1.25, r);
+        var v = makeView(p.w, p.h, Math.min(2.9, rr * 1.3));
+        PV.view = v;
+        var R = r > 1e-6 ? r : 1e-6;
+        drawROC(ctx, v, 'out', R, R, THEME_DARK ? 0.24 : 0.12, col('--accent'));
+        drawROC(ctx, v, 'in', R, R, THEME_DARK ? 0.3 : 0.16, col('--accent2'));
+        drawFrame(ctx, v);
+        drawBoundary(ctx, v, R);
+        drawBoundaryLabel(ctx, v, R, '|z| = ' + fa(R), 'bl');
+        drawCross(ctx, v, { re: PV.re, im: PV.im }, 'p', 7, -11);
+        if (Math.abs(PV.im) > 1e-6) {
+          drawCross(ctx, v, { re: PV.re, im: -PV.im }, 'p*', 7, 10);
+        }
+        label(ctx, '\u5706\u5916\uff1a\u56e0\u679c\u5019\u9009', 6, 12, col('--accent'), '10px ' + FONT, 'left', 'middle');
+        label(ctx, '\u5706\u5185\uff1a\u53cd\u56e0\u679c\u5019\u9009', 6, p.h - 10, col('--accent2'), '10px ' + FONT, 'left', 'middle');
+      }
+    }
+  }
+
+  function pvPointer(ev) {
+    var cv = $('cv-pv-plane');
+    if (!cv) { return; }
+    var w = cv.clientWidth || 640, h = cv.clientHeight || 360;
+    var rr = Math.max(1.25, Math.sqrt(PV.re * PV.re + PV.im * PV.im));
+    var v = makeView(w, h, Math.min(2.9, rr * 1.3));
+    var xy = localXY(cv, ev);
+    var re = (xy[0] - v.cx) / v.s;
+    var im = (v.cy - xy[1]) / v.s;
+    var rad = Math.sqrt(re * re + im * im);
+    if (rad > 2.5) { var sc = 2.5 / rad; re *= sc; im *= sc; rad = 2.5; }
+    if (Math.abs(rad - 1) < 0.06) {
+      var ang = Math.atan2(im, re);
+      var snap = Math.round(ang / (Math.PI / 6)) * (Math.PI / 6);
+      if (Math.abs(ang - snap) < 0.05) { ang = snap; }
+      re = Math.cos(ang);
+      im = Math.sin(ang);
+    }
+    PV.re = Math.round(re * 100) / 100;
+    PV.im = Math.round(im * 100) / 100;
+    pvRender();
+  }
+
+  function bindPV() {
+    eachEl('.pv-preset', function (el) {
+      on(el, 'click', function () {
+        var re = parseFloat(el.getAttribute('data-re'));
+        var im = parseFloat(el.getAttribute('data-im'));
+        PV.re = isFinite(re) ? re : 0.5;
+        PV.im = isFinite(im) ? im : 0;
+        pvRender();
+      });
+    });
+    var cv = $('cv-pv-plane');
+    on(cv, 'pointerdown', function (ev) {
+      PV.drag = 1;
+      if (ev.preventDefault) { ev.preventDefault(); }
+      if (cv.setPointerCapture && ev.pointerId !== undefined) {
+        try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
+      }
+      pvPointer(ev);
+    });
+    on(cv, 'pointermove', function (ev) {
+      if (!PV.drag) { return; }
+      if (ev.preventDefault) { ev.preventDefault(); }
+      pvPointer(ev);
+    });
+    on(cv, 'pointerup', function () { PV.drag = 0; });
+    on(cv, 'pointercancel', function () { PV.drag = 0; });
+    on(cv, 'pointerleave', function () { PV.drag = 0; });
+  }
+
+  /* ==================== ⑥ 差分方程 ↔ H(z) ==================== */
+
+  var DE_CASES = [
+    {
+      eq: 'y[n] \u2212 0.6y[n\u22121] + 0.08y[n\u22122] = 2x[n] \u2212 x[n\u22121]',
+      h: 'H(z) = (2 \u2212 z\u207b\u00b9) / (1 \u2212 0.6z\u207b\u00b9 + 0.08z\u207b\u00b2)',
+      hz: 'H(z) = z(2z \u2212 1) / [(z \u2212 0.4)(z \u2212 0.2)]',
+      zp: '\u6781\u70b9 z = 0.4\u30010.2\uff1b\u96f6\u70b9 z = 0.5\u30010\uff08z \u7684\u6b63\u6b21\u5e42\u5f62\u5f0f\u91cc\uff09',
+      roc: '\u7cfb\u7edf\u56e0\u679c \u2192 \u6536\u655b\u57df\u53d6\u6700\u5916\u5c42\u6781\u70b9\u4e4b\u5916\uff1a|z| &gt; 0.4',
+      hn: 'h[n] = [3(0.2)<sup>n</sup> \u2212 (0.4)<sup>n</sup>]\u03bc[n]',
+      h0: 'h[0] = 3 \u2212 1 = 2\uff0c\u7b49\u4e8e\u5dee\u5206\u65b9\u7a0b\u91cc x[n] \u7684\u7cfb\u6570\uff08\u56e0\u679c\u7cfb\u7edf\u603b\u6709 h[0] = H(\u221e)\uff09',
+      warn: '',
+      poles: [{ re: 0.4, im: 0 }, { re: 0.2, im: 0 }],
+      zeros: [{ re: 0.5, im: 0 }, { re: 0, im: 0 }]
+    },
+    {
+      eq: 'y[n] \u2212 0.25y[n\u22121] \u2212 0.125y[n\u22122] = x[n] + 0.5x[n\u22121]',
+      h: 'H(z) = (1 + 0.5z\u207b\u00b9) / (1 \u2212 0.25z\u207b\u00b9 \u2212 0.125z\u207b\u00b2)',
+      hz: 'H(z) = z(z + 0.5) / [(z \u2212 0.5)(z + 0.25)]',
+      zp: '\u6781\u70b9 z = 0.5\u3001\u22120.25\uff1b\u96f6\u70b9 z = 0\u3001\u22120.5',
+      roc: '\u7cfb\u7edf\u56e0\u679c \u2192 |z| &gt; 0.5',
+      hn: 'h[n] = (4/3)(0.5)<sup>n</sup>\u03bc[n] \u2212 (1/3)(\u22120.25)<sup>n</sup>\u03bc[n]',
+      h0: 'h[0] = 4/3 \u2212 1/3 = 1\uff0c\u7b49\u4e8e\u5dee\u5206\u65b9\u7a0b\u91cc x[n] \u7684\u7cfb\u6570',
+      warn: '',
+      poles: [{ re: 0.5, im: 0 }, { re: -0.25, im: 0 }],
+      zeros: [{ re: 0, im: 0 }, { re: -0.5, im: 0 }]
+    },
+    {
+      eq: 'y[n] + 1.5y[n\u22121] \u2212 y[n\u22122] = 2x[n] + 1.5x[n\u22121]',
+      h: 'H(z) = (2 + 1.5z\u207b\u00b9) / (1 + 1.5z\u207b\u00b9 \u2212 z\u207b\u00b2)',
+      hz: 'H(z) = z(2z + 1.5) / [(z \u2212 0.5)(z + 2)]',
+      zp: '\u6781\u70b9 z = 0.5\u3001\u22122\uff1b\u96f6\u70b9 z = 0\u3001\u22120.75',
+      roc: '\u9898\u9762\u6ca1\u5199 ROC \u2192 \u4e09\u79cd\u53ef\u80fd\uff1a|z| &gt; 2\u30010.5 &lt; |z| &lt; 2\u3001|z| &lt; 0.5',
+      hn: '\u4e09\u79cd ROC \u5404\u7ed9\u4e00\u6761 h[n]\uff08\u89c1 \u2462\uff09\u2014\u2014\u53ea\u5199\u4e00\u4e2a\u5f0f\u5b50\u65f6\uff0ch[n] \u4e0d\u552f\u4e00',
+      h0: '\u4e09\u79cd\u60c5\u5f62\u90fd\u6ee1\u8db3 h[0] = H(\u221e) = 2',
+      warn: '\u53ea\u7ed9 H(z)\u3001\u4e0d\u5199 ROC\uff1a\u540c\u4e00\u4e2a H(z) \u7684\u4e09\u79cd\u6536\u655b\u57df\u7ed9\u4e09\u6761\u4e0d\u540c\u7684 h[n]\uff0c\u7b54\u6848\u4e0d\u552f\u4e00\u3002\u5dee\u5206\u65b9\u7a0b\u4e0e\u96f6\u6781\u70b9\u90fd\u4e0d\u968f ROC \u53d8\uff0c\u53d8\u7684\u662f h[n] \u4e0e\u56e0\u679c/\u7a33\u5b9a\u3002',
+      poles: [{ re: 0.5, im: 0 }, { re: -2, im: 0 }],
+      zeros: [{ re: 0, im: 0 }, { re: -0.75, im: 0 }]
+    },
+    {
+      eq: 'y[n] = x[n] \u2212 0.5x[n\u22121] + 0.25x[n\u22122]',
+      h: 'H(z) = 1 \u2212 0.5z\u207b\u00b9 + 0.25z\u207b\u00b2',
+      hz: 'H(z) = (z\u00b2 \u2212 0.5z + 0.25) / z\u00b2',
+      zp: '\u6781\u70b9\u53ea\u5728 z = 0\uff08\u4e8c\u91cd\uff09\uff1b\u96f6\u70b9 0.25 \u00b1 j0.433\uff08\u6a21 0.5\u3001\u8f90\u89d2 \u00b160\u00b0\uff09',
+      roc: 'FIR\uff1a\u6ca1\u6709\u8f93\u51fa\u4fa7\u53cd\u9988\uff0c\u5206\u6bcd\u662f 1\uff0cROC \u4e3a\u9664 z = 0 \u5916\u7684\u6574\u4e2a\u5e73\u9762',
+      hn: 'h[n] = \u03b4[n] \u2212 0.5\u03b4[n\u22121] + 0.25\u03b4[n\u22122]',
+      h0: 'h[0] = 1\uff0c\u7b49\u4e8e\u5dee\u5206\u65b9\u7a0b\u91cc x[n] \u7684\u7cfb\u6570',
+      warn: '',
+      poles: [{ re: 0, im: 0 }],
+      zeros: [{ re: 0.25, im: 0.433 }, { re: 0.25, im: -0.433 }]
+    }
+  ];
+  var DE = { i: 0 };
+
+  function deRender() {
+    var c = DE_CASES[DE.i];
+    eachEl('.de-preset', function (el) { setPressed(el, parseInt(el.getAttribute('data-k'), 10) === DE.i); });
+    setHTML($('de-eq'), c.eq);
+    setHTML($('de-h'), '<span class="lbl">\u591a\u9879\u5f0f\u5f62\u5f0f\uff08\u8f93\u5165\u4fa7\u8fdb\u5206\u5b50\uff0c\u8f93\u51fa\u4fa7\u8fdb\u5206\u6bcd\uff09\uff1a</span>' + c.h);
+    setHTML($('de-hz'), '<span class="lbl">\u56e0\u5f0f\u5f62\u5f0f\uff08\u770b\u96f6\u6781\u70b9\u7528\uff09\uff1a</span>' + c.hz);
+    setHTML($('de-zp'), '<span class="lbl">\u96f6\u6781\u70b9\uff1a</span>' + c.zp);
+    setHTML($('de-roc'), '<span class="lbl">\u6536\u655b\u57df\uff1a</span>' + c.roc);
+    setHTML($('de-hn'), '<span class="lbl">\u9006\u53d8\u6362\uff1a</span>' + c.hn);
+    setHTML($('de-h0'), '<span class="lbl">\u9996\u6837\u70b9\u81ea\u68c0\uff1a</span>' + c.h0);
+    var wr = $('de-warn');
+    if (wr) {
+      if (c.warn) { wr.hidden = false; setHTML(wr, '<span class="lbl">\u8b66\u544a\uff1a</span>' + c.warn); }
+      else { wr.hidden = true; setHTML(wr, ''); }
+    }
+
+    var cv = $('cv-de-plane');
+    if (cv) {
+      var narrow = (cv.clientWidth || 640) < 520;
+      var p = prep(cv, narrow ? 250 : 265);
+      if (p) {
+        var ctx = p.ctx;
+        var hiM = 1, i;
+        for (i = 0; i < c.poles.length; i++) { hiM = Math.max(hiM, tAbs(c.poles[i])); }
+        for (i = 0; i < c.zeros.length; i++) { hiM = Math.max(hiM, tAbs(c.zeros[i])); }
+        var v = makeView(p.w, p.h, Math.min(3.1, Math.max(1.15, hiM * 1.15)));
+        if (DE.i === 2) {
+          drawROC(ctx, v, 'ring', 0.5, 2);
+        }
+        drawFrame(ctx, v);
+        if (DE.i === 2) {
+          drawBoundary(ctx, v, 2);
+          drawBoundary(ctx, v, 0.5);
+        }
+        for (i = 0; i < c.zeros.length; i++) {
+          drawZero(ctx, v, c.zeros[i], '');
+        }
+        var allOrigin = true;
+        for (i = 0; i < c.poles.length; i++) {
+          drawCross(ctx, v, c.poles[i], '');
+          if (Math.abs(c.poles[i].re) > 1e-9 || Math.abs(c.poles[i].im) > 1e-9) { allOrigin = false; }
+        }
+        if (allOrigin) {
+          tagText(ctx, '\u6781\u70b9\uff1az = 0\uff08\u4e8c\u91cd\uff09', v.w - 6, v.h - 10, col('--warn'), 10, 'right', true);
+        }
+        label(ctx, '\u96f6\u70b9\u300c\u25cb\u300d\u3001\u6781\u70b9\u300c\u00d7\u300d', 6, 12, col('--muted'), '10px ' + FONT, 'left', 'middle');
+      }
+    }
+  }
+
+  function bindDE() {
+    eachEl('.de-preset', function (el) {
+      on(el, 'click', function () {
+        var k = parseInt(el.getAttribute('data-k'), 10);
+        DE.i = (isFinite(k) && k >= 0 && k < DE_CASES.length) ? k : 0;
+        deRender();
+      });
+    });
+  }
+
+  /* ==================== 自查清单 ==================== */
+
+  function updateSC() {
+    var n = 0;
+    eachEl('.sc-box', function (el, i) {
+      var card = $('sc-' + i);
+      if (el.checked) { n++; }
+      if (card) { card.className = 'chk' + (el.checked ? ' done' : ''); }
+    });
+    setText($('sc-prog'), n + ' / 4');
+  }
+
+  function bindSC() {
+    eachEl('.sc-box', function (el) {
+      on(el, 'change', function () { updateSC(); });
+    });
+    on($('sc-reset'), 'click', function () {
+      eachEl('.sc-box', function (el) { el.checked = false; });
+      updateSC();
+    });
+  }
+
+  /* ---------- 汇总 ---------- */
+
+  function drawAll() {
+    refreshColors();
+    pfRender();
+    rocRender();
+    triRender();
+    ldRender();
+    pvRender();
+    deRender();
+  }
+
+  function boot() {
+    refreshColors();
+    bindPF();
+    bindROC();
+    bindTRI();
+    bindLD();
+    bindPV();
+    bindDE();
+    bindSC();
+    drawAll();
+    updateSC();
+
+    if (typeof window !== 'undefined') {
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) { clearTimeout(rt); }
+        rt = setTimeout(function () { drawAll(); }, 140);
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { drawAll(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+      window.addEventListener('beforeprint', function () { PRINT = true; drawAll(); });
+      window.addEventListener('afterprint', function () { PRINT = false; drawAll(); });
+    }
+  }
+
+  boot();
+})();
+</script>
+
+</body>
+</html>
