@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离散傅里叶变换 · DSP 实验室 07</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0f19;--paper:#111a29;--raised:#192438;--edge:#263349;--fine:#1e2c40;--text:#eff4ff;--soft:#b3c1d8;--mute:#92a4be;--a:#58dfd0;--b:#ab98ff;--warm:#ffc16a;--ink:#08201e;--shine:#122b35;--tone:#20233d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-light]{color-scheme:light;--bg:#f2f5fa;--paper:#fff;--raised:#edf2f8;--edge:#d6dfea;--fine:#e8edf5;--text:#15233a;--soft:#40556e;--mute:#5c7089;--a:#007c78;--b:#6853c0;--warm:#b35600;--ink:#fff;--shine:#e4f7f5;--tone:#efecfd}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--raised);border:1px solid transparent;border-radius:9px;padding:7px 13px;white-space:nowrap;font-size:14px;font-weight:500;transition:background .16s,color .16s}
+button:hover,select:hover{background:var(--edge)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+button[disabled]{opacity:.4;cursor:default}button.primary,button.picked{background:var(--a);color:var(--ink);font-weight:650}
+button.primary:hover{filter:brightness(1.09)}.icon{width:35px;height:35px;padding:0}.ico{width:17px;height:17px;flex:none}
+.mono,output,.math{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}.row,.split,.brand,.head,.legend,.tabs,.transport,.summary,.signal{display:flex;align-items:center;gap:10px}
+.split,.head{justify-content:space-between}.wrap{flex-wrap:wrap}
+.shell{width:min(1240px,94%);margin:auto}
+header{border-bottom:1px solid var(--edge);background:var(--paper)}header .shell{height:64px}
+.mark{height:34px;width:34px;display:grid;place-items:center;background:var(--a);color:var(--ink);border-radius:10px}.mark svg{width:24px;height:24px;stroke-width:2.1}
+.brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+.crumb{padding-left:18px;margin-left:8px;border-left:1px solid var(--edge);color:var(--mute);font-size:14px;font-weight:400}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:25px 0 22px}
+.eyebrow{display:flex;gap:10px;align-items:center;color:var(--a);font:600 12px var(--mono);letter-spacing:.14em;margin-bottom:6px}
+.eyebrow:before{content:"";width:22px;height:2px;background:currentColor}
+h1{font-size:clamp(24px,2.45vw,33px);font-weight:690;letter-spacing:.035em;line-height:1.4}h1 span{font:500 .8em var(--mono);letter-spacing:.035em;color:var(--mute);margin-left:10px}
+.tabs{padding:4px;border-radius:13px;background:var(--paper);border:1px solid var(--edge);gap:3px}
+.tabs button{padding:9px 17px;color:var(--soft);background:none}.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed=true]{background:var(--shine);color:var(--a)}.tabs .mono{font-size:12px}
+.box{background:var(--paper);border:1px solid var(--edge);border-radius:18px;min-width:0}
+.lab{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr);gap:16px}
+.panel{padding:18px 22px;min-width:0}.plots{display:grid;grid-template-rows:1fr 1fr}
+.plots .panel+.panel{border-top:1px solid var(--edge)}
+.head{gap:6px;flex-wrap:wrap}.head h2,h2{display:flex;gap:9px;align-items:center;font-weight:610;font-size:17px}
+h2 .ico{color:var(--a);width:20px;height:20px}.purple .ico{color:var(--b)}
+.head .mono{font-size:13px;color:var(--mute)}.legend{gap:14px;color:var(--soft);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}.key{display:inline-block;width:14px;height:2px;background:var(--c);border-radius:3px}
+.dot{display:inline-block;background:var(--c);height:7px;width:7px;border-radius:50%}
+.a{--c:var(--a)}.b{--c:var(--b)}.w{--c:var(--warm)}.dim{--c:var(--mute)}
+.tag{font:500 13px var(--mono);color:var(--a);background:var(--shine);padding:4px 9px;border-radius:6px}
+canvas{width:100%;display:block;height:100%}.plot{height:clamp(150px,18.5vh,199px);margin-top:8px;position:relative}
+.explore{cursor:crosshair;touch-action:pan-y}.ball{height:clamp(223px,27vh,305px);margin:4px 0}
+.rotor{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at center 41%,color-mix(in srgb,var(--a) 4%,transparent),transparent 63%),var(--paper)}
+.readings{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:6px;border-top:1px solid var(--edge);padding-top:13px;margin-top:13px}
+.readings small,.metrics small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+.readings output,.metrics output{font-size:clamp(16px,1.5vw,21px);font-weight:500}.readings output:first-child{color:var(--warm)}
+.transport{gap:9px;margin-top:14px}.transport .primary{padding:7px 12px;min-width:80px}.transport .mono{font-size:13px;white-space:nowrap;color:var(--soft)}
+input[type=range]{margin:0;cursor:pointer;display:block;min-width:0;width:100%;height:22px;appearance:none;background:transparent;--c:var(--a);--pc:50%}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--c) var(--pc),var(--edge) var(--pc));height:4px;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--c);margin-top:-4.5px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 12%,transparent)}
+input[type=range]::-moz-range-track{background:var(--edge);height:4px}input[type=range]::-moz-range-progress{background:var(--c);height:4px}input[type=range]::-moz-range-thumb{background:var(--c);border:none}
+.knobs{margin-top:16px;display:grid;grid-template-columns:1fr 1fr}
+.knobs .panel+.panel{border-left:1px solid var(--edge)}
+.signal{gap:12px;font-size:15px;font-weight:600}.signal .dot{height:10px;width:10px}
+.signal .mono{font-size:12px;font-weight:400;color:var(--mute)}
+.fields{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px;margin-top:13px}
+label .split{font-size:13px;color:var(--soft);gap:3px;flex-wrap:wrap;margin-bottom:5px}
+label output{font-size:13px;color:var(--c);white-space:nowrap}
+.knobs input{--c:inherit}.knobs .panel{padding-top:16px;padding-bottom:15px}
+.guide{margin:18px 0 28px;display:flex;align-items:flex-start;gap:10px;color:var(--soft);font-size:14px}.guide svg{margin-top:3px;color:var(--warm)}
+.guide b{color:var(--text);font-weight:600}.picker{display:flex;align-items:center;gap:8px}.picker button{width:28px;height:28px;background:var(--raised);padding:0}.picker .mono{min-width:49px;text-align:center;color:var(--warm)}
+.stepbox{display:grid;grid-template-columns:1fr 1fr;gap:16px}.stepplot{height:340px}
+.choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.choices button{font-family:var(--mono)}
+.mat{margin:18px 0 22px;display:grid;gap:5px}.mat button,.mathead,.terms{display:grid;grid-template-columns:1.1fr repeat(4,1fr) 1.5fr;width:100%;text-align:center;font:15px var(--mono);padding:13px 5px;gap:3px}
+.mathead{color:var(--mute);font-size:13px}.mat button{background:transparent;border:1px solid var(--edge);border-radius:9px}
+.mat button:hover{background:var(--raised)}.mat button.picked{background:var(--shine);color:var(--a);border-color:var(--a)}
+.terms{color:var(--warm)}.formula{background:var(--raised);border-radius:12px;padding:16px;font-size:15px;color:var(--soft);margin-top:15px;overflow-wrap:anywhere}.formula .math{color:var(--text);font-size:17px;display:block;margin-top:6px}
+.sumline{margin:12px auto 2px;color:var(--a);text-align:center;font-size:19px}
+.padtools{display:flex;align-items:center;gap:20px;justify-content:space-between;flex-wrap:wrap;margin:0 0 18px}.padtools .choices{margin:0}.padtools .choices button{font:500 14px system-ui}.padplot{height:295px;margin-top:15px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--edge);gap:8px;padding-top:14px;margin-top:15px}.metrics b{font-weight:500;color:var(--c)}.metrics output{font-size:18px}
+.hint{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px}.hint .small{font-size:14px}.hint strong{font-size:18px}.hint .math{color:var(--a)}
+.head select{padding:5px 9px;font-family:var(--mono)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:14px 0 20px;font-size:12px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:990px){.panel{padding:15px}.fields{gap:12px}.knobs .fields{grid-template-columns:1.25fr 1fr 1fr}.title{padding:20px 0}.lab{gap:12px}.mat button,.mathead,.terms{font-size:13px}.readings output{font-size:16px}}
+@media(max-width:810px){.title{display:grid;gap:14px}.lab,.stepbox,.knobs{grid-template-columns:1fr}.knobs .panel+.panel{border:0;border-top:1px solid var(--edge)}.ball{height:280px}.plot{height:185px}.crumb{display:none}.padplot{height:245px}.stepplot{height:280px}.tabs button{padding:8px 12px}.knobs .fields{gap:22px}}
+@media(max-width:500px){.shell{width:94%}.brand{font-size:15px;gap:7px}.brand .mark{width:29px;height:29px}.shell .row{gap:7px}header .shell{height:54px}.tabs{width:100%;justify-content:space-between}.tabs button{flex:auto;padding:8px 4px;font-size:13px;gap:5px}.panel{padding:14px}.knobs .fields{gap:13px;grid-template-columns:1.1fr 1fr 1fr}label .split{display:grid;gap:1px}.legend{gap:8px}.head h2{font-size:16px}.head{gap:8px}.plot{height:164px}.metrics output{font-size:15px}.ball{height:235px}.padtools{gap:12px}.mat button,.mathead,.terms{font-size:12px}.mat button{padding:14px 2px}.stepplot{height:246px}.padplot{height:213px}.mat button,.mathead,.terms{grid-template-columns:1fr repeat(4,.9fr) 1.7fr}.head .mono{font-size:12px}.signal{gap:8px}.eyebrow{font-size:11px}.head select{font-size:13px}.knobs .panel{padding:14px}header button{padding:6px 9px}}
+@media(max-width:360px){.tabs .mono,.extra{display:none}.knobs .fields{gap:10px}.panel{padding:11px}.shell .row{gap:4px}.readings output{font-size:14px}.transport{gap:6px}.padtools .choices button{padding:7px}.metrics output{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="shell split">
+<div class="brand"><div class="mark"><i data-i="AudioLines"></i></div>DSP 实验室<span class="crumb">数字信号处理　/　第 07 课</span></div>
+<div class="row"><button id="reset"><i data-i="RotateCcw"></i>重置</button><button class="icon" id="theme" aria-label="切换深浅色"><i data-i="Sun"></i></button></div>
+</div></header>
+<main class="shell">
+<div class="title">
+<div><div class="eyebrow">LAB 07　/　FOURIER</div><h1>离散傅里叶变换<span>DFT</span></h1></div>
+<nav class="tabs" aria-label="实验选择">
+<button aria-pressed="true"><span class="mono">01</span>时频联动</button>
+<button aria-pressed="false"><span class="mono">02</span>向量累加</button>
+<button aria-pressed="false"><span class="mono">03</span>补零对照</button>
+</nav>
+</div>
+<section id="signal" aria-label="时频联动">
+<div class="lab">
+<div class="box plots">
+<div class="panel">
+<div class="head"><h2><i data-i="Activity"></i>时域波形</h2><div class="legend"><span><i class="key a"></i>合成信号</span><span><i class="dot a"></i>采样点</span></div></div>
+<div class="plot"><canvas class="explore" id="wave" role="img" aria-label="两路余弦叠加后的离散样本"></canvas></div>
+</div>
+<div class="panel">
+<div class="head"><h2 class="purple"><i data-i="ChartNoAxesColumn"></i>单边幅度谱</h2><div class="legend"><span><i class="key b"></i>连续包络</span><span><i class="dot b"></i>DFT</span><span><i class="dot w"></i>选中频点</span></div></div>
+<div class="plot"><canvas class="explore" id="spectrum" role="img" aria-label="单边频谱，可点击选择要分析的频点"></canvas></div>
+</div>
+</div>
+<div class="box panel rotor">
+<div class="head"><h2><i data-i="Orbit"></i>复平面绕线</h2><div class="picker"><button id="prev" aria-label="上一个频点"><i data-i="ChevronLeft"></i></button><span class="mono" id="bin"></span><button id="next" aria-label="下一个频点"><i data-i="ChevronRight"></i></button></div></div>
+<div class="ball"><canvas id="polar" role="img" aria-label="每个采样值乘以旋转因子后的轨迹，箭头指向当前样本均值"></canvas></div>
+<div class="legend" style="justify-content:center"><span><i class="dot a"></i>旋转后的样本</span><span><i class="key w"></i>旋转样本均值</span></div>
+<div class="transport">
+<button id="play" class="primary"><i data-i="Play"></i>播放</button>
+<input type="range" min="1" max="64" value="64" id="pos" aria-label="已累加的样本数">
+<output id="frame" class="mono"></output>
+</div>
+<div class="readings" aria-live="polite">
+<div><small>频率</small><output id="frequency"></output></div>
+<div><small>单边幅度</small><output id="mag"></output></div>
+<div><small>相位</small><output id="phase"></output></div>
+</div>
+</div>
+</div>
+<div class="knobs box" id="controls"></div>
+<div class="guide"><i data-i="Lightbulb"></i><div><b>点选谱线或拖动波形</b>，观察旋转样本如何相加。<div id="insight"></div></div></div>
+</section>
+<section id="matrix" aria-label="四点 DFT 向量累加" hidden>
+<div class="stepbox">
+<div class="box panel">
+<div class="head"><h2><i data-i="Grid2x2"></i>四点 DFT 矩阵</h2><span class="tag">N = 4</span></div>
+<div class="choices" id="samples"><button>{5, 0, −3, 4}</button><button>{1, 2, 3, 4}</button><button>{1, 0, 1, 0}</button></div>
+<div class="small">按行选择频点 k，每一列对应一个样本。</div>
+<div class="mat" id="mat"></div>
+<div class="formula" id="equation" aria-live="polite"></div>
+</div>
+<div class="box panel">
+<div class="head"><h2><i data-i="MoveUpRight"></i>向量首尾相接</h2><span class="tag" id="count"></span></div>
+<div class="stepplot"><canvas id="vec" role="img" aria-label="复平面上的四个加权样本依次相加"></canvas></div>
+<div class="sumline mono" id="sum"></div>
+<div class="transport" style="justify-content:center"><button class="icon" id="back" aria-label="上一步"><i data-i="StepBack"></i></button><button id="auto" class="primary"><i data-i="Play"></i>逐项播放</button><button class="icon" id="forward" aria-label="下一步"><i data-i="StepForward"></i></button></div>
+</div>
+</div>
+<div class="guide"><i data-i="Lightbulb"></i><div id="matHint"></div></div>
+</section>
+<section id="pad" aria-label="补零与频率分辨率对照" hidden>
+<div class="padtools"><div><b>双音信号　1000 Hz + 1075 Hz</b><div class="small">采样率 8000 Hz　·　矩形窗　·　两频率相差 75 Hz</div></div>
+<div class="choices" id="padModes"><button>只补零</button><button>延长观测</button><button>长记录也补零</button></div></div>
+<div class="stepbox">
+<div class="box panel"><div class="head"><h2><i data-i="ChartSpline"></i>原始记录</h2><span class="mono">L = 64　N = 64</span></div>
+<div class="padplot"><canvas id="before" role="img" aria-label="固定 64 个样本的频谱及采样频点"></canvas></div>
+<div id="m0" class="metrics"></div></div>
+<div class="box panel"><div class="head"><h2 class="purple"><i data-i="ChartSpline"></i>对照记录</h2>
+<div class="row"><select id="length" aria-label="真实数据长度"></select><select id="fft" aria-label="变换点数"></select></div></div>
+<div class="padplot"><canvas id="after" role="img" aria-label="改变记录长度或补零后得到的频谱"></canvas></div>
+<div id="m1" class="metrics"></div></div>
+</div>
+<div class="hint panel box"><strong id="verdict"></strong><span class="math" id="compare"></span><div id="reason" class="small"></div></div>
+<div class="guide"><i data-i="Lightbulb"></i><div>曲线是同一段记录的连续频谱，圆点是 DFT 取样。两图使用相同坐标，单边幅度取 2|X[k]|/L。橙色虚线标出两个输入频率。</div></div>
+</section>
+<footer><span id="basis"></span><span class="mono" id="method"></span></footer>
+</main>
+<script>
+/*
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const icons={"AudioLines":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>","RotateCcw":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>","Sun":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>","Moon":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>","Activity":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>","ChartNoAxesColumn":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 21v-6\"/><path d=\"M12 21V3\"/><path d=\"M19 21V9\"/></svg>","Orbit":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>","ChevronLeft":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>","ChevronRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>","Play":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/></svg>","Pause":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></svg>","Lightbulb":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>","Grid2x2":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>","MoveUpRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 5H19V11\"/><path d=\"M19 5L5 19\"/></svg>","StepBack":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z\"/><path d=\"M21 20V4\"/></svg>","StepForward":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"/><path d=\"M3 4v16\"/></svg>","ChartSpline":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/></svg>"};
+'use strict'
+const $=id=>document.getElementById(id),T=2*Math.PI,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),round=(x,d=1)=>String(Number(x.toFixed(d))),abs=z=>Math.hypot(...z)
+function ph(r,a){return [r*Math.cos(a),r*Math.sin(a)]}
+function plus([a,b],[c,d]){return [a+c,b+d]}
+function four(x,f){let r=0,q=0;for(let n=0;n<x.length;n++){let v=T*f*n;r+=x[n]*Math.cos(v);q-=x[n]*Math.sin(v)}return [r,q]}
+function complex([x,y]){x=Math.round(x);y=Math.round(y);return ((x||!y?String(x):'')+(y?((y>0?(x?' + ':''):(x?' − ':'−'))+(Math.abs(y)==1?'':Math.abs(y))+'j'):'')).replace(/-/g,'−')}
+const icon=name=>icons[name],setBtn=(el,name,txt)=>el.innerHTML=icon(name)+txt
+document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
+let C={},mobile=false
+function colors(){let s=getComputedStyle(document.documentElement);for(let key of ['paper','edge','fine','text','soft','mute','a','b','warm','shine','raised'])C[key]=s.getPropertyValue('--'+key).trim();mobile=innerWidth<=500}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(3,devicePixelRatio||1)
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const g=el.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round'
+ function path(p,c,l=1,alpha=1,dash=[]){
+  if(!p.length)return
+  g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))
+  g.strokeStyle=c;g.lineWidth=l;g.globalAlpha=alpha;g.setLineDash(dash);g.stroke();g.globalAlpha=1;g.setLineDash([])
+ }
+ function line(x,y,u,v,...rest){path([[x,y],[u,v]],...rest)}
+ function dot(x,y,r,c,alpha=1,inner=0){g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=c;g.globalAlpha=alpha;g.fill();g.globalAlpha=1;if(inner)dot(x,y,inner,C.paper)}
+ function text(t,x,y,c=C.mute,align='center',size=12){g.font=size+'px "Liberation Mono", Consolas, monospace';g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y)}
+ function fill(p,base,c,opacity=.25){let gradient=g.createLinearGradient(0,0,0,base);gradient.addColorStop(0,c);gradient.addColorStop(1,c+'04');g.fillStyle=gradient;g.globalAlpha=opacity;g.beginPath();g.moveTo(p[0][0],base);for(let [x,y] of p)g.lineTo(x,y);g.lineTo(p.at(-1)[0],base);g.closePath();g.fill();g.globalAlpha=1}
+ function arrow(x,y,u,v,c,width=2){
+  if(Math.hypot(v-y,u-x)<1)return
+  let th=Math.atan2(v-y,u-x),l=Math.min(9,Math.hypot(v-y,u-x)*.5)
+  line(x,y,u-Math.cos(th)*l*.5,v-Math.sin(th)*l*.5,c,width)
+  g.beginPath();g.moveTo(u,v);for(let a of [th+.43,th-.43])g.lineTo(u-l*Math.cos(a),v-l*Math.sin(a));g.fillStyle=c;g.closePath();g.fill()
+ }
+ return {g,w,h,line,dot,text,path,fill,arrow}
+}
+function axes(d,x0,x1,y0,y1,xt,yt,unit,top=13){
+ let {w,h,text,line}=d,l=40,r=w-14,b=h-27
+ let X=x=>l+(r-l)*(x-x0)/(x1-x0),Y=y=>b-(b-top)*(y-y0)/(y1-y0)
+ for(let y of yt){line(l,Y(y),r,Y(y),y===0?C.mute:C.edge,1,y===0?.65:.8);text(y,l-8,Y(y),C.mute,'right',11.5)}
+ for(let x of xt){line(X(x),top,X(x),b,C.edge,.8,.9);text(x,X(x),b+16,C.mute,x===x1?'right':'center',11.5)}
+ text(unit,r,b+16,C.mute,'right',12)
+ return {X,Y,l,r,b,top}
+}
+let page=0,k=4,frame=64,timer=0,sample=0,mk=1,done=4,L=64,N=512
+const channels=[['频率',125,3750,125,' Hz'],['幅度',0,1,.05,''],['相位',-180,180,5,'°']]
+const initial=[500,1,35,1250,.55,-30]
+$('controls').innerHTML=seq(2,j=>'<div class="panel '+(j?'b':'a')+'"><div class="signal"><i class="dot"></i>信号 '+(j?'B':'A')+'<span class="mono">cos</span></div><div class="fields">'+channels.map(([t,min,max,step],i)=>{
+ let a=j*3+i;return '<label><span class="split">'+t+'<output for="f'+a+'" id="v'+a+'"></output></span><input type="range" id="f'+a+'" min="'+min+'" max="'+max+'" value="'+initial[a]+'" step="'+step+'" aria-label="信号'+(j?'B':'A')+t+'"></label>'
+}).join('')+'</div></div>').join('')
+function slider(el){el.style.setProperty('--pc',100*(+el.value-el.min)/(el.max-el.min)+'%')}
+function pause(){
+ clearInterval(timer);timer=0;setBtn($('play'),'Play','播放');setBtn($('auto'),'Play','逐项播放')
+}
+let x,fun,power,spec,full,unit
+function calc(){
+ const [fa,aa,pa,fb,ab,pb]=initial.map((_,i)=>{
+  let e=$('f'+i);slider(e);$('v'+i).textContent=(i%3===1?Number(e.value).toFixed(2):e.value)+channels[i%3][4];return +e.value
+ })
+ fun=n=>aa*Math.cos(T*fa*n/8000+pa*T/360)+ab*Math.cos(T*fb*n/8000+pb*T/360)
+ x=seq(64,fun);full=seq(33,i=>four(x,i/64))
+ power=full.map((z,i)=>abs(z)*(i===0||i===32?1:2)/64)
+ spec=seq(1025,i=>abs(four(x,i/2048))/32)
+ unit=Math.max(.6,aa+ab)
+}
+function drawWave(){
+ let d=canvas('wave'),{w,h,dot,line,path,text}=d,span=unit<=1?1:2
+ let {X,Y,l,r,top,b}=axes(d,0,64,-span*1.03,span*1.03,seq(w<465?4:8,i=>i*(w<465?16:8)),[-span,0,span],'n')
+ let p=seq(1009,i=>[X(i/16),Y(fun(i/16))])
+ let grad=d.g.createLinearGradient(0,top,0,b);grad.addColorStop(0,C.a+'45');grad.addColorStop(.5,C.a+'05');grad.addColorStop(1,C.a+'45')
+ d.g.beginPath();d.g.moveTo(l,Y(0));for(let pt of p)d.g.lineTo(...pt);d.g.lineTo(X(63),Y(0));d.g.closePath();d.g.fillStyle=grad;d.g.fill()
+ path(p,C.a,2,.96)
+ x.forEach((v,i)=>{line(X(i),Y(0),X(i),Y(v),C.a,1,.24);dot(X(i),Y(v),w<460?1.9:2.7,C.a,1,w<460?0:1)})
+ if(frame<64){let Xn=X(frame-1);line(Xn,top,Xn,b,C.warm,1,.7,[3,4]);dot(Xn,Y(x[frame-1]),8,C.warm,.18);dot(Xn,Y(x[frame-1]),4,C.warm)}
+ $('wave').setAttribute('aria-label','时域 64 点，已选 n = '+(frame-1)+'，样本值 '+round(x[frame-1],3))
+}
+function spectrum(){
+ let d=canvas('spectrum'),{w,h,line,dot,path,fill,text}=d,up=Math.max(1,Math.ceil(Math.max(...spec)*2-.00001)/2)
+ let {X,Y,b,top,l,r}=axes(d,0,32,0,up*1.15,seq(w<465?4:8,i=>i*(w<465?8:4)),[0,up/2,up],'k')
+ let p=spec.map((v,i)=>[X(i/32),Y(v)])
+ fill(p,b,C.b,.32);path(p,C.b,1.7)
+ let pos=X(k);d.g.fillStyle=C.warm+'14';d.g.fillRect(pos-7,top,14,b-top);line(pos,power[k]>.001?Y(power[k]):top,pos,b,C.warm,1,.76,[3,4])
+ power.forEach((v,i)=>{let c=i===k?C.warm:C.b;line(X(i),b,X(i),Y(v),c,2.5);dot(X(i),Y(v),i===k?5:v>.001?4:w>430?2.6:2,c)})
+ dot(pos,Y(power[k]),10,C.warm,.14)
+ power.forEach((v,i)=>{if(v>.001){let edge=i<3?'left':i>29?'right':'center',near=power.some((a,j)=>a>.001&&i!==j&&Math.abs(i-j)*(r-l)/32<74);if(!near||i===k)text(i*125+' Hz',X(i),Math.max(9,Y(v)-14),i===k?C.warm:C.soft,edge,12)}})
+ $('spectrum').setAttribute('aria-label','单边幅度谱，频点 '+k+'，幅度 '+round(power[k],3))
+}
+function polar(){
+ const d=canvas('polar'),{w,h,g,dot,line,path,text,arrow}=d,cx=w/2,cy=h/2,r=Math.min(w-56,h-36)/2
+ let pos=n=>{const [a,b]=ph(fun(n)*r/unit,-T*k*n/64);return [cx+a,cy-b]}
+ for(let j=0;j<16;j++){
+  let a=T*j/16;line(cx,cy,cx+Math.cos(a)*r,cy+Math.sin(a)*r,C.edge,.9)
+ }
+ for(let j=1;j<=4;j++){g.beginPath();g.arc(cx,cy,r*j/4,0,T);g.strokeStyle=j===4?C.mute+'86':C.edge;g.lineWidth=.9;g.stroke()}
+ for(let i=0;i<96;i++){let u=Math.cos(T*i/96),v=Math.sin(T*i/96);line(cx+u*(r-2),cy+v*(r-2),cx+u*(r+(i%4?1:4)),cy+v*(r+(i%4?1:4)),C.mute,1,.65)}
+ text('Re',cx+r+17,cy);text('Im',cx,cy-r-11);text('−Re',cx-r-17,cy);text('−Im',cx,cy+r+11)
+ let orbit=seq(64*24+1,i=>pos(i/24)),end=frame===64?orbit.length:24*(frame-1)+1
+ path(orbit,C.a,1,.14)
+ path(orbit.slice(0,end),C.a,1.4,.8)
+ let sum=[0,0]
+ for(let n=0;n<frame;n++){let [x1,y1]=pos(n);dot(x1,y1,2.4,C.a);sum=plus(sum,[x1-cx,y1-cy])}
+ let u=cx+sum[0]/frame,v=cy+sum[1]/frame
+ if(frame<64){let last=pos(frame-1);line(cx,cy,...last,C.a,1.4);dot(...last,5,C.a)}
+ dot(cx,cy,3,C.soft);arrow(cx,cy,u,v,C.warm,2.7);dot(u,v,9,C.warm,.16);dot(u,v,4,C.warm)
+ $('polar').setAttribute('aria-label','已累加 '+frame+' 个旋转样本，均值 '+round(sum[0]*unit/r/frame,3)+'，虚部 '+round(-sum[1]*unit/r/frame,3))
+}
+function signal(){
+ drawWave();spectrum();polar();slider($('pos'))
+ $('bin').textContent='k = '+k;$('prev').disabled=!k;$('next').disabled=k===32
+ $('frame').textContent=frame+' / 64';$('frequency').textContent=k*125+' Hz';$('mag').textContent=power[k].toFixed(3)
+ const phase=Math.atan2(full[k][1],full[k][0])*360/T
+ $('phase').textContent=power[k]<1e-8?'—':round(phase)+'°'
+ $('insight').innerHTML='<b>'+k*125+' Hz</b>　'+(frame<64?'当前只累加了 '+frame+' 个样本。橙色箭头随样本变化，下方读数始终取完整的 64 点 DFT。':power[k]<1e-8?'旋转后各项抵消，均值回到原点，零幅度没有确定的相位。试着选一条突出的谱线。':k===32||k===0?'这是单边谱的端点，幅度等于复均值的模。':'参考向量在 64 个采样间隔内旋转 '+k+' 圈，橙色箭头的长度为 '+round(power[k]/2,4)+'。实信号的正负频率成对出现，单边幅度为它的两倍。')
+ $('basis').textContent='8 kHz 采样　·　64 个样本　·　频点间隔 125 Hz'
+ $('method').textContent='X[k] = Σ x[n] exp(−j2πkn/N)'
+}
+function changeF(i){pause();k=+$('f'+(i<3?0:3)).value/125;frame=64;$('pos').value=64;calc();signal()}
+initial.forEach((_,i)=>$('f'+i).oninput=()=>changeF(i))
+function seek(t){frame=t;$('pos').value=t;signal()}
+$('pos').oninput=e=>{pause();seek(+e.target.value)}
+$('play').onclick=()=>{
+ if(timer)return pause()
+ if(frame===64)seek(1)
+ setBtn($('play'),'Pause','暂停')
+ timer=setInterval(()=>{seek(frame+1);if(frame>=64)pause()},103)
+}
+$('prev').onclick=()=>{if(k>0){k--;signal()}};$('next').onclick=()=>{if(k<32){k++;signal()}}
+function pick(el,cb){
+ function move(e){let r=el.getBoundingClientRect();cb(Math.max(0,Math.min(1,(e.clientX-r.x-40)/(r.width-54))))}
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);move(e)}
+ el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))move(e)}
+}
+pick($('wave'),z=>{pause();seek(Math.min(64,1+Math.round(64*z)))})
+pick($('spectrum'),z=>{k=Math.round(z*32);signal()})
+const vectors=[[5,0,-3,4],[1,2,3,4],[1,0,1,0]]
+function highlight(id,j){Array.from($(id).children).forEach((b,i)=>{b.classList.toggle('picked',i===j);b.setAttribute('aria-pressed',i===j)})}
+function matrix(){
+ const a=vectors[sample],weights=i=>seq(4,n=>ph(1,-T*i*n/4)),values=seq(4,i=>four(a,i/4))
+ const terms=a.map((v,i)=>ph(v,-T*mk*i/4)),sums=[[0,0]]
+ for(let t of terms)sums.push(plus(sums.at(-1),t))
+ highlight('samples',sample)
+ let cell=t=>'<span>'+t+'</span>'
+ if(!$('mat').children.length){
+  $('mat').innerHTML='<div class="mathead"></div>'+seq(4,i=>'<button aria-label="选择第 '+i+' 个频点"></button>').join('')+'<div class="terms"></div>'
+  $('mat').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{pause();mk=i;done=4;matrix()})
+ }
+ $('mat').firstChild.innerHTML=['x[n]',...a,'X[k]'].map(cell).join('')
+ $('mat').querySelectorAll('button').forEach((b,i)=>{
+  b.classList.toggle('picked',i===mk);b.setAttribute('aria-pressed',i===mk)
+  b.innerHTML=['k='+i,...weights(i).map(complex),complex(values[i])].map(cell).join('')
+ })
+ $('mat').lastChild.innerHTML=['乘积',...terms.map(complex),''].map(cell).join('')
+ let t=done-1,info=done?'第 '+done+' 项　·　n = '+t+'<span class="math">'+complex(sums[t])+' + ('+a[t]+') × ('+complex(weights(mk)[t])+') = '+complex(sums[done])+'</span>':'从原点出发<span class="math">S = 0</span>'
+ $('equation').innerHTML=info
+ $('count').textContent=done+' / 4';$('sum').textContent=(done===4?'X['+mk+']':'部分和')+' = '+complex(sums[done])
+ $('back').disabled=done===0;$('forward').disabled=done===4
+ let d=canvas('vec'),{w,h,dot,line,text,arrow}=d
+ let scale=Math.min(w-65,h-60)/14,xx=sums.map(p=>p[0]),yy=sums.map(p=>p[1])
+ let x0=w/2-scale*(Math.max(...xx)+Math.min(...xx))/2,y0=h/2+scale*(Math.max(...yy)+Math.min(...yy))/2
+ let P=([u,v])=>[x0+u*scale,y0-v*scale]
+ for(let i=-18;i<=18;i++){
+  let u=x0+i*scale,v=y0-i*scale,c=i===0?C.mute:C.edge
+  if(u>18&&u<w-18){line(u,18,u,h-18,c,.9);if(i%2===0)text(i,u,h-8,C.mute,'center',11)}
+  if(v>18&&v<h-18){line(20,v,w-18,v,c,.9);if(i%2===0)text(i,8,v,C.mute,'center',11)}
+ }
+ text('Re',w-12,y0-10);text('Im',x0+9,9)
+ for(let i=0;i<done;i++){let u=P(sums[i]),v=P(sums[i+1]),c=i%2?C.b:C.a;arrow(...u,...v,c,3);dot(...u,3,c)}
+ let end=P(sums[done]);if(done>1){d.path([[x0,y0],end],C.warm,1.7,.98,[5,5])}dot(...end,9,C.warm,.2);dot(...end,4.4,C.warm)
+ $('vec').setAttribute('aria-label',$('sum').textContent)
+ $('matHint').innerHTML=done&&abs(terms[t])<1e-8?'这一项的样本值为 0，旋转后仍为 0，所以箭头末端没有移动。':mk%2?'实序列的第 1、3 个频点互为共轭。切换这两行，观察终点如何沿实轴镜像。':'k = '+mk+' 时旋转因子只有实数，所有加权样本都落在实轴上。'
+ $('basis').textContent='四点 DFT　·　未归一化　·　虚数单位 j';$('method').textContent='W₄ = −j'
+}
+Array.from($('samples').children).forEach((b,i)=>b.onclick=()=>{pause();sample=i;done=4;matrix()})
+$('back').onclick=()=>{pause();done=Math.max(0,done-1);matrix()}
+$('forward').onclick=()=>{pause();done=Math.min(4,done+1);matrix()}
+$('auto').onclick=()=>{
+ if(timer)return pause()
+ if(done===4)done=0
+ setBtn($('auto'),'Pause','暂停');matrix()
+ timer=setInterval(()=>{done++;matrix();if(done===4)pause()},1100)
+}
+function padPlot(id,l,n,col){
+ let d=canvas(id),{line,path,dot,w,text,fill}=d,fs=8000
+ let data=seq(l,i=>Math.cos(T*1000*i/fs)+Math.cos(T*1075*i/fs)),amp=f=>abs(four(data,f/fs))*2/l
+ let {X,Y,top,b}=axes(d,700,1400,0,L===32?1.95:1.55,w>380?[700,800,900,1000,1100,1200,1300]:[800,1000,1200],[0,.5,1,1.5],'Hz',24)
+ for(let f of [1000,1075]){line(X(f),top,X(f),b,C.warm,1,.8,[3,4]);text(f,X(f)+(f===1000?-3:3),11,C.warm,f===1000?'right':'left')}
+ let p=seq(701,i=>[X(700+i),Y(amp(700+i))])
+ fill(p,b,col,.31);path(p,col,2)
+ for(let i=Math.ceil(700*n/fs);i<=Math.floor(1400*n/fs);i++){let f=i*fs/n,y=Y(amp(f));line(X(f),b,X(f),y,col,1.5,.61);dot(X(f),y,n>=512?2.6:4.2,col,1,n>=512?0:1.6)}
+ $(id).setAttribute('aria-label',l+' 点记录、'+n+' 点 DFT，频点间隔 '+round(fs/n,4)+' 赫兹')
+ $(id==='before'?'m0':'m1').innerHTML=['观测时长','频点间隔','主瓣零点间距'].map((t,i)=>'<div><small>'+t+'</small><output style="color:'+col+'">'+[l/8+' ms',round(fs/n,4)+' Hz',16000/l+' Hz'][i]+'</output></div>').join('')
+}
+function padding(){
+ N=Math.max(N,L);$('length').value=L;$('fft').value=N
+ for(let op of $('fft').options)op.disabled=+op.value<L
+ highlight('padModes',L===64&&N===512?0:L===128&&N===128?1:L===128&&N===512?2:-1)
+ padPlot('before',64,64,C.a);padPlot('after',L,N,C.b)
+ $('verdict').textContent=L===64?(N===64?'两组记录相同':'补零只加密频点'):L>64?'观测时间变长，主瓣变窄':'观测时间变短，主瓣变宽'
+ $('compare').textContent='Δf = 8000 / '+N+' = '+round(8000/N,4)+' Hz'
+ $('reason').textContent=L===64?'固定 64 个真实样本时，频谱包络不变。增大 N 可让取样点更密，两个输入频率仍然落在同一个宽峰里。':'矩形窗主瓣的中心到首个零点为 '+8000/L+' Hz，'+(8000/L<75?'小于两音间隔 75 Hz。保持 L 不变，再增大 N，观察两个峰的位置。':'大于两音间隔 75 Hz。只增大 N 不能缩窄主瓣。')
+ $('basis').textContent='L 为真实数据长度，N 为 DFT 点数，N ≥ L';$('method').textContent='Δf = fₛ / N'
+}
+for(let n of [32,64,128,256,512,1024]){if(n<=256)$('length').add(new Option('L = '+n,n));$('fft').add(new Option('N = '+n,n))}
+$('length').onchange=e=>{L=+e.target.value;padding()};$('fft').onchange=e=>{N=+e.target.value;padding()}
+Array.from($('padModes').children).forEach((b,i)=>b.onclick=()=>{[L,N]=[[64,512],[128,128],[128,512]][i];padding()})
+function render(){colors();[signal,matrix,padding][page]()}
+const tabs=document.querySelectorAll('.tabs button')
+tabs.forEach((button,i)=>button.onclick=()=>{pause();page=i;tabs.forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);$(['signal','matrix','pad'][j]).hidden=j!==i});render()})
+$('theme').onclick=()=>{let light=document.documentElement.toggleAttribute('data-light');$('theme').innerHTML=icon(light?'Moon':'Sun');render()}
+$('reset').onclick=()=>{pause();if(page===0){k=4;frame=64;$('pos').value=64;initial.forEach((v,i)=>$('f'+i).value=v);calc()}else if(page===1){sample=0;mk=1;done=4}else{L=64;N=512}render()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+calc();render()
+let resizeID;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeID);resizeID=requestAnimationFrame(render)})
+</script>
+</body>
+</html>

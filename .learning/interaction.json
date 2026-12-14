@@ -1,0 +1,11 @@
+{
+  "active_subject": "dsp",
+  "phase": "practice",
+  "node_id": "dsp.zt",
+  "intent": "继续数字信号处理期末复习，按最近一次实际作答接续已有课件",
+  "answers": {},
+  "pending": null,
+  "next_action": "第10课「z 变换与收敛域」首题最后一次答对。从「收敛域与它的形状」继续，配合第10课可视化第②部分，做开放题「同一个 X(z) 为什么必须配 ROC」。主线课件已备到第12课，第19课为提前准备的复习课，第9课纸面验收仍暂缓。",
+  "schema_version": 1,
+  "revision": 1
+}
