@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 14 课伴读 · IIR 低通设计与双线性变换</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0f19;--paper:#111a29;--raised:#192438;--edge:#263349;--fine:#1e2c40;--text:#eff4ff;--soft:#b3c1d8;--mute:#92a4be;--a:#58dfd0;--b:#ab98ff;--warm:#ffc16a;--ink:#08201e;--shine:#122b35;--tone:#20233d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-light]{color-scheme:light;--bg:#f2f5fa;--paper:#fff;--raised:#edf2f8;--edge:#d6dfea;--fine:#e8edf5;--text:#15233a;--soft:#40556e;--mute:#5c7089;--a:#007c78;--b:#6853c0;--warm:#b35600;--ink:#fff;--shine:#e4f7f5;--tone:#efecfd}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--raised);border:1px solid transparent;border-radius:9px;padding:7px 13px;white-space:nowrap;font-size:14px;font-weight:500;transition:background .16s,color .16s}
+button:hover,select:hover{background:var(--edge)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+button[disabled]{opacity:.4;cursor:default}button.primary,button.picked{background:var(--a);color:var(--ink);font-weight:650}
+button.primary:hover{filter:brightness(1.09)}.icon{width:35px;height:35px;padding:0}.ico{width:17px;height:17px;flex:none}
+.mono,output,.math{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}.row,.split,.brand,.head,.legend,.tabs,.transport,.summary,.signal{display:flex;align-items:center;gap:10px}
+.split,.head{justify-content:space-between}.wrap{flex-wrap:wrap}
+.shell{width:min(1240px,94%);margin:auto}
+header{border-bottom:1px solid var(--edge);background:var(--paper)}header .shell{height:64px}
+.mark{height:34px;width:34px;display:grid;place-items:center;background:var(--a);color:var(--ink);border-radius:10px}.mark svg{width:24px;height:24px;stroke-width:2.1}
+.brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+.crumb{padding-left:18px;margin-left:8px;border-left:1px solid var(--edge);color:var(--mute);font-size:14px;font-weight:400}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:25px 0 22px}
+.eyebrow{display:flex;gap:10px;align-items:center;color:var(--a);font:600 12px var(--mono);letter-spacing:.14em;margin-bottom:6px}
+.eyebrow:before{content:"";width:22px;height:2px;background:currentColor}
+h1{font-size:clamp(24px,2.45vw,33px);font-weight:690;letter-spacing:.035em;line-height:1.4}h1 span{font:500 .8em var(--mono);letter-spacing:.035em;color:var(--mute);margin-left:10px}
+.tabs{padding:4px;border-radius:13px;background:var(--paper);border:1px solid var(--edge);gap:3px}
+.tabs button{padding:9px 17px;color:var(--soft);background:none}.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed=true]{background:var(--shine);color:var(--a)}.tabs .mono{font-size:12px}
+.box{background:var(--paper);border:1px solid var(--edge);border-radius:18px;min-width:0}
+.panel{padding:18px 22px;min-width:0}.head{gap:6px;flex-wrap:wrap}.head h2,h2{display:flex;gap:9px;align-items:center;font-weight:610;font-size:17px}
+h2 .ico{color:var(--a);width:20px;height:20px}.purple .ico{color:var(--b)}
+.head .mono{font-size:13px;color:var(--mute)}.legend{gap:14px;color:var(--soft);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}.key{display:inline-block;width:14px;height:2px;background:var(--c);border-radius:3px}
+.dot{display:inline-block;background:var(--c);height:7px;width:7px;border-radius:50%}
+.a{--c:var(--a)}.b{--c:var(--b)}.w{--c:var(--warm)}.dim{--c:var(--mute)}
+.tag{font:500 13px var(--mono);color:var(--a);background:var(--shine);padding:4px 9px;border-radius:6px}
+canvas{width:100%;display:block;height:100%}.plot{height:clamp(150px,18.5vh,199px);margin-top:8px;position:relative}
+input[type=range]{margin:0;cursor:pointer;display:block;min-width:0;width:100%;height:22px;appearance:none;background:transparent;--c:var(--a);--pc:50%}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--c) var(--pc),var(--edge) var(--pc));height:4px;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--c);margin-top:-4.5px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 12%,transparent)}
+input[type=range]::-moz-range-track{background:var(--edge);height:4px}input[type=range]::-moz-range-progress{background:var(--c);height:4px}input[type=range]::-moz-range-thumb{background:var(--c);border:none}
+.guide{margin:18px 0 28px;display:flex;align-items:flex-start;gap:10px;color:var(--soft);font-size:14px}.guide svg{margin-top:3px;color:var(--warm)}
+.guide b{color:var(--text);font-weight:600}footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:14px 0 20px;font-size:12px;color:var(--mute)}
+[hidden]{display:none!important}
+.stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:16px;align-items:start}
+.graphs .panel+.panel{border-top:1px solid var(--edge)}
+.plot{height:clamp(190px,22vw,268px)}
+.graphs .panel:only-child .plot{height:clamp(280px,39vw,470px)}
+.side,.fields{display:grid;gap:20px}
+.fields label{display:block;min-width:0}
+.fields .split{font-size:14px;color:var(--soft);margin-bottom:6px;flex-wrap:wrap}
+output{color:var(--a)}
+#stats{border-top:1px solid var(--edge);padding-top:13px}
+#stats .split{gap:10px;flex-wrap:wrap;padding:6px 0;color:var(--soft);font-size:14px}
+#stats output{font-size:17px;text-align:right;color:var(--text);overflow-wrap:anywhere}
+#choices,.tabs{flex-wrap:wrap}.tabs:empty,#choices:empty,.fields:empty{display:none}
+#choices button[aria-pressed=true]{background:var(--shine);color:var(--a)}
+#choices button{padding:7px 11px}
+.legend{gap:10px}.key.dash{background:none;border-top:2px dashed var(--c)}
+.title{align-items:center}.title h1{overflow-wrap:anywhere}
+footer{display:block;overflow-wrap:anywhere}
+@media(max-width:920px){.stage{grid-template-columns:1fr}.panel{padding:16px}.plot{height:210px}.title{padding:18px 0}.tabs button{padding:7px 10px}.fields{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}.side{gap:14px}.crumb{display:none}}
+@media(max-width:520px){.brand{font-size:15px}.panel{padding:13px}.mark{width:29px;height:29px}header .shell{height:55px}.head{gap:10px}.plot{height:187px}.legend{font-size:12px}.tabs button{font-size:13px}.stage{gap:12px}.guide{margin:14px 0}.ico{width:16px;height:16px}.row{gap:6px}header button{padding:6px 9px}}
+@media(pointer:coarse){input[type=range]{height:36px}button,.icon{min-height:42px;min-width:42px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.mathbox{margin:12px 0 24px;border:1px solid var(--edge);border-radius:14px;padding:14px 20px;background:var(--paper)}
+.mathbox summary{cursor:pointer;font-weight:600;color:var(--a)}
+.mathbox p{color:var(--soft);margin:.75em 0 .25em;overflow-wrap:anywhere}
+.mathbox .eq{font:15px/1.8 var(--mono);color:var(--text)}
+.tabs{max-width:100%}.tabs button{flex:auto}
+@media(max-width:520px){.tabs button{padding:7px 8px}.mathbox{padding:12px}.mathbox .eq{font-size:13px}.fields input{min-width:0}}
+</style>
+</head>
+<body>
+<header><div class="shell split">
+<div class="brand"><div class="mark"><i data-i="AudioLines"></i></div><span id="brand">交互实验室</span><span class="crumb" id="course" hidden></span></div>
+<div class="row"><button id="reset"><i data-i="RotateCcw"></i>重置</button><button class="icon" id="theme" aria-label="切换深浅色"><i data-i="Sun"></i></button></div>
+</div></header>
+<main class="shell">
+<div class="title"><div><div class="eyebrow" id="topic"></div><h1 id="title"></h1></div><nav class="tabs" aria-label="切换实验"></nav></div>
+<section class="stage">
+<div id="charts" class="box graphs"></div>
+<div class="side box panel">
+<h2><i data-i="Orbit"></i>实验参数</h2>
+<div id="fields" class="fields"></div>
+<div class="row wrap" id="choices"></div>
+<div id="stats" aria-live="polite"></div>
+</div>
+</section>
+<div class="guide"><i data-i="Lightbulb"></i><p id="guide"></p></div>
+<details id="details" class="mathbox"><summary>从模拟原型算到数字系统函数 · 随参数更新</summary><div id="factors"></div></details>
+<footer id="source"></footer>
+</main>
+<script>
+
+/*
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const icons={"AudioLines":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>","RotateCcw":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>","Sun":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>","Moon":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>","Activity":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>","ChartNoAxesColumn":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 21v-6\"/><path d=\"M12 21V3\"/><path d=\"M19 21V9\"/></svg>","Orbit":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>","ChevronLeft":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>","ChevronRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>","Play":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/></svg>","Pause":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></svg>","Lightbulb":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>","Grid2x2":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>","MoveUpRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 5H19V11\"/><path d=\"M19 5L5 19\"/></svg>","StepBack":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z\"/><path d=\"M21 20V4\"/></svg>","StepForward":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"/><path d=\"M3 4v16\"/></svg>","ChartSpline":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/></svg>"};
+'use strict'
+const $=id=>document.getElementById(id),T=2*Math.PI,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),round=(x,d=1)=>String(Number(x.toFixed(d))),abs=z=>Math.hypot(...z)
+const icon=name=>icons[name],setBtn=(el,name,txt)=>el.innerHTML=icon(name)+txt
+document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
+let C={},mobile=false
+function colors(){let s=getComputedStyle(document.documentElement);for(let key of ['paper','edge','fine','text','soft','mute','a','b','warm','shine','raised'])C[key]=s.getPropertyValue('--'+key).trim();mobile=innerWidth<=500}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(3,devicePixelRatio||1)
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const g=el.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round'
+ function path(p,c,l=1,alpha=1,dash=[]){
+  if(!p.length)return
+  g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))
+  g.strokeStyle=c;g.lineWidth=l;g.globalAlpha=alpha;g.setLineDash(dash);g.stroke();g.globalAlpha=1;g.setLineDash([])
+ }
+ function line(x,y,u,v,...rest){path([[x,y],[u,v]],...rest)}
+ function dot(x,y,r,c,alpha=1,inner=0){g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=c;g.globalAlpha=alpha;g.fill();g.globalAlpha=1;if(inner)dot(x,y,inner,C.paper)}
+ function text(t,x,y,c=C.mute,align='center',size=12){g.font=size+'px "Liberation Mono", Consolas, monospace';g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y)}
+ function fill(p,base,c,opacity=.25){let gradient=g.createLinearGradient(0,0,0,base);gradient.addColorStop(0,c);gradient.addColorStop(1,c+'04');g.fillStyle=gradient;g.globalAlpha=opacity;g.beginPath();g.moveTo(p[0][0],base);for(let [x,y] of p)g.lineTo(x,y);g.lineTo(p.at(-1)[0],base);g.closePath();g.fill();g.globalAlpha=1}
+ function arrow(x,y,u,v,c,width=2){
+  if(Math.hypot(v-y,u-x)<1)return
+  let th=Math.atan2(v-y,u-x),l=Math.min(9,Math.hypot(v-y,u-x)*.5)
+  line(x,y,u-Math.cos(th)*l*.5,v-Math.sin(th)*l*.5,c,width)
+  g.beginPath();g.moveTo(u,v);for(let a of [th+.43,th-.43])g.lineTo(u-l*Math.cos(a),v-l*Math.sin(a));g.fillStyle=c;g.closePath();g.fill()
+ }
+ return {g,w,h,line,dot,text,path,fill,arrow}
+}
+function axes(d,x0,x1,y0,y1,xt,yt,unit,top=13){
+ let {w,h,text,line}=d,l=Math.max(36,...yt.map(y=>String(y).length*7+12)),r=w-14,b=h-27
+ let X=x=>l+(r-l)*(x-x0)/(x1-x0),Y=y=>b-(b-top)*(y-y0)/(y1-y0)
+ for(let y of yt){line(l,Y(y),r,Y(y),y===0?C.mute:C.edge,1,y===0?.65:.8);text(y,l-8,Y(y),C.mute,'right',11.5)}
+ let last=-Infinity; for(let x of xt){if(X(x)-last<42||r-X(x)<String(unit).length*8+22)continue;last=X(x);line(X(x),top,X(x),b,C.edge,.8,.9);text(x,X(x),b+16,C.mute,x===x1?'right':'center',11.5)}
+ text(unit,r,b+16,C.mute,'right',12)
+ return {X,Y,l,r,b,top}
+}
+function slider(el){el.style.setProperty('--pc',100*(+el.value-el.min)/(el.max-el.min)+'%')}
+
+const warp=f=>Math.tan(Math.PI*f/2), back=u=>2*Math.atan(u)/Math.PI
+const main={p:.25,s:.55,ap:.5,as:15},example={p:.5,s:.75,ap:3,as:35}
+const params=[['p','通带边缘 ωₚ / π',.1,.5,.01,.25],['s','阻带边缘 ωₛ / π',.55,.9,.01,.55],['ap','通带最大衰减 αₚ',.5,3,.5,.5,' dB'],['as','阻带最小衰减 αₛ',10,40,1,15,' dB']]
+const gain=(u,c,n)=>-10*Math.log10(1+(u/c)**(2*n))
+function design({p,s,ap,as,shift=0}){
+ const up=warp(p),us=warp(s),P=10**(ap/10)-1,S=10**(as/10)-1
+ const exact=Math.log(S/P)/(2*Math.log(us/up)),min=Math.ceil(exact-1e-12)
+ const n=Math.max(1,min+shift),c=up/P**(1/(2*n)),hi=us/S**(1/(2*n))
+ const stop=-gain(us,c,n)
+ return {p,s,up,us,ap,as,exact,min,n,c,hi,stop}
+}
+function curve(d,a,fn,c,end=1,dash=[]){
+ d.path(seq(501,i=>[a.X(end*i/500),a.Y(fn(end*i/500))]),c,2.4,1,dash)
+}
+function mark(d,a,x,y,col){
+ const {l,b,X,Y}=a
+ d.line(X(x),b,X(x),Y(y),col,1,.85,[4,4])
+ d.line(l,Y(y),X(x),Y(y),col,1,.85,[4,4])
+ d.dot(X(x),Y(y),5,col,1,1.75)
+}
+function bandPlot(db){
+ return {title:db?'增益 · dB':'幅度与允许范围',legend:[['实际响应','a'],['指标线','b','key dash'],['边缘','w','dot']],
+ draw(d,{p,s,ap,as,n,c,stop}){
+ const a=axes(d,0,1,db?-60:0,db?2:1.06,[0,.2,.4,.6,.8],db?[-60,-45,-30,-15,0]:[0,.25,.5,.75,1],'ω/π',14)
+ const {X,Y,b}=a, to=x=>db?x:10**(x/20)
+ for(const [lo,hi,edge,top] of [[0,p,to(-ap),to(0)],[s,1,to(-as),db?-60:0]]){
+  d.g.fillStyle=C.shine;d.g.fillRect(X(lo),Y(top),X(hi)-X(lo),Y(edge)-Y(top))
+  d.line(X(lo),Y(edge),X(hi),Y(edge),C.b,2,1,[5,3])
+ }
+ for(const x of [p,s])d.line(X(x),b,X(x),Y(to(0)),C.mute,1,.8,[3,4])
+ curve(d,a,x=>to(gain(warp(x),c,n)),C.a,db?back(c*(1e6-1)**(1/(2*n))):1)
+ d.dot(X(p),Y(to(-ap)),4,C.warm);if(!db||stop<=60)d.dot(X(s),Y(to(-stop)),4,C.warm)
+ if(!db){d.text('通带',X(p/2),Y(.4),C.soft);d.text('阻带',X((s+1)/2),Y(.65),C.soft)}
+ return n+' 阶低通，通带边缘衰减 '+ap+' dB，阻带边缘衰减 '+round(stop,3)+' dB'
+ }}
+}
+function plane(d,x,y,z){
+ const lim=z?2.5:2.35,cx=d.w/2,cy=(d.h-14)/2,r=Math.min(cx-30,cy-10)/lim,X=v=>cx+r*v,Y=v=>cy-r*v
+ const g=d.g;g.fillStyle=C.shine;g.beginPath()
+ if(z)g.arc(cx,cy,r,0,T);else g.rect(X(-lim),Y(lim),r*lim,2*r*lim)
+ g.fill()
+ for(let j of [-2,-1,1,2]){
+  d.line(X(j),Y(-lim),X(j),Y(lim),C.edge)
+  d.line(X(-lim),Y(j),X(lim),Y(j),C.edge)
+ }
+ d.arrow(X(-lim),cy,X(lim),cy,C.mute,1)
+ d.arrow(cx,Y(-lim),cx,Y(lim),C.mute,1)
+ d.text(z?'Re z':'σ',X(lim),cy+14,C.soft);d.text(z?'Im z':'jΩ',cx+8,11,C.soft,'left')
+ if(z)d.path(seq(181,i=>[X(Math.cos(i*T/180)),Y(Math.sin(i*T/180))]),C.b,2)
+ else d.line(cx,Y(-lim),cx,Y(lim),C.a,2)
+ d.line(cx,cy,X(x),Y(y),C.warm,1.8,.8,[4,3]);d.dot(X(x),Y(y),5,C.warm,1,1.6)
+ d.text((z?'z':'s')+' = '+round(x,3)+(y<0?' − ':' + ')+round(Math.abs(y),3)+'j',5,d.h-8,C.text,'left',12)
+ return '点坐标 '+x+'，'+y
+}
+const lesson={
+ course:'数字信号处理',number:'14',title:'IIR 低通设计',topic:'BUTTERWORTH',
+ source:'老师第 17、18 次课 · 第 9 章　｜　K = 1，ω 的单位为 rad/样本，Ω 为归一化模拟角频率。例题见第 18 次课第 23、28、30 页。',
+ scenes:[
+ {name:'① 读指标',controls:params,
+ presets:[['课堂主例',main],['40 kHz 例',example],['窄过渡带',{...main,p:.45}]],
+ compute(input){
+  const v=design(input)
+  return {...v,metrics:[['过渡带宽',round(v.s-v.p,2)+'π'],['通带幅度下限',round(10**(-v.ap/20),4)],['阻带幅度上限',round(10**(-v.as/20),4)],['最低阶数',v.n]],
+  guide:'上图读幅度，下图读分贝（显示至 −60 dB）。通带内幅度不能低于 10^(−αₚ/20)，阻带内不能高于 10^(−αₛ/20)。保持衰减指标不变，缩窄过渡带，观察自动选择的最低阶数。'}}
+ ,plots:[bandPlot(false),bandPlot(true)]},
+ {name:'② 映射极点',controls:[['x','实部 σ',-2,.4,.05,-.5],['y','虚部 Ω',-2,2,.05,1]],
+ presets:[['左半平面',{x:-.5,y:1}],['虚轴',{x:0,y:1}],['右半平面',{x:.3,y:1}],['落在原点',{x:-1,y:0}]],
+ compute({x,y}){
+  const sq=(1-x)**2+y*y,u=(1-x*x-y*y)/sq,v=2*y/sq,r=Math.hypot(u,v)
+  return {x,y,u,v,metrics:[['映射 z = (1+s)/(1−s)','|z| = '+round(r,5)],['位置',x<0?'单位圆内':x>0?'单位圆外':'单位圆上'],['作为因果有理系统的唯一极点',x<0?'BIBO 稳定':'BIBO 不稳定']],guide:'把 σ 从负值拖到正值，观察下图的点如何穿过单位圆。|z|² = [(1+σ)² + Ω²] / [(1−σ)² + Ω²]。分子减分母等于 4σ，所以左半平面映到圆内，虚轴映到圆上。'}}
+ ,plots:[{title:'s 平面 · 左半平面',legend:[['虚轴','a'],['模拟极点','w','dot']],draw:(d,{x,y})=>plane(d,x,y,false)},{title:'z 平面 · 单位圆',legend:[['单位圆','b'],['数字极点','w','dot']],draw:(d,{u,v})=>plane(d,u,v,true)}]},
+ {name:'③ 预畸变',controls:[['f','目标边缘 ω / π',.01,.9,.01,.55]],
+ presets:[['通带边缘',{f:.25}],['阻带边缘',{f:.55}],['高频边缘',{f:.75}]],
+ compute({f}){
+  const a=warp(f),b=f*Math.PI/2,actual=back(b)
+  return {f,a,b,actual,metrics:[['目标位置',round(f,2)+'π'],['预畸变 Ω',round(a,6)],['线性近似 Ω',round(b,6)],['线性近似代回',round(actual,5)+'π'],['预畸变代回',round(back(a),5)+'π']],
+  guide:'在单位圆上代入 z = exp(jω)，得 Ω = tan(ω/2)。反向是 ω = 2 arctan Ω。若把 tan(ω/2) 近似成 ω/2，目标边缘将向低频偏移。预畸变精确对齐选定的频点，整条频率轴仍然非线性。'}}
+ ,plots:[{title:'模拟频率 Ω',legend:[['tan(ω/2)','a'],['ω/2','b','key dash']],draw(d,{f,a,b}){
+   const ax=axes(d,0,1,0,7,[0,.2,.4,.6,.8],[0,1,2,3,4,5,6,7],'ω/π')
+   curve(d,ax,warp,C.a,back(7));curve(d,ax,x=>Math.PI*x/2,C.b,1,[5,4])
+   mark(d,ax,f,a,C.a);mark(d,ax,f,b,C.b)
+   return '预畸变值 '+round(a,4)+'，线性近似 '+round(b,4)
+ }},{title:'代回后的数字频率 / π',legend:[['已预畸变','a'],['线性近似','b','key dash']],draw(d,{f,actual}){
+   const ax=axes(d,0,1,0,1,[0,.2,.4,.6,.8],[0,.25,.5,.75,1],'目标 ω/π')
+   curve(d,ax,x=>x,C.a);curve(d,ax,x=>back(x*Math.PI/2),C.b,1,[5,4])
+   mark(d,ax,f,f,C.a);mark(d,ax,f,actual,C.b)
+   return '预畸变后为 '+f+'π，线性近似为 '+round(actual,4)+'π'
+ }}]},
+ {name:'④ 定阶验算',controls:[...params,['shift','相对最低阶数的增量（最低 1 阶）',-1,2,1,0]],
+ presets:[['课堂主例',{...main,shift:0}],['主例降一阶',{...main,shift:-1}],['40 kHz 例',{...example,shift:0}]],
+ compute(input){
+  const v=design(input),{up,us,exact,n,min,c,hi,stop,as}=v,ok=stop>=as-1e-9
+  return {...v,metrics:[['预畸变 Ωₚ / Ωₛ',round(up,4)+' / '+round(us,4)],['连续阶数 → 最低阶数',round(exact,4)+' → '+min],['当前阶数 N',n],['截止频率 Ωc（通带取等）',round(c,6)],['阻带边缘实际衰减',round(stop,3)+' dB'],['两端检验',ok?'满足指标':'阻带衰减不足']],
+  guide:'先令 P = 10^(αₚ/10) − 1、S = 10^(αₛ/10) − 1。阶数下界为 ln(S/P) ÷ [2 ln(Ωₛ/Ωₚ)]。'+(ok?'截止频率可选区间为 ['+round(c,6)+', '+round(hi,6)+']。试把阶数降低一级。':'通带要求 Ωc ≥ '+round(c,5)+'，阻带要求 Ωc ≤ '+round(hi,5)+'。两者没有交集，需要增大阶数。')}
+ },plots:[bandPlot(true),{title:'截止频率的可选范围',legend:[['通带下界','a'],['阻带上界','b'],['当前值','w','dot']],draw(d,{c,hi,stop,as}){
+  const end=Math.max(1.5,Math.ceil(2.2*Math.max(c,hi))/2)
+  const {X,Y,l,r}=axes(d,0,end,0,3,seq(5,i=>i*end/5),[],'Ωc',8)
+  const ok=stop>=as-1e-9
+  d.text('通带要求  Ωc ≥ '+round(c,5),l,Y(2.8),C.a,'left')
+  d.line(X(c),Y(2.34),r,Y(2.34),C.a,5)
+  d.text('阻带要求  Ωc ≤ '+round(hi,5),l,Y(1.95),C.b,'left')
+  d.line(l,Y(1.53),X(hi),Y(1.53),C.b,5)
+  d.line(X(c),Y(2.34),X(c),Y(.48),C.a,1,.75,[3,4]);d.line(X(hi),Y(1.53),X(hi),Y(.48),C.b,1,.75,[3,4])
+  d.text(ok?'交集 · 可满足两端指标':'无交集 · 需要提高阶数',l,Y(1.03),C.text,'left')
+  d.line(X(c),Y(.48),X(hi),Y(.48),C.warm,ok?6:1.5,1,ok?[]:[4,4])
+  d.dot(X(c),Y(.48),5,C.warm,1,2)
+  return '截止频率下界 '+round(c,5)+'，上界 '+round(hi,5)
+ }}]},
+ {name:'⑤ 一阶代换',controls:[['fc','半功率频率（采样率 10 kHz）',.25,4.75,.05,2.5,' kHz']],
+ presets:[['低截止',{fc:1}],['课堂原例',{fc:2.5}],['高截止',{fc:4}]],
+ compute({fc}){
+   const f=fc/5,c=f===.5?1:warp(f),b=c/(1+c),p=(1-c)/(1+c),h=seq(16,i=>i?b*(1+p)*p**(i-1):b)
+   return {f,c,b,p,h,metrics:[['ωc',round(f,3)+'π'],['Ωc',round(c,6)],['前馈系数 b',round(b,6)],['反馈系数 p',round(p,6)],['H(z) = b(1+z⁻¹)/(1−p z⁻¹)',p===0?'两点 FIR':'一阶 IIR'],['截止增益',round(gain(c,c,1),4)+' dB']],
+   guide:'在 Hₐ(s) = Ωc / (s+Ωc) 中代入 s = (1−z⁻¹)/(1+z⁻¹)，得到 b = Ωc/(1+Ωc)，p = (1−Ωc)/(1+Ωc)。按 y[n] = b(x[n]+x[n−1]) + p y[n−1] 递推。'+(p===0?'课堂例题恰好 p = 0，只剩两个值为 0.5 的样点。':p<0?'反馈系数为负，第二个样点之后正负交替。':'反馈系数为正，第二个样点开始按正比值衰减。')}
+ },plots:[{title:'数字低通的幅度',legend:[['|H|','a'],['半功率点','w','dot']],draw(d,{f,c}){
+    const a=axes(d,0,5,0,1.05,[0,1,2,3,4,5],[0,.25,.5,.75,1],'kHz')
+    curve(d,a,x=>1/Math.hypot(1,warp(x/5)/c),C.a,5);mark(d,a,f*5,Math.SQRT1_2,C.warm)
+    return '截止频率 '+round(f*5,3)+' kHz，幅度为 1/√2'
+ }},{title:'单位冲激响应',legend:[['h[n]','b'],['首样点','w','dot']],draw(d,{h}){
+    const a=axes(d,-.4,15.5,-.25,1,[0,2,4,6,8,10,12,14],[-.25,0,.25,.5,.75,1],'n')
+    h.forEach((v,i)=>{const col=i?C.b:C.warm;d.line(a.X(i),a.Y(0),a.X(i),a.Y(v),col,2);d.dot(a.X(i),a.Y(v),3.6,col)})
+    return '冲激响应前四项 '+h.slice(0,4).map(v=>round(v,4)).join('，')
+ }}]}
+ ]
+}
+
+
+function addNode(parent, tag, cls, label) {
+ const el=document.createElement(tag)
+ if(cls)el.className=cls
+ if(label!=null)el.textContent=label
+ parent.append(el)
+ return el
+}
+const nav=document.querySelector('.tabs')
+let active, parameters, fields
+const saved = new Map()
+function paint(){
+ colors()
+ const data=active.compute({...parameters})
+ active.plots.forEach((plot,i)=>{
+  const id='view-'+i
+  const summary=plot.draw(canvas(id),data)
+  $(id).setAttribute('aria-label',summary||plot.title)
+ })
+ $('stats').replaceChildren()
+ for(const [title,value] of data.metrics){
+  const row=addNode($('stats'),'div','split')
+  addNode(row,'span','',title)
+  addNode(row,'output','',value)
+ }
+ $('guide').textContent=data.guide
+ $('details').hidden=!data.n
+ if(data.n){
+  const {n,c}=data,wrap=$('factors')
+  wrap.replaceChildren()
+  const line=(text,cls='')=>addNode(wrap,'p',cls,text)
+  line('令 q = z⁻¹，u = (1−q) / [Ωc (1+q)]。巴特沃思低通为 H(z) = 1/Dₙ(u)。采用通带取等的 Ωc = '+round(c,7)+'。')
+  line('一阶因子为 1 + u，二阶因子为 1 + a u + u²，其中 a = 2 sin[(2k−1)π/(2N)]。只在奇数阶保留一个一阶因子。')
+  const poly=(v)=>v.map((x,k)=>(k===0?'':x<0?' − ':' + ')+round(Math.abs(x),7)+['','q','q²'][k]).join('')
+  line('下面给出每节的分子与分母。将各节相乘即可得到当前的 H(z)，数字保留至小数点后 7 位。')
+  if(n%2)line('一阶　('+poly([c,c])+') / ('+poly([1+c,c-1])+')','eq')
+  for(let k=1;k<=Math.floor(n/2);k++){
+   const a=2*Math.sin((2*k-1)*Math.PI/(2*n)),t=c*c
+   line('k='+k+'　a='+round(a,6)+'　('+poly([t,2*t,t])+') / ('+poly([1+a*c+t,2*(t-1),1-a*c+t])+')','eq')
+  }
+  line('代 q = 1，每节直流增益为 1。代 q = −1，每节分子为 0。')
+ }
+}
+function apply(values){
+ for(const [key,entry] of fields){
+  if(key in values)entry.input.value=values[key]
+  parameters[key]=entry.input.valueAsNumber
+  slider(entry.input)
+  entry.output.textContent=parameters[key]+(entry.unit||'')
+ }
+ const presets=active.presets||[]
+ presets.forEach(([,state],i)=>{
+  const match=Object.entries(state).every(([key,v])=>parameters[key]===v)
+  $('choices').children[i].setAttribute('aria-pressed',match)
+ })
+ paint()
+}
+function reset(){apply(Object.fromEntries(active.controls.map(([key,,,,,initial])=>[key,initial])))}
+function openScene(index){
+ if(active)saved.set(active,{...parameters})
+ active=lesson.scenes[index]
+ parameters={};fields=new Map()
+ Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ for(const id of ['charts','fields','choices'])$(id).replaceChildren()
+ active.plots.forEach(({title,legend=[]},i)=>{
+  const panel=addNode($('charts'),'section','panel')
+  const header=addNode(panel,'div','head')
+  const heading=addNode(header,'h2',i%2?'purple':'')
+  heading.innerHTML=icon(i%2?'ChartSpline':'Activity')
+  heading.append(title)
+  const keys=addNode(header,'div','legend')
+  for(const [name,color,shape='key'] of legend){
+   const item=addNode(keys,'span')
+   addNode(item,'i',shape+' '+color)
+   item.append(name)
+  }
+  const chart=addNode(addNode(panel,'div','plot'),'canvas')
+  chart.id='view-'+i;chart.setAttribute('role','img')
+ })
+ active.controls.forEach(([key,label,min,max,step,initial,unit])=>{
+  const box=addNode($('fields'),'div')
+  const row=addNode(box,'div','split')
+  const input=addNode(box,'input')
+  Object.assign(input,{type:'range',min,max,step,id:'control-'+key})
+  addNode(row,'label','',label).htmlFor=input.id
+  const output=addNode(row,'output')
+  output.setAttribute('for',input.id)
+  fields.set(key,{input,output,unit})
+  input.oninput=()=>apply({})
+ })
+ for(const [name,state] of active.presets||[]){
+  addNode($('choices'),'button','',name).onclick=()=>apply(state)
+ }
+ if(saved.has(active))apply(saved.get(active));else reset()
+}
+document.title=[lesson.title,lesson.course].filter(Boolean).join(' · ')
+$('title').textContent=lesson.title
+{
+ const number=String(lesson.number??'').trim()
+ const context=[lesson.course,number && '第 '+number+' 课'].filter(Boolean).join('　/　')
+ if(context){
+  $('brand').textContent='课程实验室'
+  $('course').textContent=context
+  $('course').hidden=false
+ }
+ $('topic').textContent=[number && 'LAB '+number,lesson.topic].filter(Boolean).join('　/　') || 'INTERACTIVE LAB'
+ $('source').textContent=lesson.source || ''
+ $('source').hidden=!lesson.source
+}
+if(lesson.scenes.length>1)lesson.scenes.forEach(({name},i)=>{
+ addNode(nav,'button','',name).onclick=()=>openScene(i)
+})
+$('theme').onclick=()=>{
+ const light=document.documentElement.toggleAttribute('data-light')
+ $('theme').innerHTML=icon(light?'Moon':'Sun')
+ paint()
+}
+$('reset').onclick=reset
+openScene(0)
+let raf
+window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)})
+</script>
+</body>
+</html>

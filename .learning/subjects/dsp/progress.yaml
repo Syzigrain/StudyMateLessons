@@ -1,4 +1,4 @@
-updated_at: "2026-12-14T22:30:08+08:00"
+updated_at: "2026-12-15T21:57:34+08:00"
 nodes:
   dsp.intro:
     status: 学习中
@@ -36,6 +36,12 @@ nodes:
   dsp.linear-phase:
     status: 学习中
     notes: 课件、9 题与伴读页已交付；逆滤波器算例的收敛域判据已按「含单位圆才稳定」订正
+  dsp.block:
+    status: 未开始
+    notes: 框图实现随老师第 22 次课讲。按授课次序先备第 9 章 IIR，保留大纲编号。
+  dsp.iir:
+    status: 学习中
+    notes: 老师第 17、18 次课对应第 9 章，讲义、6 道题与交互伴读页已交付，练习待做。
   dsp.review:
     status: 学习中
     notes: 已按学生要求先做（第 24 次课完整版），课件+7 题+伴读页已交付；待学生做限时套卷后回灌错题
