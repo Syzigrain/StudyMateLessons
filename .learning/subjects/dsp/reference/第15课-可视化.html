@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第 15 课伴读 · FIR 设计与窗函数法</title>
+<title>第 15 课伴读 · 框图实现与转置结构</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0a0f19;--paper:#111a29;--raised:#192438;--edge:#263349;--fine:#1e2c40;--text:#eff4ff;--soft:#b3c1d8;--mute:#92a4be;--a:#58dfd0;--b:#ab98ff;--warm:#ffc16a;--ink:#08201e;--shine:#122b35;--tone:#20233d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -66,19 +66,26 @@ footer{display:block;overflow-wrap:anywhere}
 @media(max-width:520px){.brand{font-size:15px}.panel{padding:13px}.mark{width:29px;height:29px}header .shell{height:55px}.head{gap:10px}.plot{height:187px}.legend{font-size:12px}.tabs button{font-size:13px}.stage{gap:12px}.guide{margin:14px 0}.ico{width:16px;height:16px}.row{gap:6px}header button{padding:6px 9px}}
 @media(pointer:coarse){input[type=range]{height:36px}button,.icon{min-height:42px;min-width:42px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-.readout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:22px;padding:19px 22px;margin:0 0 22px}
+.readout{padding:19px 22px;margin:0 0 22px}
 .readout h2{font-size:16px;color:var(--a)}
 #steps{margin:8px 0 0;padding-left:1.6em;color:var(--soft);font-size:14px;line-height:1.9;overflow-wrap:anywhere}
 #steps li::marker{color:var(--a);font-family:var(--mono)}
 #steps li{padding-left:.3em}
 .modes{display:flex;flex-wrap:wrap;gap:5px}.modes button{flex:1;padding:7px 9px;font-size:13px}
 .modes button[aria-pressed=true]{background:var(--a);color:var(--ink);font-weight:600}
-table{border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--edge);padding:5px 10px;text-align:right;font-variant-numeric:tabular-nums}
-td:first-child,th:first-child{text-align:left}tr.selected{color:var(--a);background:var(--shine)}tr.dim{color:var(--mute)}
-#tablewrap{overflow-x:auto;min-width:0}.guide{margin-bottom:16px}
-.tabs button{padding:8px 12px}
-@media(max-width:960px){.readout{grid-template-columns:1fr;gap:10px;padding:15px}td,th{padding:5px}table{width:100%}}
-@media(max-width:520px){.tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.tabs button{padding:8px 2px;font-size:12px}.title{gap:10px}}
+table{border-collapse:collapse;font:14px/1.55 var(--mono);width:100%;text-align:center;white-space:nowrap}
+td,th{padding:7px 10px;border-bottom:1px solid var(--edge)}
+th{font-size:13px;color:var(--soft)}
+td:first-child{color:var(--mute)}
+tr.selected,td.now,th.now{color:var(--warm);background:var(--raised)}
+#tablewrap{overflow-x:auto;min-width:0;padding:8px 0 0}.guide{margin-bottom:16px}
+.tabs button{padding:8px 11px}
+#stats output{max-width:100%;font-size:16px}
+#charts.interactive canvas{cursor:crosshair}
+.fields>div{min-width:0}
+#charts.tall .plot{height:clamp(385px,41vw,495px)}
+@media(max-width:960px){.readout{padding:15px}td,th{padding:6px}}
+@media(max-width:620px){.tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.tabs button{padding:8px 2px;font-size:12px}.title{gap:10px}.fields{grid-template-columns:1fr}table{font-size:12px}td,th{padding:6px 5px}.stage{gap:10px}}
 </style>
 </head>
 <body>
@@ -98,8 +105,8 @@ td:first-child,th:first-child{text-align:left}tr.selected{color:var(--a);backgro
 </div>
 </section>
 <div class="guide"><i data-i="Lightbulb"></i><p id="guide"></p></div>
-<section class="box readout"><div><h2>纸上复算</h2><ol id="steps"></ol></div>
-<div id="tablewrap" hidden><table><thead><tr><th>窗型</th><th>衰减 dB</th><th>估计 M</th><th>奇数 L</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="box readout"><h2>纸上复算</h2><ol id="steps"></ol>
+<div id="tablewrap" hidden><table><thead id="heads"></thead><tbody id="rows"></tbody></table></div></section>
 <footer id="source"></footer>
 </main>
 <script>
@@ -188,188 +195,239 @@ function axes(d,x0,x1,y0,y1,xt,yt,unit,top=13){
 }
 function slider(el){el.style.setProperty('--pc',100*(+el.value-el.min)/(el.max-el.min)+'%')}
 
-const pi=Math.PI,fmt=(n,k=4)=>round(n,k),db=x=>20*Math.log10(Math.max(1e-12,Math.abs(x)))
-const low=(c,t)=>t===0?c:Math.sin(pi*c*t)/(pi*t)
-const types=['低通','高通','带通','带阻']
-const windows=[['矩形',.92,20.9,13.3,4],['Hann',3.11,43.9,31.5,8],['Hamming',3.32,54.5,42.7,8],['Blackman',5.56,75.3,58.1,12]]
-const names=windows.map(row=>row[0])
-const wt=(k,t,m)=>{
- const a=pi*t/m
- return [1,.5+.5*Math.cos(a),.54+.46*Math.cos(a),.42+.5*Math.cos(a)+.08*Math.cos(2*a)][k]
-}
-function kernels(c,L,k){
- const m=(L-1)/2,w=seq(L,i=>wt(k,i-m,m)),h=w.map((v,i)=>v*low(c,i-m))
- return {c,L,k,m,w,h}
-}
-// 利用实偶对称折叠求和。半整数中心同样成立。
-function resp(h,x){
- const m=(h.length-1)/2,a=pi*x
- let sum=Number.isInteger(m)?h[m]:0
- for(let i=0;i<m;i++)sum+=2*h[i]*Math.cos(a*(m-i))
- return sum
-}
-function peak(f,lo,hi,N=1600){
- let x=lo,y=f(lo),d=(hi-lo)/N
- for(let i=1;i<=N;i++){let u=lo+i*d,v=f(u);if(v>y){x=u;y=v}}
- let l=Math.max(lo,x-d),r=Math.min(hi,x+d)
- for(let i=0;i<28;i++){
-  const p=l+(r-l)/3,q=r-(r-l)/3
-  if(f(p)>f(q))r=q;else l=p
+const num=x=>round(x,5).replace('-','−')
+const sample=['冲激','阶跃','短序列']
+const at=(x,n)=>x[n]??0
+const sig=t=>seq(10,i=>t===0?+(i===0):t===1?1:at([2,-1,3,0,-2,1],i))
+const fir=(x,h)=>x.map((_,i)=>h.reduce((a,b,j)=>a+b*at(x,i-j),0))
+function rec(x,f){const y=[];x.forEach((v,i)=>y.push(f(i,k=>at(y,i-k),v)));return y}
+function board(d){
+ const {w,h,text,dot,arrow,path,g}=d,s=w<410?11:13
+ function label(x,y,t,c=C.text,wide=.3){
+  const size=Math.min(s,w*wide/Math.max(1,String(t).length*.63))
+  text(t,x*w,y*h,c,'center',size)
  }
- if(f((l+r)/2)>y)x=(l+r)/2
- return [x,f(x)]
+ function box(x,y,t,c=C.a,width=.15){
+  const bw=w*width,bh=s+13
+  g.fillStyle=C.raised;g.strokeStyle=c;g.lineWidth=1.4;g.beginPath()
+  g.roundRect(x*w-bw/2,y*h-bh/2,bw,bh,5);g.fill();g.stroke()
+  label(x,y,t,c,width*.94)
+ }
+ function wire(pts,c=C.soft){
+  const p=pts.map(([x,y])=>[x*w,y*h])
+  path(p.slice(0,-1),c,1.6)
+  arrow(...p.at(-2),...p.at(-1),c,1.6)
+ }
+ const sum=(x,y)=>{dot(x*w,y*h,10,C.warm,1,8.5);label(x,y,'+',C.warm)}
+ const pin=(x,y,c=C.a)=>dot(x*w,y*h,3.7,c)
+ return {label,box,wire,sum,pin}
 }
-function trace(d,a,fn,x0=0,x1=1,col=C.a,dash=[],count=900){
- d.path(seq(count+1,i=>{let x=x0+(x1-x0)*i/count;return [a.X(x),a.Y(fn(x))]}),col,2,1,dash)
+function chain(d,a){
+ const {label,box,wire,sum,pin}=board(d),{n,x,h,y,trans}=a
+ const X=i=>.1+i*.8/(h.length-1),m=h.length-1
+ label(.5,.065,trans?'当拍输入分给全部支路':'每过一个 q 就多等一拍',C.soft,.95)
+ for(let i=0;i<=m;i++){
+  const u=X(i),c=a.fold?[C.a,C.b,C.warm][Math.min(i,m-i)]:C.a
+  if(i<m){
+   const v=X(i+1),mid=(u+v)/2
+   wire([[u,.3],[v-.012,.3]])
+   if(!trans)box(mid,.3,'q',C.soft,.075)
+   wire([[u+(i?10/d.w:0),.78],[v-10/d.w,.78]])
+   if(trans)box(mid,.78,'q',C.b,.115)
+  }
+  pin(u,.3,c)
+  const k=trans?m-i:i
+  label(u,.18,trans?'x='+num(x[n]):'x'+(i?'₋'+'₀₁₂₃₄₅'[i]:'')+'='+num(at(x,n-i)),c,.17)
+  wire([[u,.3],[u,.78-(i?10:2)/d.h]],c)
+  box(u,.497,'×'+h[k],c,.125)
+  label(u+(i===m?-.044:.044),.636,num(h[k]*at(x,trans?n:n-i)),c)
+  if(i)sum(u,.78);else pin(u,.78)
+  if(trans)label(u,.92,(i===m?'y=':'')+num(a.parts[i][n]),i===m?C.warm:C.b,.19)
+ }
+ if(!trans)label(.5,.925,'各支路相加   y['+n+'] = '+num(y[n]),C.warm,.96)
 }
-function vertical(d,a,x,info,col=C.warm){
- const u=a.X(x)
- d.line(u,a.top,u,a.b,col,1,.84,[3,4])
- if(info)d.text(info,Math.max(a.l+38,Math.min(a.r-38,u)),10,col,'center',11)
+function sections(d,a){
+ const {label,wire,box,sum,pin}=board(d),{n,x,y,blocks,parallel,u,v}=a
+ label(.5,.09,a.caption,C.soft,.98)
+ label(.073,.37,num(x[n]),C.a,.14)
+ label(.92,.37,num(y[n]),C.warm,.16)
+ label(.07,.6,'x[n]',C.a);label(.92,.6,'y[n]',C.warm)
+ if(!parallel){
+  wire([[.025,.5],[.155,.5]])
+  wire([[.405,.5],[.595,.5]])
+  wire([[.845,.5],[.974,.5]],C.warm)
+  box(.28,.5,blocks[0],C.a,.25);box(.72,.5,blocks[1],C.b,.25)
+  label(.5,.36,num(u[n]),C.b,.2);label(.5,.62,'u[n]',C.b)
+ }else{
+  wire([[.02,.5],[.166,.5]]);pin(.17,.5)
+  for(const [i,t,c] of [[0,.29,C.a],[1,.71,C.b]]){
+   wire([[.17,.5],[.17,t],[.26,t]],c)
+   box(.43,t,blocks[i],c,.34)
+   wire([[.6,t],[.797,t],[.797,.5+(i?10:-10)/d.h]],c)
+   label(.7,t+(i?.1:-.1),num((i?v:u)[n]),c,.31)
+  }
+  wire([[.797,.5],[.98,.5]],C.warm);sum(.797,.5)
+ }
+ label(.5,.923,a.eq,C.text,.98)
 }
-function stems(d,a,start,values,pick,col=C.a){
- const r=Math.min(3.8,Math.max(1.3,(a.r-a.l)/values.length*.23))
- values.forEach((v,i)=>{
-  const x=a.X(start+i),y=a.Y(v),on=pick(start+i),color=on?C.warm:col
-  d.line(x,a.Y(0),x,y,color,on?2.5:1.4);d.dot(x,y,on?4.3:r,color)
+function feedback(d,a){
+ const {label,wire,box,sum,pin}=board(d),{n,x,y,u,v,mode,gain}=a
+ if(mode===2){
+  label(.5,.08,'新样点进入，旧样点退出',C.soft,.95)
+  wire([[.025,.38],[.68-10/d.w,.38]],C.a)
+  wire([[.68,.38],[.978,.38]],C.warm)
+  label(.057,.26,'x='+num(x[n]),C.a,.12)
+  label(.92,.26,'y='+num(y[n]),C.warm,.16)
+  pin(.798,.38,C.warm)
+  wire([[.798,.38],[.798,.762],[.68,.762],[.68,.38+10/d.h]],C.b)
+  sum(.68,.38)
+  box(.29,.38,'(1−qᴹ)/M',C.a,.305)
+  label(.55,.26,num(u[n]),C.a,.22)
+  box(.68,.762,'q',C.b,.2)
+  label(.315,.762,'反馈 '+num(v[n]),C.b,.4)
+  label(.5,.933,a.eq,C.soft,.94)
+  return
+ }
+ const r=10/d.w,dy=10/d.h,levels=[.18,.5,.82]
+ function delay(t,values,letter,c){
+  levels.forEach((p,i)=>{
+   if(i){wire([[t,levels[i-1]],[t,p-3/d.h]],c);box(t,p-.16,'q',c,.09)}
+   pin(t,p,c)
+   if(!i&&letter!=='x')label(t,p-.09,letter+'='+num(values[n]),c,.25)
+   if(i&&letter==='y')label(.93,p,num(at(values,n-i)),c,.115)
+   if(i&&letter!=='y')label(t+.174,p-.07,letter+['','₋₁','₋₂'][i]+'='+num(at(values,n-i)),c,.24)
+  })
+ }
+ const t=mode?.41:.18,b=mode?.78:.56
+ wire([[.025,.18],[mode?.18-r:t-.01,.18]],C.a)
+ label(.06,.09,'x='+num(x[n]),C.a,.12)
+ for(const [i,p] of levels.entries()){
+  wire([[t,p],[b-(i<2?r:3/d.w),p]],C.a)
+  if(i)wire([[b,p-(i===1?dy:0)],[b,levels[i-1]+dy]],C.a)
+  if(i<2)sum(b,p);else pin(b,p)
+ }
+ if(mode){
+  wire([[.18+r,.18],[t-.01,.18]],C.a)
+  wire([[t,.82],[.18,.82],[.18,.18+dy]],C.b)
+  box(.18,.62,'×('+num(gain)+')',C.b,.23)
+  label(.08,.39,num(v[n]),C.b,.15)
+  sum(.18,.18);delay(t,u,'w',C.a)
+  wire([[b+r,.18],[.975,.18]],C.warm)
+  label(.918,.09,'y='+num(y[n]),C.warm,.16)
+ }else{
+  delay(t,x,'x',C.a)
+  wire([[b+r,.18],[.71-r,.18]],C.a);wire([[.71+r,.18],[.98,.18]],C.warm)
+  wire([[.838,.82],[.71,.82],[.71,.18+dy]],C.b)
+  delay(.838,y,'y',C.warm)
+  box(.71,.5,'×('+num(gain)+')',C.b,.22)
+  label(.633,.31,num(v[n]),C.b,.125)
+  sum(.71,.18)
+ }
+ label(.5,.955,a.eq,C.soft,.98)
+}
+function stems(d,a){
+ const {x,y,n}=a, size=Math.max(1,...[...x,...y].map(Math.abs))
+ const m=Math.ceil(size*4)/4
+ const {X,Y,b,top}=axes(d,-.5,9.5,-m*1.14,m*1.14,[],[-m,0,m],'')
+ const dx=Math.min(5,(X(1)-X(0))*.16)
+ d.line(X(n),top,X(n),b,C.warm,2*dx+10,.12)
+ x.forEach((v,i)=>{
+  const p=X(i)
+  d.text(i,p,b+15,i===n?C.warm:C.soft)
+  for(const [k,t,c] of [[-1,v,C.a],[1,y[i],C.b]]){
+   d.line(p+k*dx,Y(0),p+k*dx,Y(t),c,1.8)
+   d.dot(p+k*dx,Y(t),i===n?4.6:3.3,c,1,k<0?1.5:0)
+  }
  })
+ return '第 '+n+' 拍，输入 '+num(x[n])+'，输出 '+num(y[n])
 }
-function box(d,a,x0,x1,fill=C.a){
- d.g.fillStyle=fill;d.g.globalAlpha=.08
- d.g.fillRect(a.X(x0),a.top,a.X(x1)-a.X(x0),a.b-a.top);d.g.globalAlpha=1
+const choice=(key,title,opts,i=0)=>[key,title,0,opts.length-1,1,i,opts]
+function panel(name,title,controls,initial,presets,compute,draw){
+ return {name,controls:[...controls,choice('t','输入 x[n]',sample,initial[0]),['n','样点 n',0,9,1,initial[1]]],presets,
+  compute(p){
+   const {n,t}=p,x=sig(t),a=compute({...p,x})
+   const {y,extra=[],metrics}=a
+   return {...a,...p,x,metrics:[...metrics,['输出 y['+n+']',num(y[n])]],
+    grid:{labels:['n','x',...extra.map(e=>e[0]),'y'],rows:x.map((v,i)=>[i,num(v),...extra.map(e=>num(e[1][i])),num(y[i])]),select:[n]}}
+  },plots:[{title,draw(d,a){draw(d,a);return a.guide+' '+a.steps.join(' ')}},
+   {title:'逐拍对照',legend:[['输入 x · 空心','a'],['输出 y · 实心','b'],['当前拍','w']],draw:stems}]}
 }
-function step(d,a,points){d.path(points.map(([x,y])=>[a.X(x),a.Y(y)]),C.b,1.7,.95,[6,4])}
-const fullTicks=[0,.2,.4,.6,.8,1]
-const ideal={name:'① 理想响应',controls:[['kind','滤波器类型',0,3,1,0,types],['c','可调边界 ω₁ / π',.1,.6,.05,.4],['n','查看样点 n',-12,12,1,0]],
- presets:[['原点',{n:0}],['左邻点',{n:-1}],['右邻点',{n:1}]],
- compute({kind,c,n}){
- const dir=+(n===0),f=j=>[low(c,j),+(j===0)-low(c,j),low(.7,j)-low(c,j),+(j===0)-low(.7,j)+low(c,j)][kind]
- const formula=['g₁[n]','δ[n] − g₁[n]','g₂[n] − g₁[n]','δ[n] − g₂[n] + g₁[n]'][kind]
- return {n,c,kind,f,metrics:[['hᵈ[n] 的组合',formula],['hᵈ[0] · 正频率通带占比',fmt(f(0))],['hᵈ['+n+']',fmt(f(n),6)]],
- guide:'先看通带占 [0, π] 的比例，预测中心样点。切换互补的一对滤波器，两者相加应得 δ[n]。'+(kind>=2?'第二条边界固定在 0.7π。':''),
- steps:['gᵢ[n] 是截止频率为 ωᵢ 的理想低通，积分区间为 −ωᵢ 至 ωᵢ。','n ≠ 0 时，gᵢ[n] = sin(ωᵢn) / (πn)。在原点直接积分，gᵢ[0] = ωᵢ / π。','此处 δ['+n+'] = '+dir+'，g₁['+n+'] = '+fmt(low(c,n),6)+(kind>=2?'，g₂['+n+'] = '+fmt(low(.7,n),6):'')+'。']}},
- plots:[{title:'理想频响 · 正频率半轴',legend:[['通过','a'],['跳变中点','w','dot']],draw(d,{kind,c}){
- const a=axes(d,0,1,-.1,1.15,fullTicks,[0,.5,1],'ω/π',23)
- const edges=kind<2?[0,c,1]:[0,c,.7,1]
- let prev=kind%2===0?1:0
- edges.slice(1).forEach((x,i)=>{
- if(prev)box(d,a,edges[i],x)
- d.line(a.X(edges[i]),a.Y(prev),a.X(x),a.Y(prev),C.a,3)
- if(x!==1){vertical(d,a,x,fmt(x)+'π');d.dot(a.X(x),a.Y(.5),3.5,C.warm)}
- prev=1-prev
- })
- return types[kind]+'，第一条边界 '+fmt(c)+'π'+(kind>1?'，第二条边界 0.7π':'')
- }},{title:'双边无限长序列 · 局部',legend:[['hᵈ[n]','a'],['选中样点','w','dot']],draw(d,{n,f}){
- const a=axes(d,-13,13,-.4,1,[-12,-8,-4,0,4,8,12],[-.3,0,.3,.6,.9],'n',24)
- vertical(d,a,n,'n = '+n);stems(d,a,-12,seq(25,i=>f(i-12)),x=>x===n)
- return 'hᵈ['+n+'] = '+fmt(f(n),6)
- }}]}
-const shift={name:'② 截断与移位',controls:[['m','中心到端点 M',3,15,1,10],['c','截止 ωc / π',.2,.7,.05,.4],['delay','向右平移 D',0,15,1,10]],
- presets:[['居中截断',{delay:0,m:10}],['移到因果位置',{delay:10,m:10}],['再延时 4 点',{delay:14,m:10}]],
- compute({m,c,delay}){
- const {h,L}=kernels(c,2*m+1,0),error=c-h.reduce((a,b)=>a+b*b,0)
- const first=h.findIndex(x=>Math.abs(x)>1e-12)+delay-m
- return {m,c,delay,h,L,metrics:[['窗内索引', (delay-m)+' … '+(delay+m)],['系数个数 L',L],['对称中心',delay],['截断误差能量',fmt(error,6)]],
- guide:'固定 M 后拖动 D，观察同一串样点向右移动。'+(delay===m?'D = M 时，窗从 n = 0 起，h[n] = hᵈ[n − M]。':first<0?'还有非零样点落在负下标，尚未因果化。':'所有非零样点均已落在非负下标。')+' 纯移位保持幅度谱。',
- steps:['hₜ[k] 在 |k| ≤ M 时保留 hᵈ[k]，其余位置置零。','由 Parseval 关系，原序列能量为 ωc / π，减去保留的样点能量即截断误差能量。','h[n] = hₜ[n − D]，频响乘 e^(−jωD)。在响应非零的各频段，群延迟为 D 个样点。']}},
- plots:[{title:'矩形窗截断',legend:[['保留','a'],['舍去','b']],draw(d,{m,c,h}){
- const a=axes(d,-18,18,-.2,.8,[-16,-12,-8,-4,0,4,8,12,16],[-.2,0,.2,.4,.6,.8],'k',22)
- box(d,a,-m-.5,m+.5);stems(d,a,-17,seq(35,i=>low(c,i-17)),()=>false,C.b);stems(d,a,-m,h,()=>false)
- return '保留从 '+(-m)+' 至 '+m+' 的样点'
- }},{title:'移动整段序列',legend:[['h[n]','a'],['中心','w','dot']],draw(d,{m,delay,h}){
- const a=axes(d,-16,31,-.2,.8,[-15,-10,-5,0,5,10,15,20,25,30],[-.2,0,.2,.4,.6,.8],'n',22)
- box(d,a,-16,0,C.b);vertical(d,a,0,'',C.b);vertical(d,a,delay,'D = '+delay);stems(d,a,delay-m,h,n=>n===delay)
- return '移位后的窗从 '+(delay-m)+' 至 '+(delay+m)
- }}]}
-const gibbs={name:'③ 吉布斯现象',controls:[['L','矩形窗长度 L',21,121,2,41]],presets:[21,41,81,121].map(L=>[L+' 点',{L}]),
- compute({L}){
-  const {h,c}=kernels(.4,L,0),f=x=>resp(h,x),p=peak(f,0,c),q=peak(x=>-f(x),c,1)
-  return {L,f,p,q,metrics:[['主瓣宽度 4π / L',fmt(4/L)+'π'],['截止处 A(0.4π)',fmt(f(.4),5)],['通带上冲',fmt(100*(p[1]-1),2)+'%'],['阻带下冲深度',fmt(q[1]*100,2)+'%']],
-  guide:'比较 41 点和 121 点。上冲向跳变处靠近，峰高仍接近跳变高度的 9%。下图放大了边缘附近的振荡，保留符号方便观察下冲。',
-  steps:['窗谱 W(ω) = sin(Lω/2) / sin(ω/2)，原点处取极限 L。第一对零点为 ±2π/L。','时域相乘对应频域周期卷积。主瓣越窄，过渡区通常越窄。矩形窗的相对旁瓣仍然较高。','A(ω) = h[M] + 2 Σ h[M−k] cos(kω)，k 从 1 到 M。去掉纯延时后可见振荡的正负方向。']}},
- plots:[{title:'矩形窗频谱 · 以峰值归一',legend:[['W / L','a'],['首对零点','w','dot']],draw(d,{L}){
- const a=axes(d,-.25,.25,-.28,1.08,[-.2,-.1,0,.1,.2],[-.2,0,.5,1],'ω/π',24)
- box(d,a,-2/L,2/L);trace(d,a,x=>Math.abs(x)<1e-12?1:Math.sin(L*pi*x/2)/(L*Math.sin(pi*x/2)),-.25,.25)
- for(const x of [-2/L,2/L])d.dot(a.X(x),a.Y(0),4,C.warm)
- d.text('4π/L ≈ '+fmt(4/L)+'π',a.X(0),10,C.warm)
- return '主瓣宽度约 '+fmt(4/L)+'π'
- }},{title:'截止附近 · 有符号幅度',legend:[['A(ω)','a'],['理想','b','key dash'],['极值','w','dot']],draw(d,{p,q,f}){
- const a=axes(d,.22,.58,-.16,1.17,[.25,.3,.35,.4,.45,.5,.55],[0,.5,1],'ω/π')
- step(d,a,[[.22,1],[.4,1],[.4,0],[.58,0]]);trace(d,a,f,.22,.58)
- d.dot(a.X(p[0]),a.Y(p[1]),4,C.warm);d.dot(a.X(q[0]),a.Y(-q[1]),4,C.warm)
- return '上冲 '+fmt(p[1]-1)+'，下冲 '+fmt(q[1])
- }}]}
-const winCtl=['k','窗型',0,3,1,2,names]
-const winCompare={name:'④ 固定窗',controls:[winCtl,['L','共同窗长 L',21,121,2,81]],presets:[['21 点矩形',{L:21,k:0}],['21 点 Hamming',{L:21,k:2}],['81 点 Hamming',{L:81,k:2}]],
- compute({k,L}){
- const {w,h,m}=kernels(.4,L,k),ref=kernels(.4,L,0),[,b,s,rel,width]=windows[k]
- return {w,h,m,L,k,ref,metrics:[['主瓣宽度约',fmt(width/L)+'π'],['窗的相对旁瓣衰减',rel+' dB'],['滤波器阻带衰减估计',s+' dB'],['过渡带宽估计',fmt(b/m)+'π']],
- guide:'固定窗长，比较窗的边缘和低通频响。'+(k?'窗两端的权重降低，远离截止点的波纹总体减弱，过渡带变宽。':'两条曲线重合。切换到 Hamming，观察 0.4π 附近的下降速度。'),
- steps:['窗表取自老师第 44 页，M = (L−1) / 2 = '+m+'。','每个系数都由同一理想响应乘以对应窗值，中心处 h[M] = 0.4。','表中此窗的过渡带估计为 '+b+'π / M。两条衰减读数都来自经验表，各自描述窗谱和滤波器频响。']}},
- plots:[{title:'对称窗 · 固定长度比较',legend:[['选定窗','a'],['矩形','b','key dash']],draw(d,{m,L,w,k}){
- const a=axes(d,-m,m,-.08,1.12,[-m,-Math.floor(m/2),0,Math.floor(m/2),m],[0,.5,1],'k')
- d.path(w.map((v,i)=>[a.X(i-m),a.Y(v)]),C.a,2.3)
- d.line(a.l,a.Y(1),a.r,a.Y(1),C.b,2,.9,[6,4])
- for(let i=0;i<L;i++)d.dot(a.X(i-m),a.Y(w[i]),1.6,C.a)
- return names[k]+'窗，端点权重 '+fmt(w[0])
- }},{title:'同一截止频率 · 增益 / dB',legend:[['选定窗','a'],['矩形','b','key dash']],draw(d,{ref,h}){
- const a=axes(d,0,1,-100,6,fullTicks,[0,-20,-40,-60,-80,-100],'ω/π',23)
- vertical(d,a,.4,'0.4π')
- const y=(h,x)=>Math.max(-100,db(resp(h,x)))
- trace(d,a,x=>y(h,x));trace(d,a,x=>y(ref.h,x),0,1,C.b,[5,5])
- return '低通增益对比，图中最低显示 −100 dB'
- }}]}
-function measure(c,L,k,p,s){
- const kernel=kernels(c,L,k),mag=x=>Math.abs(resp(kernel.h,x))
- const pass=peak(x=>Math.abs(mag(x)-1),0,p,3200),stop=peak(mag,s,1,3200)
- return {...kernel,p,s,pass,stop,mag}
-}
-const taps={title:'因果系数 · 对称中心',legend:[['h[n]','a'],['中心附近','w','dot']],draw(d,{h,m,L}){
- const a=axes(d,-1,L,-.14,.56,[0,Math.floor(m/2),m,Math.ceil(1.5*m),L-1],[-.1,0,.2,.4],'n',24)
- vertical(d,a,m,'M = '+m);stems(d,a,0,h,n=>Math.abs(n-m)<=.5)
- return L+' 个样点，中心为 '+m
-}}
-const expr=['1','0.5 + 0.5 cos(πt/M)','0.54 + 0.46 cos(πt/M)','0.42 + 0.5 cos(πt/M) + 0.08 cos(2πt/M)']
-const design={name:'⑤ 选窗定长',controls:[['delta','过渡带 Δω / π',.1,.3,.01,.2],['goal','阻带最低衰减',15,75,1,40,' dB'],['adjust','相对估算长度增加',-4,6,1,0,' 点']],
- presets:[['老师主例 · 33 点',{delta:.2,goal:40,adjust:0}],['半样点 · 32 点',{delta:.2,goal:40,adjust:-1}],['50 dB 例',{delta:.16,goal:50,adjust:0}]],
- compute({delta,goal,adjust}){
- const table=windows.map(([name,b,s])=>[name,s,b/delta,2*Math.ceil(b/delta-1e-10)+1,s>=goal])
- const k=table.findIndex(row=>row[4]),[, ,bound,base]=table[k],L=base+adjust
- const D=measure(.4,L,k,.4-delta/2,.4+delta/2),A=-db(D.stop[1]),ok=A>=goal
- return {...D,table,base,goal,ok,metrics:[['所选窗 · 估计长度',names[k]+' · '+base+' 点'],['当前 L / 标称阶数 N',L+' / '+(L-1)],['中心 M',D.m],['实际阻带衰减',fmt(A,3)+' dB'],['阻带核对',ok?'达到要求':'未达到要求']],
- guide:'先筛去表中阻带衰减不足的窗，再从候选中取估计长度最短的。'+(L%2?'窗中心落在第 '+D.m+' 号样点，h['+D.m+'] = 0.4。':'中心在两个样点之间。代入 n − '+D.m+'，不会遇到分母为零。')+' 试着改变长度，检查阻带最高峰。',
- steps:['截止固定为 0.4π，两条边界分别为 '+fmt(D.p)+'π 和 '+fmt(D.s)+'π。','按表估计 M ≈ '+windows[k][1]+' / '+fmt(delta)+' = '+fmt(bound)+'。先向上取整，按奇数长度计算得 L = '+base+'。','令 t = n − M，0 ≤ n ≤ '+(L-1)+'。用 sin(0.4πt)/(πt) 乘窗值 '+expr[k]+'，t = 0 时取极限。','调整后 M = '+D.m+'，最靠近中心的系数 h['+Math.floor(D.m)+'] = '+fmt(D.h[Math.floor(D.m)],7)+'。','遍历阻带并细化最大值附近的频率。在 '+fmt(D.stop[0],6)+'π 附近，最大幅度约 '+fmt(D.stop[1],7)+'，−20 log₁₀ 取值约 '+fmt(A,3)+' dB。']}},
- plots:[taps,{title:'阻带验算 · 增益 / dB',legend:[['实际增益','a'],['上限','b','key dash'],['阻带峰值','w','dot']],draw(d,{mag,stop,p,s,goal}){
- const a=axes(d,0,1,-105,7,fullTicks,[0,-20,-40,-60,-80,-100],'ω/π',22)
- box(d,a,s,1,C.b);vertical(d,a,p,'',C.mute);vertical(d,a,s,'ωₛ = '+fmt(s)+'π')
- trace(d,a,x=>Math.max(-105,db(mag(x))),0,1,C.a,[],1600)
- d.line(a.X(s),a.Y(-goal),a.r,a.Y(-goal),C.b,2,1,[5,4])
- d.dot(a.X(stop[0]),a.Y(Math.max(-105,db(stop[1]))),4.5,C.warm)
- return '阻带峰值 '+fmt(db(stop[1]),4)+' dB，所需上限 −'+goal+' dB'
- }}]}
-function deviation(which){
- const pass=which==='pass',limit=pass?.002:.008,lo=pass?0:.58,hi=pass?.42:1
- return {title:pass?'通带 · 偏离 1 的绝对值':'阻带 · 幅度',legend:[['误差','a'],['容限','b','key dash'],['峰值','w','dot']],draw(d,data){
- const [x,y]=data[which],top=Math.max(.01,Math.ceil(110*y)/100)
- const a=axes(d,lo,hi,0,top,pass?[0,.1,.2,.3,.4]:[.6,.7,.8,.9,1],[0,limit,top].filter((v,i)=>i!==1||Math.min(limit,top-limit)/top>.13),'ω/π',25)
- box(d,a,lo,hi,C.b);d.line(a.l,a.Y(limit),a.r,a.Y(limit),C.b,2,1,[5,4])
- trace(d,a,f=>Math.abs(data.mag(f)-(pass?1:0)),lo,hi)
- d.dot(a.X(x),a.Y(y),4.2,C.warm)
- d.text('max ≈ '+fmt(y,7)+'    '+(y<=limit?'≤':'＞')+' '+limit,(a.l+a.r)/2,10,C.warm,'center',11)
- return '误差峰值 '+fmt(y,7)+'，上限 '+limit
- }}
-}
-const verify={name:'⑥ 双容差',controls:[['k','窗型',1,2,1,1,names],['L','窗长 L',38,52,1,41]],
- presets:[['Hann 40',{k:1,L:40}],['Hann 41',{k:1,L:41}],['Hamming 43',{k:2,L:43}],['Hamming 44',{k:2,L:44}],['Hamming 45',{k:2,L:45}]],
- compute({k,L}){
- const D=measure(.5,L,k,.42,.58),P=D.pass[1],S=D.stop[1],ok=P<=.002&&S<=.008
- return {...D,ok,metrics:[['中心 M',D.m],['通带误差上限 0.002',fmt(P,7)+(P<=.002?' ✓':' 超限')],['阻带幅度上限 0.008',fmt(S,7)+(S<=.008?' ✓':' 超限')],['两项核对',ok?'均达标':'需调整']],
- guide:'习题 10.17(a) 要求两项同时满足。'+(ok?'比较相邻窗长，观察哪项余量较小。':P>.002&&S<=.008?'阻带达标，通带仍超限。试试 Hamming 44 点。':'试着增加窗长，再核对峰值。'),
- steps:['ωₚ = 0.42π，ωₛ = 0.58π。取中点 ωc = 0.5π，按对称窗构造 h[n]。','在 [0, 0.42π] 内检查 ||H| − 1|，峰值出现在约 '+fmt(D.pass[0],6)+'π。','在 [0.58π, π] 内检查 |H|，峰值出现在约 '+fmt(D.stop[0],6)+'π。','两幅图均用线性幅度。计算保留加窗后的原始增益，图中的峰值为数值搜索结果。']}},
- plots:[deviation('pass'),deviation('stop')]}
-const lesson={title:'FIR 设计与窗函数法',number:15,course:'数字信号处理',topic:'WINDOW METHOD',
- source:'双语课件第 19 次课 · 第 10 章 · 表 10.2 与习题 10.17(a)　｜　频率轴按 π 归一化。采用对称窗，未作直流增益归一化。频带峰值用 3200 等分加局部细化估计。',
- scenes:[ideal,shift,gibbs,winCompare,design,verify]}
+const direct=panel('① FIR 实现','延时链与子系统',[choice('mode','连接方式',['直接','级联'])],[0,2],
+ [['读出 h[n]',{mode:0,n:2,t:0}],['拆成两节',{mode:1,n:2,t:0}],['短序列复算',{mode:1,t:2,n:3}]],
+ ({x,n,mode})=>{
+ const h=[1,1,2,2],u=fir(x,[1,1]),y=mode?fir(u,[1,0,2]):fir(x,h)
+ return {h,u,y,blocks:['1+q','1+2q²'],caption:'一级的输出是下一级的输入',eq:'(1+q)(1+2q²) = 1+q+2q²+2q³',
+ guide:'先选冲激，沿着上图看信号经过了几个延时。切换到级联后，比较下图的四个非零样点。',
+ metrics:[['延时器',mode?'1 + 2 = 3':'3'],['一级输出 u[n]',num(u[n])]],extra:[['一级 u',u]],
+ steps:['课件第 12 页。记 q = z⁻¹，图中 x₋ₖ 代表 x[n−k]。直接型按 1、1、2、2 加权四个相邻样点。','把前两项提出来，后两项正好是它们延迟两拍再乘 2。表中 u 是级联第一节在每一拍的输出。','u['+n+'] = x['+n+'] + x['+(n-1)+'] = '+num(u[n])+'，所以 y['+n+'] = u['+n+'] + 2u['+(n-2)+'] = '+num(u[n])+' + 2×('+num(at(u,n-2))+') = '+num(y[n])+'。']}
+ },(d,a)=>a.mode?sections(d,a):chain(d,a))
+const folded=panel('② 对称折叠','同色抽头配成一对',[choice('even','长度',['奇数 5','偶数 6'])],[2,4],
+ [['中心单独留',{even:0,n:4,t:2}],['中心也成对',{even:1,n:5,t:2}]],
+ ({x,n,even})=>{
+ const h=even?[1,2,3,3,2,1]:[1,2,3,2,1],L=h.length
+ const pair=seq(3,k=>x.map((_,i)=>at(x,i-k)+(k===L-1-k?0:at(x,i-(L-1-k)))))
+ const y=x.map((_,i)=>pair.reduce((a,row,j)=>a+(j+1)*row[i],0))
+ return {h,y,fold:true,guide:'图中保留展开的抽头。把同色支路的输入先加起来，再乘一次公共系数。表格列出乘法之前的三个数。',
+ metrics:[['系数组数',L+' → 3'],['延时器',L-1]],extra:pair.map((r,i)=>[['外对','内对',even?'中对':'中心'][i],r]),
+ steps:['课件第 15、17 页。索引 k 与 '+(L-1)+'−k 处的系数相等。'+(even?'中间两项是 x[n−2] 与 x[n−3]。':'中心的 x[n−2] 只算一次。'),
+ '本拍为 '+pair.map((r,i)=>(i+1)+'×('+num(r[n])+')').join(' + ')+' = '+num(y[n])+'。','折叠后保留原来的整条延时线。若 ×1 直接接线，三组只需处理 ×2 和 ×3 两个非单位增益。']}
+ },chain)
+const iir=panel('③ IIR 直接型','沿箭头读反馈',[choice('mode','结构',['直接 I','直接 II']),choice('stable','分母',['1+2q²','1+0.5q²'])],[0,2],
+ [['原例 · 第 2 拍',{t:0,n:2,stable:0,mode:0}],['共用延时链',{mode:1,stable:0,n:2,t:0}],['稳定对照',{mode:1,stable:1,n:8,t:0}]],
+ ({x,n,mode,stable})=>{
+ const gain=stable?-.5:-2,h=[1,1,1],f=fir(x,h)
+ const w=rec(x,(i,p,z)=>z+gain*p(2)),y=mode?fir(w,h):rec(f,(i,p,z)=>z+gain*p(2))
+ const u=mode?w:f,v=u.map((_,i)=>gain*at(mode?w:y,i-2))
+ return {gain,u,v,y,eq:mode?'w = x '+num(gain)+'w[n−2]    y = (1+q+q²)w':'y = (1+q+q²)x '+num(gain)+'y[n−2]',
+ guide:'切换直接 I、II，盯住同一行的反馈列和输出列。每个 q 都存一拍。II 型的两个旧值同时用于反馈和前馈，增益为 1 的路径直接连线。',
+ metrics:[['延时器',mode?'max(2, 2) = 2':'2 + 2 = 4'],['本拍反馈',num(v[n])],['极点模',stable?'√0.5 < 1':'√2 > 1']],
+ extra:[[mode?'w':'前馈',u],['反馈',v]],
+ steps:['课件第 22、30 页。分母中的正项移到等式右边，反馈增益取 '+num(gain)+'。本拍反馈取自 '+(mode?'w':'y')+'['+(n-2)+'] = '+num(at(mode?w:y,n-2))+'。',
+ mode?'先算 w[n] = '+num(x[n])+' + ('+num(v[n])+') = '+num(u[n])+'。再加前两拍的 w，得到 '+num(y[n])+'。':'前馈三项相加得 '+num(f[n])+'，与反馈 '+num(v[n])+' 相加得 '+num(y[n])+'。',
+ stable?'改编对照。极点都在单位圆内，冲激响应按两个样点一组衰减。':'原题用于比较实现。因果系统的极点为 ±j√2，冲激响应会增长，换成 II 型也一样。']}
+ },feedback)
+const branch=panel('④ 级联并联','同一传递函数的两种连接',[choice('mode','连接',['级联','并联'])],[2,4],
+ [['级间信号',{mode:0,n:4,t:2}],['两路相加',{mode:1,n:4,t:2}],['看四拍后',{mode:1,n:4,t:0}]],
+ ({x,n,mode})=>{
+ const filter=(a,b)=>rec(a,(i,p,z)=>z+b*p(2))
+ const u=mode?filter(fir(x,[2,-3]),.8).map(v=>1.125*v):filter(fir(x,[1,0,1]),.8)
+ const v=filter(fir(mode?x:u,[2,-3]),-.8).map(z=>mode?-.125*z:z)
+ const y=mode?u.map((z,i)=>z+v[i]):v
+ return {u,v,y,parallel:mode,blocks:mode?['(9/8) A','(−1/8) B']:['H₁','H₂'],caption:mode?'同一输入送两路，输出相加':'先过 H₁，再把 u 送给 H₂',eq:'H = (1+q²)(2−3q) / (1−0.64q⁴)',
+ guide:'保持输入和样点不变，分别读出两种接法的中间量。最后用 y[n−4] 检查输出。',
+ metrics:mode?[['上支路',num(u[n])],['下支路',num(v[n])]]:[['级间 u[n]',num(u[n])]],extra:mode?[['上路',u],['下路',v]]:[['级间 u',u]],
+ steps:['课件第 37 页。利用平方差把分母拆成 (1−0.8q²)(1+0.8q²)。',
+ mode?'同题改写。令 A = (2−3q)/(1−0.8q²)，B = (2−3q)/(1+0.8q²)。通分时 (9/8)(1+0.8q²) − (1/8)(1−0.8q²) 恰为 1+q²。':'H₁ = (1+q²)/(1−0.8q²)，H₂ = (2−3q)/(1+0.8q²)。第一级反馈为 +0.8，第二级为 −0.8。',
+ mode?'相加得 '+num(u[n])+' + ('+num(v[n])+') = '+num(y[n])+'。':'y[n] = 2u[n]−3u[n−1]−0.8y[n−2] = '+num(y[n])+'。',
+ '独立验算。2x[n]−3x[n−1]+2x[n−2]−3x[n−3] = '+num(fir(x,[2,-3,2,-3])[n])+'，再加 0.64y[n−4] = '+num(.64*at(y,n-4))+'。表中小数保留至多五位。']}
+ },sections)
+const transpose=panel('⑤ 转置','同一输出，寄存器存什么',[choice('trans','流图',['原结构','转置后'])],[2,2],
+ [['输入延时',{trans:0,n:2,t:2}],['部分和延时',{trans:1,n:2,t:2}],['核对冲激',{trans:1,n:1,t:0}]],
+ ({x,n,trans})=>{
+ const h=[1,2,3],parts=[]
+ for(const k of [2,1,0])parts.push(x.map((z,i)=>h[k]*z+at(parts[1-k]||[],i-1)))
+ const y=trans?parts[2]:fir(x,h),a=x.map((_,i)=>at(trans?parts[0]:x,i-1)),b=x.map((_,i)=>at(trans?parts[1]:x,i-(trans?1:2)))
+ return {h,y,parts,trans,guide:'转置时反转所有箭头，交换输入和输出，分支点与加法点互换。图已重新排成从左向右读。看两个 q 在本拍开始时吐出什么。',
+ metrics:[['左 q 输出',num(a[n])],['右 q 输出',num(b[n])]],extra:[['左 q',a],['右 q',b]],
+ steps:['自选例 H = 1+2q+3q²。转置保留每条支路上的增益和延时，零状态下每条输入输出路径的乘积不变。',
+ trans?'左端算 3x[n]，中间算 2x[n]+3x[n−1]。下排数值送入延时器，下一拍才出现在它的右侧。':'上排依次是 x[n]、x[n−1]、x[n−2]，分别乘 1、2、3，再相加。',
+ trans?'右侧延时器吐出上一拍的部分和 '+num(b[n])+'，再加当前输入 '+num(x[n])+'，得 '+num(y[n])+'。':'代入得 '+num(x[n])+' + 2×('+num(a[n])+') + 3×('+num(b[n])+') = '+num(y[n])+'。',
+ '等价性假设精确线性运算。课件第 54 页取整的例子里，3.2 与 3.4 各自取整再加得 6，先相加再取整得 7。']}
+ },chain)
+const average=panel('⑥ 递归 FIR','带反馈的滑动平均',[['M','窗口长度 M',1,8,1,4],choice('bias','初值 y[−1]',['0','0.25'])],[0,4],
+ [['冲激刚离窗',{M:4,t:0,n:4,bias:0}],['只留一拍',{M:1,t:2,n:3,bias:0}],['观察初值',{M:4,t:0,n:4,bias:1}]],
+ ({x,n,M,bias})=>{
+ const u=x.map((z,i)=>(z-at(x,i-M))/M),mean=fir(x,Array(M).fill(1/M))
+ const y=rec(u,(i,p,z)=>z+(i?p(1):bias/4)),v=y.map((_,i)=>i?y[i-1]:bias/4)
+ return {mode:2,y,u,v,eq:'y[n] = y[n−1] + (x[n]−x[n−'+M+'])/'+M,
+ guide:'把样点拖到 n = M，观察冲激离开窗口时的减法。再改变初值，比较递归输出和直接求平均的结果。',
+ metrics:[['离窗 x[n−M]',num(at(x,n-M))],['直接平均',num(mean[n])],['两者之差',num(y[n]-mean[n])]],
+ extra:[['增量',u],['直接',mean]],
+ steps:['课件第 56～58 页。对相邻两个窗口作差，公共样点相消，只剩新进和移出的两个值。',
+ '本拍增量为 ('+num(x[n])+' − ('+num(at(x,n-M))+')) / '+M+' = '+num(u[n])+'。加上上一拍的 '+num(v[n])+' 得 '+num(y[n])+'。',
+ '零状态下 (1−qᴹ)/(M(1−q)) 可约成从 q⁰ 到 qᴹ⁻¹ 的和再除以 M，冲激响应只有 M 项。'+(bias?'这里额外设了初值 0.25，单位反馈让偏差保留。':'初值为零，表格的最后两列相等。')]}
+ },feedback)
+const lesson={title:'框图实现与转置结构',course:'数字信号处理',number:15,topic:'FILTER STRUCTURES',source:'依据老师第 22 次课 · 第 8 章。q = z⁻¹ 表示延时一拍。默认零初值，负下标输入为零。短序列从 n = 0 起取 2、−1、3、0、−2、1，之后补零。',scenes:[direct,folded,iir,branch,transpose,average]}
 
 
 function addNode(parent, tag, cls, label) {
@@ -399,12 +457,17 @@ function paint(){
  $('guide').textContent=data.guide
  $('steps').replaceChildren()
  for(const item of data.steps)addNode($('steps'),'li','',item)
- $('tablewrap').hidden=!data.table
+ $('tablewrap').hidden=!data.grid
  $('rows').replaceChildren()
- if(data.table)data.table.forEach(([title,atten,m,L,allowed],i)=>{
-   const tr=addNode($('rows'),'tr',i===data.k?'selected':allowed?'':'dim')
-   for(const text of [title,atten,fmt(m,3),allowed?L:'不选'])addNode(tr,'td','',text)
- })
+ $('heads').replaceChildren()
+ if(data.grid){
+  const head=addNode($('heads'),'tr')
+  data.grid.labels.forEach((title,i)=>addNode(head,'th',data.activeCol===i?'now':'',title))
+  data.grid.rows.forEach((cells,j)=>{
+   const tr=addNode($('rows'),'tr',data.grid.select.includes(j)?'selected':'')
+   cells.forEach((text,i)=>addNode(tr,'td',data.activeCol===i?'now':'',text))
+  })
+ }
 }
 function apply(values){
  for(const [key,entry] of fields){
@@ -425,6 +488,7 @@ function reset(){apply(Object.fromEntries(active.controls.map(([key,,,,,initial]
 function openScene(index){
  if(active)saved.set(active,{...parameters})
  active=lesson.scenes[index]
+ $('charts').className='box graphs'
  parameters={};fields=new Map()
  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
  for(const id of ['charts','fields','choices'])$(id).replaceChildren()

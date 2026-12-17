@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>第 11 课伴读 · 逆 z 变换与系统分析</title>
+<title>第 11 课伴读 · 线性相位与简单滤波器</title>
 <style>
   :root{
     --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
@@ -40,8 +40,9 @@
   section{margin:2.7em 0 0}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; box-shadow:var(--shadow); margin:.9em 0}
   canvas{display:block; width:100%; border-radius:8px; background:transparent; touch-action:pan-y}
-  #cv-pf-plane,#cv-pv-plane{touch-action:none}
+  #cv-zr{touch-action:none; cursor:crosshair}
   .cv-wrap{margin:.35em 0 0}
+  .cv-narrow{max-width:620px; margin-left:auto; margin-right:auto}
   .duo{display:grid; grid-template-columns:1.15fr .85fr; gap:.9em; align-items:start}
   .duo.even{grid-template-columns:1fr 1fr}
   .duo > div{min-width:0}
@@ -51,10 +52,8 @@
   .legend i.acc{color:var(--accent)}
   .legend i.acc2{color:var(--accent2)}
   .legend i.dash{color:var(--muted); border-top-style:dashed}
-  .legend i.solid{color:var(--accent2); border-top-width:2.5px}
-  .legend i.dot{width:.66em; height:.66em; border:0; border-radius:50%; background:var(--accent); align-self:center}
-  .legend i.ring{width:.7em; height:.7em; border:2px solid var(--accent2); border-radius:50%; background:transparent; align-self:center}
-  .legend i.cross{width:.66em; height:.66em; border:0; background:transparent; align-self:center; color:var(--warn); position:relative}
+  .legend i.o{width:.7em; height:.7em; border:2px solid var(--accent); border-radius:50%; background:transparent; align-self:center}
+  .legend i.x{width:auto; border:0; background:none; color:var(--warn); font-style:normal; font-weight:700; line-height:1}
   .cap{font-size:.95rem; color:var(--muted); margin:.35em 0 .2em; line-height:1.65}
   .ctrl{display:flex; flex-direction:column; gap:.12em; margin:.7em 0}
   .ctrl-head{display:flex; align-items:baseline; justify-content:space-between; gap:.6em; font-size:.96rem; flex-wrap:wrap}
@@ -81,22 +80,16 @@
   table{width:100%; border-collapse:collapse; font-size:.95rem; margin:.5em 0 .2em}
   th,td{padding:.34em .4em; text-align:center; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
   th{color:var(--muted); font-weight:600; font-size:.95rem}
-  th:first-child,td:first-child{white-space:nowrap}
   td.l,th.l{text-align:left}
-  .a-row.on td{background:var(--chip); color:var(--accent); font-weight:600}
   .tbl-scroll{overflow-x:auto}
   .calc{margin:.55em 0; padding:.6em .85em; background:var(--chip); border-radius:8px; font-size:.95rem; line-height:1.85; font-variant-numeric:tabular-nums; word-break:break-word}
   .calc .lbl{color:var(--muted)}
   .calc b{color:var(--accent); font-weight:600}
   .calc div{margin:.12em 0}
-  .tagline{display:flex; flex-wrap:wrap; gap:.35em; margin:.45em 0 .1em}
-  .tag{display:inline-block; font-size:.95rem; line-height:1.6; padding:0 .55em; border:1px solid var(--line); border-radius:999px; color:var(--muted)}
-  .tag.in{color:var(--ok); border-color:var(--ok)}
-  .tag.out{color:var(--warn); border-color:var(--warn)}
   .wrong{margin:.5em 0 0; padding:.5em .7em; background:var(--chip); border-radius:6px; font-size:.95rem; line-height:1.7}
+  .wrong .lbl{color:var(--muted)}
   .wrong .bad{color:var(--warn); text-decoration:line-through}
   .wrong .good{color:var(--ok); font-weight:600}
-  .wrong .lbl{color:var(--muted)}
   .detail{margin-top:.75em; padding:.7em .9em; border-left:3px solid var(--accent); background:var(--chip); border-radius:0 8px 8px 0; font-size:.96rem; line-height:1.75}
   .detail strong{display:block; margin-bottom:.2em}
   .detail p{margin:.35em 0}
@@ -109,12 +102,7 @@
   .chk.done{border-color:var(--ok)}
   .chk.done .ct{color:var(--ok)}
   .prog{font-variant-numeric:tabular-nums; font-weight:600}
-  .tri-row{border:1px solid var(--line); border-radius:8px; padding:.6em .75em .45em; margin:.65em 0}
-  .tri-row.on{border-color:var(--accent); background:var(--chip)}
-  .tri-head{display:flex; align-items:center; gap:.5em; flex-wrap:wrap; font-size:.96rem}
-  .tri-head .mono{font-weight:600}
-  .tri-head .k{color:var(--muted)}
-  .ld-pre{margin:.5em 0 .2em; padding:.6em .8em; background:var(--chip); border-radius:8px; font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.9rem; line-height:1.55; overflow-x:auto; white-space:pre}
+  .k{color:var(--muted)}
   footer{margin:3.2em 0 0; padding-top:1.1em; border-top:1px solid var(--line); font-size:.95rem; color:var(--muted); line-height:1.8}
   .print-only{display:none}
   @media (max-width:620px){
@@ -124,7 +112,6 @@
     th,td{padding:.3em .25em}
     .readout{gap:.3em 1em}
     .mono,.formula{white-space:normal; overflow-wrap:anywhere}
-    .ld-pre{font-size:.78rem}
     th:first-child,td:first-child{white-space:normal}
   }
   @media print{
@@ -140,14 +127,10 @@
     section{break-before:page}
     .print-only{display:block; font-size:.95rem; color:#333; margin:.6em 0}
     footer{break-before:avoid}
-    .cv-wrap,table,.calc,.detail,.wrong,.note,.trap,.chk,.tri-row,.ld-pre{break-inside:avoid}
-    .presets,.ctrl,.chk input{display:none}
-    .tag{border-color:#666; color:#333}
-    .tag.in,.tag.out{color:#333}
-    .tri-row{background:none}
+    .cv-wrap,table,.calc,.detail,.wrong,.note,.trap,.chk{break-inside:avoid}
+    .presets,.ctrl,.chk input,.prog{display:none}
     .formula,.mono{white-space:normal; overflow-wrap:anywhere}
-    .formula,.tbl-scroll,.ld-pre{overflow:visible}
-    .ld-pre{font-size:8.4pt}
+    .formula,.tbl-scroll{overflow:visible}
   }
 </style>
 <meta name="generator" content="study-visualizer">
@@ -270,337 +253,237 @@ h3{font-size:17px}
 
 <header>
   <p class="eyebrow">数字信号处理 · 第 11 课伴读</p>
-  <h1>逆 z 变换与系统分析 · 拖一拖极点与收敛域</h1>
-  <p class="sub">对应课件：第 11 课 · 逆 z 变换与系统分析（节点 dsp.inverse-zt）</p>
+  <h1>线性相位与简单滤波器 · 切四类、拖零点、看零极点</h1>
+  <p class="sub">对应课件：第 11 课 · 线性相位与简单滤波器（节点 dsp.linear-phase）</p>
   <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
-  <p>这一页把第 11 课的三个对象放在同一张屏幕上：<b>部分分式</b>、<b>收敛域</b>、<b>极点位置</b>。每一块都能拖、能点、能对照——拖极点看系数怎么变，切收敛域看每一项的方向怎么翻，拖长除的步数看商与样点怎么对上。数字与课件同源：极点 <span class="mono">0.5</span> 与 <span class="mono">−2</span> 的 <span class="mono">H(z)</span>、共轭极点 <span class="mono">0.9e<sup>±j60°</sup></span>、差分方程 <span class="mono">y[n] − 0.6y[n−1] + 0.08y[n−2] = 2x[n] − x[n−1]</span>、长除商的 <span class="mono">1 / 1.6 / −0.52 / 0.4</span> 全部从课件里来。</p>
-  <p>建议顺序：先在 ① 里把极点拖出单位圆，看 <span class="mono">B<sub>k</sub></span> 与「先除以 z」那一步的系数；再切 ② 的三段收敛域，盯住每一项从 <span class="mono">a<sup>n</sup>μ[n]</span> 翻成 <span class="mono">−a<sup>n</sup>μ[−n−1]</span>；然后到 ③ 看同一个 <span class="mono">H(z)</span> 为什么给出三条 <span class="mono">h[n]</span>；④ 用「下一步」把长除的商与样点对齐；⑤ 拖极点过 1 看临界；最后用 ⑥ 的差分方程与自查清单收口。</p>
+  <p>这一页把第 11 课的四个对象放在同一张屏幕上：<b>四类线性相位</b>、<b>零点四元组</b>、<b>简单滤波器的零极点</b>、<b>逆滤波器</b>。记号跟课件一致：<b>阶数 N、长度 N+1</b>，对称中心 <span class="mono">α = N/2</span>（长度偶数时落在两个样点之间，是个半整数）。</p>
+  <p>数字与课件同源：四类的示例 h[n] 用 <span class="mono">{1,2,3,2,1}</span>、<span class="mono">{1,2,2,1}</span>、<span class="mono">{1,2,0,−2,−1}</span>、<span class="mono">{1,2,−2,−1}</span>；判类型用的 <span class="mono">{1,9,9,1}</span>、<span class="mono">{1,−2,3,−2,1}</span>、<span class="mono">{1,3,0,−3,−1}</span>、<span class="mono">{1,9,−9,−1}</span> 也来自课件的练习；逆滤波器的 <span class="mono">H<sub>1</sub>(z) = (z+0.2)(z−0.6) / [(z−0.3)(z+0.5)]</span> 就是课件里那个算例。</p>
+  <p>建议顺序：先在 ① 里把四类点一遍，盯住 θ 是直线、τ<sub>g</sub> 是常数；再到 ② 自己先判一个 h[n]，判完点开对照；③ 拖零点看四元组怎么退化；④ 拖 L、α、r、ω<sub>0</sub> 看幅频怎么动；⑤ 把零点拖出单位圆，看「因果且稳定」那条路怎么断；最后用 ⑥ 的三步清单收口。</p>
   <p class="cap">本页只做可视化与自查，<b>不出题</b>；题目、答案与判分在阅读端。页面里的图全部由 canvas 在本地画，不加载任何外部文件。</p>
   <p class="print-only">打印版：每一节从新页开始；按钮、滑块与勾选框在打印时隐藏，图上的读数、公式与表格照常保留。</p>
-  <noscript><p class="cap">这一页的图与交互靠脚本在本地绘制；脚本被关掉时，下面的公式、表格与文字说明照常可读。</p></noscript>
+  <noscript><p class="cap">这一页的图与交互靠脚本在本地绘制；脚本被关掉时，下面的文字、表格与读数照常可读，只是图不会更新。</p></noscript>
 </header>
 
-<section id="s-pf">
-  <h2>① 部分分式：先把 H(z) 除以 z，再乘回来</h2>
-  <p>查表要的形状是 <span class="mono">A / (1 − pz<sup>−1</sup>)</span>，它等于 <span class="mono">Az / (z − p)</span>，分子上带着一个 <span class="mono">z</span>。若直接按分母的因式 <span class="mono">(z − p<sub>k</sub>)</span> 把 <span class="mono">H(z)</span> 拆成 <span class="mono">B<sub>k</sub> / (z − p<sub>k</sub>)</span>，拿到的是 <span class="mono">(B<sub>k</sub>/z) · z/(z − p<sub>k</sub>)</span>：这一项带着一个 <span class="mono">z<sup>−1</sup></span>（相当于挪后一拍），系数也不是表里那个。统一的正确做法只多一步——先把 <span class="mono">H(z)</span> 除以 <span class="mono">z</span>：</p>
-  <div class="formula">H(z)/z = (b<sub>0</sub>z + b<sub>1</sub>) / [(z − p<sub>1</sub>)(z − p<sub>2</sub>)] = B<sub>1</sub>/(z − p<sub>1</sub>) + B<sub>2</sub>/(z − p<sub>2</sub>)，　B<sub>k</sub> = (z − p<sub>k</sub>)·H(z)/z |<sub>z = p<sub>k</sub></sub></div>
-  <div class="formula">两边乘回 z：H(z) = Σ<sub>k</sub> B<sub>k</sub>z/(z − p<sub>k</sub>) = Σ<sub>k</sub> A<sub>k</sub>/(1 − p<sub>k</sub>z<sup>−1</sup>)，　A<sub>k</sub> = B<sub>k</sub></div>
-  <p>下面这个 <span class="mono">H(z)</span> 可以换形态、换分子、拖极点：两个一阶实极点时逐项用遮盖法求系数；一对共轭复极点时只算一个，另一个取共轭。两个形态的默认值就是课件里那两条——<span class="mono">z / [(z − 0.5)(z + 2)]</span> 与 <span class="mono">1/(1 − 0.9z<sup>−1</sup> + 0.81z<sup>−2</sup>)</span>。</p>
-  <div class="card">
-    <div class="presets">
-      <button type="button" class="preset pf-form" data-f="real" aria-pressed="true">两个一阶实极点</button>
-      <button type="button" class="preset pf-form" data-f="pair" aria-pressed="false">一对共轭复极点</button>
-    </div>
-    <div class="presets">
-      <span class="cap" style="margin:0 .2em 0 0">分子：</span>
-      <button type="button" class="preset pf-num" data-num="zinv" aria-pressed="true">z<sup>−1</sup></button>
-      <button type="button" class="preset pf-num" data-num="one" aria-pressed="false">1</button>
-      <button type="button" class="preset pf-num" data-num="onepl" aria-pressed="false">1 + z<sup>−1</sup></button>
-      <button type="button" class="preset pf-num" data-num="twopl" aria-pressed="false">2 + 1.5z<sup>−1</sup></button>
-    </div>
-    <div class="ctrl" id="pf-ctrl-p1">
-      <div class="ctrl-head"><label for="in-pf-p1">极点 p₁（拖滑块，或直接在图上拖叉）</label><span id="pf-p1v">p₁ = 0.50</span></div>
-      <input id="in-pf-p1" type="range" min="-2.5" max="2.5" step="0.05" value="0.5">
-    </div>
-    <div class="ctrl" id="pf-ctrl-p2">
-      <div class="ctrl-head"><label for="in-pf-p2">极点 p₂</label><span id="pf-p2v">p₂ = −2.00</span></div>
-      <input id="in-pf-p2" type="range" min="-2.5" max="2.5" step="0.05" value="-2">
-    </div>
-    <div class="ctrl" id="pf-ctrl-rho" hidden>
-      <div class="ctrl-head"><label for="in-pf-rho">极点半径 ρ</label><span id="pf-rhov">ρ = 0.90</span></div>
-      <input id="in-pf-rho" type="range" min="0.2" max="1.6" step="0.01" value="0.9">
-    </div>
-    <div class="ctrl" id="pf-ctrl-theta" hidden>
-      <div class="ctrl-head"><label for="in-pf-theta">极点辐角 θ</label><span id="pf-thetav">θ = 60°</span></div>
-      <input id="in-pf-theta" type="range" min="0" max="180" step="1" value="60">
-    </div>
-    <div class="cv-wrap"><canvas id="cv-pf-plane" role="img" aria-label="z 平面：当前极点的位置，每个极点模画一个圆，虚线单位圆也在；右下角用小圆圈标出极点模切出的几段收敛域"></canvas></div>
-    <p class="cap" id="pf-cap">…</p>
-    <div class="readout">
-      <div><span class="k">形态</span><span class="v" id="pf-kind">…</span></div>
-      <div><span class="k">极点</span><span class="v" id="pf-poles">…</span></div>
-    </div>
-    <div class="calc" id="pf-hz">…</div>
-    <div class="calc" id="pf-deg">…</div>
-    <div class="calc" id="pf-div">…</div>
-    <div class="calc" id="pf-b">…</div>
-    <div class="calc" id="pf-a">…</div>
-    <div class="calc" id="pf-check">…</div>
-    <div class="detail" id="pf-pairblock" hidden>
-      <strong>共轭两项合成一个实的衰减振荡</strong>
-      <p id="pf-pair-b">…</p>
-      <p id="pf-pair-phi">…</p>
-      <p id="pf-pair-cos">…</p>
-      <p id="pf-pair-h0">…</p>
-    </div>
-    <p class="wrong" id="pf-wrong">…</p>
+<section id="s-four">
+  <h2>① 四类线性相位：θ 是直线，τ<sub>g</sub> 是常数</h2>
+  <p>线性相位指 <span class="mono">θ(ω) = −αω + β</span>，相位对 ω 的导数是常数，群延迟 <span class="mono">τ<sub>g</sub> = −dθ/dω = α</span> 就是常数。四档对应「偶对称 / 奇对称 × 长度奇 / 偶」，每个 h[n] 都取自课件。切换后三张图同时变：<b>h[n] 茎叶图</b>（紫色虚线是对称轴 <span class="mono">α = N/2</span>）、<b>|H(e<sup>jω</sup>)|</b>、<b>θ(ω) 与 τ<sub>g</sub>(ω)</b>。</p>
+  <div class="presets">
+    <button type="button" class="preset lp-type" data-t="1" aria-pressed="true">第一类 · 偶对称 · N 偶</button>
+    <button type="button" class="preset lp-type" data-t="2" aria-pressed="false">第二类 · 偶对称 · N 奇</button>
+    <button type="button" class="preset lp-type" data-t="3" aria-pressed="false">第三类 · 奇对称 · N 偶</button>
+    <button type="button" class="preset lp-type" data-t="4" aria-pressed="false">第四类 · 奇对称 · N 奇</button>
   </div>
-  <div class="trap"><strong>省掉「除以 z」会少什么</strong>直接对 <span class="mono">H(z)</span> 按 <span class="mono">(z − p<sub>k</sub>)</span> 拆，拿到的数是 <span class="mono">p<sub>k</sub> · B<sub>k</sub></span>——差一个 <span class="mono">p<sub>k</sub></span> 因子。课件里那个例子：正确的 <span class="mono">B<sub>1</sub> = 0.4</span>，省掉这一步得 <span class="mono">0.5 × 0.4 = 0.2</span>，系数少了一半。上面那个「省掉会写成」的读数会跟着极点实时算给你看。</div>
+  <div class="presets">
+    <span class="cap" style="margin:0 .2em 0 0">对照：</span>
+    <button type="button" class="preset" id="lp-break" aria-pressed="false">打乱对称（看相位弯、τ<sub>g</sub> 变）</button>
+  </div>
+  <div class="legend">
+    <span><i class="acc"></i>|H| 与 τ<sub>g</sub> 的当前曲线</span>
+    <span><i class="acc2"></i>θ(ω) 的当前曲线</span>
+    <span><i class="dash"></i>参考直线 −αω+β、常数 α</span>
+    <span><i class="o"></i>单位圆上的零点（z = ±1 是固有零点）</span>
+  </div>
+  <div class="cv-wrap"><canvas id="cv-lp-h" role="img" aria-label="h[n] 茎叶图：琥珀色茎叶，紫色虚线是对称轴 α 等于 N 除 2，紫色细线把对称位置的两个样点连起来"></canvas></div>
+  <p class="cap" id="lp-hcap">…</p>
+  <div class="cv-wrap"><canvas id="cv-lp-freq" role="img" aria-label="三张上下叠放的图：幅度响应、相位响应与群延迟，横轴都是 ω 从 0 到 π；幅度图里空心圈标出单位圆上的零点，z 等于正负 1 的是固有零点"></canvas></div>
+  <p class="cap">从上到下：幅度 <span class="mono">|H(e<sup>jω</sup>)|</span>、相位 θ(ω) 与参考直线 <span class="mono">−αω+β</span>、群延迟 τ<sub>g</sub>(ω) 与常数线 α。横轴都是 ω（0 到 π），空心圈标出单位圆上的零点（z = ±1 的固有零点含在内）。</p>
+  <div class="readout">
+    <div><span class="k">类型</span><span class="v" id="lp-kind">…</span></div>
+    <div><span class="k">阶数 N</span><span class="v" id="lp-n">…</span></div>
+    <div><span class="k">长度 N+1</span><span class="v" id="lp-len">…</span></div>
+    <div><span class="k">对称中心 α</span><span class="v" id="lp-alpha">…</span></div>
+    <div><span class="k">群延迟 τ<sub>g</sub></span><span class="v" id="lp-gd">…</span></div>
+    <div><span class="k">相位常数 β</span><span class="v" id="lp-beta">…</span></div>
+    <div><span class="k">固有零点</span><span class="v" id="lp-zeros">…</span></div>
+    <div><span class="k">与直线最大偏差</span><span class="v" id="lp-dev">…</span></div>
+  </div>
+  <div class="note"><b>动手试：</b>① 四类依次点过去，看 z=±1 的空心圈出现、消失（第三类两端都有）；② 点「打乱对称」，θ 离开直线、τ<sub>g</sub> 不再平——这就是相位失真，两个频率的分量不再挪同一个量。</div>
 </section>
 
-<section id="s-roc">
-  <h2>② 收敛域决定每一项的方向：圆外取因果，圆内取反因果</h2>
-  <p>拆分完，每一项都是 <span class="mono">A/(1 − pz<sup>−1</sup>)</span>，剩下的事只有一件：按收敛域决定这一项取因果还是反因果。判法一句话：<b>收敛域在极点圆之外，这一项取因果；在极点圆之内，这一项取反因果。</b>同一道题里两项可以取相反方向，这正是圆环收敛域给出的双边序列。下面这组部分分式直接取自 ① 当前拖出来的 <span class="mono">H(z)</span>——换一个极点、换一个分子，这里的项与右侧的序列图跟着换。</p>
-  <div class="formula">A/(1 − pz<sup>−1</sup>)：|z| &gt; |p|（圆外，含 ∞）→ A p<sup>n</sup>μ[n]；　|z| &lt; |p|（圆内，含 0）→ −A p<sup>n</sup>μ[−n−1]</div>
-  <div class="card">
-    <div class="presets" id="roc-segs">
-      <button type="button" class="preset roc-seg" id="roc-seg0" aria-pressed="true">…</button>
-      <button type="button" class="preset roc-seg" id="roc-seg1" aria-pressed="false">…</button>
-      <button type="button" class="preset roc-seg" id="roc-seg2" aria-pressed="false" hidden>…</button>
-    </div>
-    <div class="legend">
-      <span><i class="solid"></i>收敛域边界（圆上就是极点）</span>
-      <span><i class="dash"></i>单位圆 |z| = 1</span>
-      <span><i class="acc"></i>n ≥ 0 的样点</span>
-      <span><i class="acc2"></i>n &lt; 0 的样点</span>
-    </div>
-    <div class="duo">
-      <div>
-        <div class="cv-wrap"><canvas id="cv-roc-plane" role="img" aria-label="z 平面：紫色区域是当前收敛域，紫色粗圈是它的边界，两个叉是极点，浅灰虚线是单位圆"></canvas></div>
-        <p class="cap">紫色是当前收敛域。边界一定过极点；极点本身不在收敛域里。</p>
-      </div>
-      <div>
-        <div class="cv-wrap"><canvas id="cv-roc-seq" role="img" aria-label="当前收敛域对应的序列样点：琥珀色是 n 大于等于 0 的部分，紫色是 n 小于 0 的部分"></canvas></div>
-        <p class="cap" id="roc-cap">…</p>
-      </div>
-    </div>
-    <div class="readout">
-      <div><span class="k">收敛域</span><span class="v" id="roc-roc">…</span></div>
-      <div><span class="k">因果</span><span class="v" id="roc-causal">…</span></div>
-      <div><span class="k">稳定</span><span class="v" id="roc-stable">…</span></div>
-    </div>
-    <div class="tagline">
-      <span class="tag" id="roc-tag-inf">∞</span>
-      <span class="tag" id="roc-tag-unit">单位圆</span>
-    </div>
-    <div class="tbl-scroll">
-      <table>
-        <thead><tr><th class="l">项</th><th>极点</th><th class="l">ROC 与极点圆</th><th class="l">方向</th><th class="l">这一项 =</th></tr></thead>
-        <tbody id="roc-terms"></tbody>
-      </table>
-    </div>
-    <div class="calc"><span class="lbl">逐项相加：</span><span id="roc-seq">…</span></div>
-    <div class="calc" id="roc-rule">…</div>
+<section id="s-judge">
+  <h2>② 由 h[n] 判类型：先对称、后长度、再看 z=±1</h2>
+  <p>五个 h[n] 预设，前面四个直接取自课件的练习。先自己判一遍：<b>逐项比 h[n] 与 h[N−n] 定对称方式</b>，再数长度奇偶；判完点下面四类之一对照。判错只给一句提示，可以接着试。</p>
+  <div class="presets">
+    <button type="button" class="preset jd-case" data-i="0" aria-pressed="true">① {1, 9, 9, 1}</button>
+    <button type="button" class="preset jd-case" data-i="1" aria-pressed="false">② {1, −2, 3, −2, 1}</button>
+    <button type="button" class="preset jd-case" data-i="2" aria-pressed="false">③ {1, 3, 0, −3, −1}</button>
+    <button type="button" class="preset jd-case" data-i="3" aria-pressed="false">④ {1, 9, −9, −1}</button>
+    <button type="button" class="preset jd-case" data-i="4" aria-pressed="false">⑤ {1, 4, 4, 4, 1}</button>
   </div>
-  <div class="note">两个问题分开看：<b>因果</b>只看收敛域是不是「最外层极点之外的圆外」（含 <span class="mono">∞</span>）；<b>稳定</b>只看单位圆落没落在收敛域里。圆环收敛域给的是双边序列，但它恰好在单位圆以内或以外时并不稳定——双边与稳定是两个问题。</div>
+  <div class="cv-wrap"><canvas id="cv-jd-h" role="img" aria-label="当前 h[n] 的茎叶图，紫色虚线与细线标出对称中心与对称的两个样点"></canvas></div>
+  <p class="cap" id="jd-cap">…</p>
+  <div class="presets">
+    <span class="cap" style="margin:0 .2em 0 0">你的判定：</span>
+    <button type="button" class="preset jd-ans" data-t="1">第一类</button>
+    <button type="button" class="preset jd-ans" data-t="2">第二类</button>
+    <button type="button" class="preset jd-ans" data-t="3">第三类</button>
+    <button type="button" class="preset jd-ans" data-t="4">第四类</button>
+  </div>
+  <div class="detail" id="jd-verdict" hidden><strong>…</strong></div>
+  <p class="wrong" id="jd-hint" hidden>…</p>
+  <div class="note"><b>动手试：</b>先把五个预设各判一次，再回头只看首尾两个数 <span class="mono">h[0]</span> 与 <span class="mono">h[N]</span> 能不能定出类型；你会发现对称要逐项核，长度决定的是「半整数中心」还是「整数中心」。</div>
 </section>
 
-<section id="s-tri">
-  <h2>③ 同一个 H(z)：因果的一条与稳定的一条</h2>
-  <p>课件 §一个系统函数几条序列 里的例子：</p>
-  <div class="formula">H(z) = 1/(1 − 0.5z<sup>−1</sup>) + 1/(1 + 2z<sup>−1</sup>) = (2 + 1.5z<sup>−1</sup>)/(1 + 1.5z<sup>−1</sup> − z<sup>−2</sup>)</div>
-  <p>极点在 <span class="mono">z = 0.5</span> 与 <span class="mono">z = −2</span>。两个模值把 z 平面切成三段收敛域，对应三个系统；三个系统共用同一张差分方程——差分方程与零极点都不随收敛域变，变的只有 <span class="mono">h[n]</span> 与它决定的性质：</p>
-  <div class="formula">y[n] + 1.5y[n−1] − y[n−2] = 2x[n] + 1.5x[n−1]</div>
-  <div class="card">
-    <div class="presets">
-      <button type="button" class="preset tri-roc" data-k="0" aria-pressed="true">|z| &gt; 2（含 ∞）</button>
-      <button type="button" class="preset tri-roc" data-k="1" aria-pressed="false">0.5 &lt; |z| &lt; 2（圆环）</button>
-      <button type="button" class="preset tri-roc" data-k="2" aria-pressed="false">|z| &lt; 0.5（含 0）</button>
-    </div>
-    <p class="cap">三行同时显示，点按钮只把选中的一行挑亮——三行的 <span class="mono">h[n]</span> 属于同一个 <span class="mono">H(z)</span>，挑哪一行就是挑哪个系统。</p>
-
-    <div class="tri-row on" id="tri-row-0">
-      <div class="tri-head"><span class="k">收敛域</span><span class="mono">|z| &gt; 2（含 ∞）</span><span class="tag in">因果</span><span class="tag out">不稳定</span></div>
-      <div class="cv-wrap"><canvas id="cv-tri-0" role="img" aria-label="收敛域在单位圆外时 h[n] 的样点：只在 n 大于等于 0 一侧有样点，随 n 增大发散"></canvas></div>
-      <div class="calc" id="tri-h-0">h[n] = [(0.5)<sup>n</sup> + (−2)<sup>n</sup>]μ[n]</div>
-      <p class="cap" id="tri-why-0">支撑全在 <span class="mono">n ≥ 0</span>，系统因果；<span class="mono">(−2)<sup>n</sup></span> 随 <span class="mono">n</span> 增长，绝对和发散，系统不稳定。</p>
-    </div>
-
-    <div class="tri-row" id="tri-row-1">
-      <div class="tri-head"><span class="k">收敛域</span><span class="mono">0.5 &lt; |z| &lt; 2（含单位圆）</span><span class="tag out">非因果</span><span class="tag in">稳定</span></div>
-      <div class="cv-wrap"><canvas id="cv-tri-1" role="img" aria-label="圆环收敛域对应的 h[n]：n 大于等于 0 与 n 小于 0 两侧都有样点，两侧都衰减"></canvas></div>
-      <div class="calc" id="tri-h-1">h[n] = (0.5)<sup>n</sup>μ[n] − (−2)<sup>n</sup>μ[−n−1]</div>
-      <p class="cap" id="tri-why-1">圆环含单位圆，绝对和有限，系统稳定；<span class="mono">h[n]</span> 在 <span class="mono">n &lt; 0</span> 有样点，系统非因果。</p>
-    </div>
-
-    <div class="tri-row" id="tri-row-2">
-      <div class="tri-head"><span class="k">收敛域</span><span class="mono">|z| &lt; 0.5（含 0）</span><span class="tag out">非因果</span><span class="tag out">不稳定</span></div>
-      <div class="cv-wrap"><canvas id="cv-tri-2" role="img" aria-label="收敛域在最内层极点以内时 h[n] 的样点：只在 n 小于等于负 1 一侧有样点，往负方向发散"></canvas></div>
-      <div class="calc" id="tri-h-2">h[n] = −(0.5)<sup>n</sup>μ[−n−1] − (−2)<sup>n</sup>μ[−n−1]</div>
-      <p class="cap" id="tri-why-2">支撑全在 <span class="mono">n ≤ −1</span>，系统非因果；收敛域不含单位圆，系统也不稳定。</p>
-    </div>
-
-    <div class="calc" id="tri-summary">…</div>
-    <p class="cap">三行纵轴各自按本行最大值缩放，行与行之间不能直接比高矮；要读的是「哪一侧有样点」与「发散还是衰减」。</p>
+<section id="s-zeros">
+  <h2>③ 零点四元组：共轭补一个，取倒数再补一个</h2>
+  <p>实系数给一个共轭伙伴，线性相位给一个倒数伙伴，四个点 <span class="mono">z<sub>0</sub>、z<sub>0</sub>*、1/z<sub>0</sub>、1/z<sub>0</sub>*</span> 一起出现。下面在 z 平面上拖那个实心点（默认 <span class="mono">0.5 + j0.5</span>，圆内、不在实轴），虚线会补出其余三个；切四档看退化：<b>落在实轴</b>（共轭 = 自己）、<b>落在单位圆</b>（倒数 = 共轭）、<b>落在 z=±1</b>（两种配对自己指回自己）。</p>
+  <div class="presets">
+    <span class="cap" style="margin:0 .2em 0 0">拖到：</span>
+    <button type="button" class="preset zr-mode" data-m="free" aria-pressed="true">自由拖</button>
+    <button type="button" class="preset zr-mode" data-m="real" aria-pressed="false">落在实轴</button>
+    <button type="button" class="preset zr-mode" data-m="circle" aria-pressed="false">落在单位圆</button>
+    <button type="button" class="preset zr-mode" data-m="pm1" aria-pressed="false">落在 z = ±1</button>
   </div>
-  <div class="trap"><strong>因果与稳定在这道题里只能挑一个</strong>因果要求收敛域在最外层极点之外（含 <span class="mono">∞</span>），稳定要求收敛域含单位圆；两者同时成立 ⇔ 全部极点在单位圆内。这个 <span class="mono">H(z)</span> 有一个极点在 <span class="mono">−2</span>，模大于 1，所以题面只写 <span class="mono">H(z)</span>、分两小问时，两小问的答案本来就是两条不同的序列。</div>
+  <div class="presets">
+    <span class="cap" style="margin:0 .2em 0 0">按哪一类补：</span>
+    <button type="button" class="preset zr-type" data-t="1" aria-pressed="true">第一类</button>
+    <button type="button" class="preset zr-type" data-t="2" aria-pressed="false">第二类</button>
+    <button type="button" class="preset zr-type" data-t="3" aria-pressed="false">第三类</button>
+    <button type="button" class="preset zr-type" data-t="4" aria-pressed="false">第四类</button>
+  </div>
+  <div class="cv-wrap cv-narrow"><canvas id="cv-zr" role="img" aria-label="z 平面：可拖动的零点 z0 与自动补出的共轭、倒数、双取四个点，虚线是单位圆与两条镜像连线，空心方块是按类型要补的 z 等于正负 1 固有零点"></canvas></div>
+  <p class="cap" id="zr-mode-txt">…</p>
+  <div class="readout">
+    <div><span class="k">z<sub>0</sub></span><span class="v" id="zr-z0">…</span></div>
+    <div><span class="k">互不相同的零点</span><span class="v" id="zr-list">…</span></div>
+    <div><span class="k">个数</span><span class="v" id="zr-count">…</span></div>
+    <div><span class="k">要补的固有零点</span><span class="v" id="zr-add">…</span></div>
+    <div><span class="k">阶数 N</span><span class="v" id="zr-order">…</span></div>
+  </div>
+  <div class="calc" id="zr-check">…</div>
+  <ol class="steps">
+    <li><b>先判类型。</b>从对称方式与长度奇偶定出 <span class="mono">z = ±1</span> 有没有固有零点、重数是奇数还是偶数。</li>
+    <li><b>每个已知零点写三份。</b>取共轭、取倒数、两者都取。</li>
+    <li><b>与已有零点去重。</b>落在圆上或实轴上的会自己重合，不必重复写。</li>
+    <li><b>固有零点缺了就补</b>，重数不够也补到正确重数；最后数一遍：零点总个数 = 阶数 N。</li>
+  </ol>
+  <div class="note"><b>动手试：</b>① 把点拖到实轴上，看四个点缩成两个；② 拖到单位圆上，看「倒数」与「共轭」合并；③ 拖到 <span class="mono">z = 1</span>，切四类看每个类型各要补几个——第一类要凑成偶数重，第三类两端都要一个。</div>
 </section>
 
-<section id="s-ld">
-  <h2>④ 长除法：降幂读右边，升幂读左边</h2>
-  <p>z 变换的定义本身就是一条幂级数，<span class="mono">z<sup>−k</sup></span> 的系数就是 <span class="mono">x[k]</span>。把一个有理 <span class="mono">X(z)</span> 化成这样的和，办法是长除法：每写出一项商，就定一个样点。方向由收敛域定——<b>收敛域在圆外</b>，样点落在 <span class="mono">n ≥ 0</span>，除法按 <span class="mono">z<sup>−1</sup></span> 的升幂走；<b>收敛域在圆内</b>，样点落在 <span class="mono">n ≤ −1</span>，级数里出现 <span class="mono">z</span> 的正次幂，除法改成按 <span class="mono">z</span> 的升幂走。</p>
-  <div class="formula" id="ld-formula">…</div>
-  <div class="card">
-    <div class="presets">
-      <button type="button" class="preset ld-dir" data-d="desc" aria-pressed="true">降幂 · 右边序列（按 z<sup>−1</sup> 升幂除）</button>
-      <button type="button" class="preset ld-dir" data-d="asc" aria-pressed="false">升幂 · 左边序列（按 z 升幂除）</button>
-    </div>
-    <div class="readout">
-      <div><span class="k">X(z)</span><span class="v" id="ld-x">…</span></div>
-      <div><span class="k">收敛域</span><span class="v" id="ld-roc">…</span></div>
-    </div>
-    <div class="cv-wrap"><canvas id="cv-ld-stems" role="img" aria-label="长除商对应的样点：琥珀色是 n 大于等于 0 的方向，紫色是 n 小于 0 的方向，带圈的一项是刚除出来的"></canvas></div>
-    <p class="cap">商串起来就是序列：琥珀色落在 <span class="mono">n ≥ 0</span>，紫色落在 <span class="mono">n ≤ −1</span>；带圈的是新除出来的那一项。</p>
-    <div class="tbl-scroll">
-      <table>
-        <thead><tr><th>第几步</th><th class="l">商项</th><th>对应样点</th><th class="l">减完的余式</th></tr></thead>
-        <tbody id="ld-steps"></tbody>
-      </table>
-    </div>
-    <div class="calc"><span class="lbl">商串起来：</span><span id="ld-q">…</span></div>
-    <div class="tbl-scroll">
-      <table>
-        <thead><tr><th>样点</th><th>长除商的系数</th><th class="l">闭式 a<sup>n</sup> 序列的值</th></tr></thead>
-        <tbody id="ld-check"></tbody>
-      </table>
-    </div>
-    <p class="cap" id="ld-checknote">…</p>
-    <div class="presets">
-      <button type="button" class="preset" id="ld-next">下一步</button>
-      <button type="button" class="preset" id="ld-reset">重来</button>
-    </div>
-    <p class="cap">课件里那道竖式（数字逐字相同，本页只是换个方向看同样的系数）：</p>
-    <pre class="ld-pre" id="ld-ref-desc">                          1 + 1.6z^-1 − 0.52z^-2 + 0.4z^-3 − ⋯
-    1 + 0.4z^-1 − 0.12z^-2 ) 1 + 2z^-1
-                          1 + 0.4z^-1 − 0.12z^-2
-                          ----------------------
-                              1.6z^-1 + 0.12z^-2
-                              1.6z^-1 + 0.64z^-2 − 0.192z^-3
-                              ------------------------------
-                                        − 0.52z^-2 + 0.192z^-3
-                                        − 0.52z^-2 − 0.208z^-3 + 0.0624z^-4
-                                        -----------------------------------
-                                                     0.4z^-3 − 0.0624z^-4</pre>
-    <pre class="ld-pre" id="ld-ref-asc" hidden>                −2z − 4z^2 − 8z^3 − ⋯
-    −0.5 + z )  z
-                z − 2z^2
-                --------
-                    2z^2
-                    2z^2 − 4z^3
-                    -----------
-                           4z^3</pre>
+<section id="s-simple">
+  <h2>④ 简单滤波器：圆上的零点挖频率，近圆的极点托峰</h2>
+  <p>四档都是课件里的式子；拖参数看 <span class="mono">|H|</span> 与零极点同时动。<b>滑动平均</b>的零点在单位圆上等间隔排开（<span class="mono">z<sup>L</sup> = 1</span> 去掉 <span class="mono">z = 1</span>）；<b>一阶 IIR</b> 用极点 α 挑通带；<b>二阶带阻</b>把零点放在 <span class="mono">e<sup>±jω<sub>0</sub></sup></span>，那个频率被挖掉，r 越接近 1 缺口越窄越深。</p>
+  <div class="presets">
+    <button type="button" class="preset sf-kind" data-k="ma" aria-pressed="true">滑动平均</button>
+    <button type="button" class="preset sf-kind" data-k="lp" aria-pressed="false">一阶 IIR 低通</button>
+    <button type="button" class="preset sf-kind" data-k="hp" aria-pressed="false">一阶 IIR 高通</button>
+    <button type="button" class="preset sf-kind" data-k="bs" aria-pressed="false">二阶带阻</button>
   </div>
-  <div class="trap"><strong>长除前先把缺项补齐</strong>分母写成 <span class="mono">1 − 0.25z<sup>−2</sup></span> 时缺了 <span class="mono">z<sup>−1</sup></span> 那一项，对齐要当 <span class="mono">1 + 0z<sup>−1</sup> − 0.25z<sup>−2</sup></span> 来除。省掉这个 <span class="mono">0</span>，从第二项起整列错位，商里的每个数都不对。</div>
-  <div class="note">长除到什么时候停：有限长序列除到余式为零就停，商就是整条序列；无限长序列永远除不完，长除只给前几项，给不出通项——要通项就得转 ① 的部分分式。</div>
+  <div class="ctrl" id="ctrl-sf-l">
+    <div class="ctrl-head"><label for="in-sf-l">滑动平均长度 L（阶数 N = L−1）</label><span id="sf-lv">L = 4</span></div>
+    <input id="in-sf-l" type="range" min="2" max="8" step="1" value="4">
+  </div>
+  <div class="ctrl" id="ctrl-sf-p" hidden>
+    <div class="ctrl-head"><label for="in-sf-p">极点 α（靠近 1 通带变窄）</label><span id="sf-pv">α = 0.60</span></div>
+    <input id="in-sf-p" type="range" min="0" max="0.95" step="0.01" value="0.6">
+  </div>
+  <div class="ctrl" id="ctrl-sf-r" hidden>
+    <div class="ctrl-head"><label for="in-sf-r">极点半径 r（越接近 1 缺口越窄越深）</label><span id="sf-rv">r = 0.85</span></div>
+    <input id="in-sf-r" type="range" min="0.3" max="0.98" step="0.01" value="0.85">
+  </div>
+  <div class="ctrl" id="ctrl-sf-w" hidden>
+    <div class="ctrl-head"><label for="in-sf-w">陷波频率 ω<sub>0</sub></label><span id="sf-wv">ω<sub>0</sub> = 0.50π</span></div>
+    <input id="in-sf-w" type="range" min="0.1" max="0.9" step="0.01" value="0.5">
+  </div>
+  <div class="duo even">
+    <div>
+      <div class="cv-wrap"><canvas id="cv-sf-mag" role="img" aria-label="幅频曲线：横轴 ω 从 0 到 π，竖虚线标出 3 dB 截止或陷波频率"></canvas></div>
+      <p class="cap">幅频 <span class="mono">|H(e<sup>jω</sup>)|</span>；竖线是 3 dB 截止（低通、高通）或陷波频率（带阻）。</p>
+    </div>
+    <div>
+      <div class="cv-wrap"><canvas id="cv-sf-plane" role="img" aria-label="零极点图：圆点是零点、叉是极点，虚线是单位圆"></canvas></div>
+      <p class="cap">零极点：圆点零点、叉极点，虚线单位圆。</p>
+    </div>
+  </div>
+  <div class="readout">
+    <div><span class="k">|H(0)|</span><span class="v" id="sf-h0">…</span></div>
+    <div><span class="k">|H(π/2)|</span><span class="v" id="sf-hmid">…</span></div>
+    <div><span class="k">|H(π)|</span><span class="v" id="sf-hpi">…</span></div>
+    <div><span class="k">截止 / 陷波</span><span class="v" id="sf-cut">…</span></div>
+    <div><span class="k">判读</span><span class="v" id="sf-kindname">…</span></div>
+  </div>
+  <div class="calc" id="sf-formula">…</div>
+  <div class="note"><b>动手试：</b>① 滑动平均把 L 从 2 拖到 8，看零点沿圆加密、z=−1 什么时候成为零点；② 一阶低通把 α 从 0.8 拖到 0.5，看峰变矮、3 dB 截止外移；③ 带阻先把 r 拉到 0.98、再拖 ω<sub>0</sub>，看缺口跟着走。</div>
 </section>
 
-<section id="s-pv">
-  <h2>⑤ 极点位置判因果稳定</h2>
-  <p>上一节的两条结论可以写成判据，判断的对象全是<b>极点</b>，动笔时不必先求 <span class="mono">h[n]</span>。因果 ⇔ <span class="mono">h[n]</span> 只在 <span class="mono">n ≥ 0</span> 有样点 ⇔ 收敛域是某个圆外 <span class="mono">|z| &gt; R</span> 且含 <span class="mono">z = ∞</span>（等价于分子次数不超过分母次数）；稳定 ⇔ <span class="mono">H(z)</span> 的收敛域包含单位圆。两条并起来：<b>因果且稳定，当且仅当全部极点在单位圆内。</b></p>
-  <div class="card">
-    <div class="presets">
-      <span class="cap" style="margin:0 .2em 0 0">预设极点：</span>
-      <button type="button" class="preset pv-preset" data-re="0.5" data-im="0" aria-pressed="true">z = 0.5</button>
-      <button type="button" class="preset pv-preset" data-re="-0.8" data-im="0" aria-pressed="false">z = −0.8</button>
-      <button type="button" class="preset pv-preset" data-re="0.45" data-im="0.7794" aria-pressed="false">z = 0.9e<sup>j60°</sup></button>
-      <button type="button" class="preset pv-preset" data-re="1" data-im="0" aria-pressed="false">z = 1（临界）</button>
-      <button type="button" class="preset pv-preset" data-re="1.25" data-im="0" aria-pressed="false">z = 1.25</button>
-      <button type="button" class="preset pv-preset" data-re="-2" data-im="0" aria-pressed="false">z = −2</button>
-      <button type="button" class="preset pv-preset" data-re="0.5" data-im="0.5" aria-pressed="false">z = 0.5 + j0.5</button>
-    </div>
-    <p class="cap">在图上按住那个叉拖：半径与辐角都跟着动，读数与结论实时更新；拖过单位圆时会在 <span class="mono">|z| = 1</span> 附近吸住，方便看临界。</p>
-    <div class="cv-wrap"><canvas id="cv-pv-plane" role="img" aria-label="z 平面：一个可以拖的极点与它的共轭，浅灰虚线是单位圆，紫色粗圈是极点模决定的圆；圆外与圆内两块分别淡色标出"></canvas></div>
-    <div class="legend">
-      <span><i class="solid"></i>极点圆 |z| = |p|</span>
-      <span><i class="dash"></i>单位圆 |z| = 1</span>
-      <span><i class="acc"></i>圆外：因果候选</span>
-      <span><i class="acc2"></i>圆内：反因果候选</span>
-    </div>
-    <div class="readout">
-      <div><span class="k">极点</span><span class="v" id="pv-p">…</span></div>
-      <div><span class="k">|p|</span><span class="v" id="pv-abs">…</span></div>
-      <div><span class="k">位置</span><span class="v" id="pv-zone">…</span></div>
-    </div>
-    <div class="tbl-scroll">
-      <table>
-        <thead><tr><th class="l">取哪一段收敛域</th><th>因果</th><th>稳定</th></tr></thead>
-        <tbody>
-          <tr class="a-row" id="pv-row-outer"><td class="l">|z| &gt; |p|（含 ∞，圆外）</td><td id="pv-outer-c">…</td><td id="pv-outer-s">…</td></tr>
-          <tr id="pv-row-inner"><td class="l">|z| &lt; |p|（含 0，圆内）</td><td id="pv-inner-c">…</td><td id="pv-inner-s">…</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="calc" id="pv-note">…</div>
+<section id="s-inv">
+  <h2>⑤ 逆滤波器：零点出圈，因果与稳定不能兼得</h2>
+  <p>课件那个算例：<span class="mono">H<sub>1</sub>(z) = (z+0.2)(z−0.6) / [(z−0.3)(z+0.5)]</span>，极点在 <span class="mono">0.3</span> 与 <span class="mono">−0.5</span>，收敛域取 <span class="mono">|z| &gt; 0.5</span>，所以 H<sub>1</sub> 因果且稳定。逆滤波器 <span class="mono">H<sub>2</sub> = 1/H<sub>1</sub></span> 把分子分母翻过来：H<sub>1</sub> 的零点成了 H<sub>2</sub> 的极点。切「最小相位 / 非最小相位」，或者直接拖零点 b 过 1，看三种收敛域里哪一种还能「因果且稳定」。</p>
+  <div class="presets">
+    <button type="button" class="preset iv-kind" data-v="min" aria-pressed="true">最小相位 · 零点 0.6</button>
+    <button type="button" class="preset iv-kind" data-v="nonmin" aria-pressed="false">非最小相位 · 零点 1.6</button>
   </div>
+  <div class="ctrl" id="ctrl-iv-b">
+    <div class="ctrl-head"><label for="in-iv-b">H<sub>1</sub> 的零点 b（拖过 1 就换类）</label><span id="iv-bv">b = 0.60</span></div>
+    <input id="in-iv-b" type="range" min="0.4" max="2" step="0.02" value="0.6">
+  </div>
+  <div class="legend">
+    <span><i class="o"></i>H<sub>1</sub> 的零点（= H<sub>2</sub> 的极点）</span>
+    <span><i class="x">×</i>H<sub>1</sub> 的极点（= H<sub>2</sub> 的零点）</span>
+    <span><i class="acc2"></i>收敛域边界（H<sub>2</sub> 的极点模）</span>
+    <span><i class="dash"></i>单位圆 |z| = 1</span>
+  </div>
+  <div class="cv-wrap cv-narrow"><canvas id="cv-iv" role="img" aria-label="z 平面：H1 的零点（空心圈，即逆滤波器的极点）、H1 的极点（叉），紫色区域是当前选中的收敛域，单位圆用虚线画出"></canvas></div>
+  <div class="presets">
+    <button type="button" class="preset iv-roc" data-i="0" aria-pressed="true">…</button>
+    <button type="button" class="preset iv-roc" data-i="1" aria-pressed="false">…</button>
+    <button type="button" class="preset iv-roc" data-i="2" aria-pressed="false">…</button>
+  </div>
+  <div class="readout">
+    <div><span class="k">H<sub>1</sub> 的零点</span><span class="v" id="iv-z1">…</span></div>
+    <div><span class="k">H<sub>2</sub> 的极点</span><span class="v" id="iv-pol">…</span></div>
+    <div><span class="k">最小相位</span><span class="v" id="iv-min">…</span></div>
+    <div><span class="k">收敛域</span><span class="v" id="iv-roc">…</span></div>
+    <div><span class="k">因果</span><span class="v" id="iv-causal">…</span></div>
+    <div><span class="k">稳定</span><span class="v" id="iv-stable">…</span></div>
+  </div>
+  <div class="calc" id="iv-formula">…</div>
+  <div class="detail" id="iv-verdict"><strong>…</strong><p>…</p></div>
+  <div class="trap"><strong>判稳只看一条：收敛域里有没有 |z| = 1</strong>
+    三种取法里，圆外那条永远对应因果序列，稳不稳看最外圈极点有没有出单位圆；圆环与圆内对应非因果序列，稳不稳看单位圆在不在这一段里。课件那个算例的极点在 −0.2 与 0.6，圆环 <span class="mono">0.2 &lt; |z| &lt; 0.6</span> 其实不含 |z| = 1，按这条判据它稳定不了；把零点 b 拖过 1，圆环 <span class="mono">0.2 &lt; |z| &lt; b</span> 才把单位圆包进来，「稳定但非因果」说的就是这一段。</div>
+  <div class="note"><b>动手试：</b>① b = 0.6 时点三条收敛域，只有最外层那条同时「因果」和「稳定」；② 把 b 拖过 1，再点最外层——它已不含单位圆；③ 这时点中间那条圆环，稳定回来了，但序列是双边的（非因果）。</div>
+</section>
+
+<section id="s-sheet">
+  <h2>⑥ 卷面清单：判类型 → 补零点 → 数重数/阶数</h2>
+  <p>卷面上的线性相位题基本走这三步。勾一条少一处漏项；下面那张表是「z = ±1 要不要补」的判据，背不下来时就按类型查。</p>
+  <div class="card">
+    <label class="chk" id="sc-0"><input type="checkbox" class="sc-box"><span class="ct"><b>1. 判类型。</b>逐项比 h[n] 与 h[N−n] 定偶 / 奇对称，再数 N 的奇偶，定出第一到第四类；顺手记下 z = ±1 的固有零点与奇偶重。</span></label>
+    <label class="chk" id="sc-1"><input type="checkbox" class="sc-box"><span class="ct"><b>2. 补零点。</b>每个已知零点写三份：取共轭、取倒数、两者都取；与已有零点去重，落在圆上或实轴上的自己重合。</span></label>
+    <label class="chk" id="sc-2"><input type="checkbox" class="sc-box"><span class="ct"><b>3. 数重数 / 阶数。</b>z = ±1 的固有零点缺了就补、重数不够补到正确重数；最后数零点总个数 = 阶数 N，长度是 N+1。</span></label>
+    <div class="presets">
+      <span class="k">进度</span><span class="prog" id="sc-prog">0 / 3</span>
+      <button type="button" class="preset" id="sc-reset">清空</button>
+    </div>
+  </div>
+  <h3>z = ±1 要不要补：按类型查</h3>
   <div class="tbl-scroll">
     <table>
-      <thead><tr><th class="l">要判的</th><th class="l">时域说法</th><th class="l">z 域（看极点）</th></tr></thead>
+      <thead>
+        <tr><th>类型</th><th>对称与长度</th><th>z = 1</th><th>z = −1</th><th class="l">适用</th></tr>
+      </thead>
       <tbody>
-        <tr><td class="l">因果</td><td class="l">h[n] = 0（n &lt; 0）</td><td class="l">收敛域在最外层极点之外且含 ∞；分子次数不超过分母</td></tr>
-        <tr><td class="l">稳定</td><td class="l">Σ<sub>n</sub>|h[n]| &lt; ∞</td><td class="l">单位圆落在收敛域内：单位圆上没有极点</td></tr>
-        <tr><td class="l">因果且稳定</td><td class="l">两条同时成立</td><td class="l">全部极点模小于 1</td></tr>
-        <tr><td class="l">频响存在</td><td class="l">序列的频谱有定义</td><td class="l">同上，单位圆落在收敛域内</td></tr>
+        <tr><td>第一类</td><td>偶对称，N 偶</td><td>出现即偶数重</td><td>出现即偶数重</td><td class="l">低通、高通、带通、带阻</td></tr>
+        <tr><td>第二类</td><td>偶对称，N 奇</td><td>出现即偶数重</td><td>奇数重（必零）</td><td class="l">低通、带通</td></tr>
+        <tr><td>第三类</td><td>奇对称，N 偶</td><td>奇数重（必零）</td><td>奇数重（必零）</td><td class="l">只能带通</td></tr>
+        <tr><td>第四类</td><td>奇对称，N 奇</td><td>奇数重（必零）</td><td>出现即偶数重</td><td class="l">高通、带通</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="note">判稳定要当心边界那一种：极点落在单位圆<b>上</b>时，单位圆不能进收敛域（收敛域内没有极点），稳定判据不成立，系统停在临界状态——响应既不衰减到零，也不发散成无穷。<span class="mono">z = 1</span> 是常见的一例：<span class="mono">H(z) = 1/(1 − z<sup>−1</sup>)</span> 配 <span class="mono">h[n] = μ[n]</span>，阶跃不衰减；<span class="mono">z = e<sup>jθ</sup></span> 时是一对等幅振荡。</div>
-</section>
-
-<section id="s-de">
-  <h2>⑥ 差分方程 ↔ 系统函数：输入侧进分子，输出侧进分母</h2>
-  <p>对 <span class="mono">Σ<sub>k=0</sub><sup>N</sup>d<sub>k</sub>y[n−k] = Σ<sub>k=0</sub><sup>M</sup>p<sub>k</sub>x[n−k]</span> 两边取 z 变换（初始条件取零），时移给 <span class="mono">z<sup>−k</sup></span>，整理就得系统函数：</p>
-  <div class="formula">H(z) = Y(z)/X(z) = (Σ<sub>k=0</sub><sup>M</sup>p<sub>k</sub>z<sup>−k</sup>) / (Σ<sub>k=0</sub><sup>N</sup>d<sub>k</sub>z<sup>−k</sup>)</div>
-  <p>对照系数最省事的记法：<b>输入侧的系数进分子，输出侧的系数进分母</b>，且都按 <span class="mono">z<sup>−1</sup></span> 的幂对齐。点下面几个方程，看 <span class="mono">H(z)</span>、零极点、收敛域与 <span class="mono">h[n]</span> 怎么一条线走下来；首样点 <span class="mono">h[0] = H(∞)</span> 是写完就能对的自检。</p>
-  <div class="card">
-    <div class="presets">
-      <button type="button" class="preset de-preset" data-k="0" aria-pressed="true">因果 · 二阶</button>
-      <button type="button" class="preset de-preset" data-k="1" aria-pressed="false">因果 · 二阶（另一组）</button>
-      <button type="button" class="preset de-preset" data-k="2" aria-pressed="false">只给 H(z)，没写 ROC</button>
-      <button type="button" class="preset de-preset" data-k="3" aria-pressed="false">FIR · 没有反馈</button>
-    </div>
-    <div class="cv-wrap"><canvas id="cv-de-plane" role="img" aria-label="当前差分方程对应的零极点图：叉是极点，圈是零点，虚线是单位圆"></canvas></div>
-    <div class="calc"><span class="lbl">差分方程：</span><span id="de-eq">…</span></div>
-    <div class="calc" id="de-h">…</div>
-    <div class="calc" id="de-hz">…</div>
-    <div class="calc" id="de-zp">…</div>
-    <div class="calc" id="de-roc">…</div>
-    <div class="calc" id="de-hn">…</div>
-    <div class="calc" id="de-h0">…</div>
-    <p class="wrong" id="de-warn" hidden>…</p>
-  </div>
-  <div class="trap"><strong>只给 H(z) 不写 ROC，答案不唯一</strong>同一个 <span class="mono">H(z)</span> 配不同收敛域就是不同的系统：差分方程与零极点都不变，变的是 <span class="mono">h[n]</span>、因果与稳定。题面只写一个 <span class="mono">H(z)</span> 时，别只写一条 <span class="mono">h[n]</span>——按「因果」与「稳定」各挑一段收敛域，各写一条（见 ③）。</div>
-  <div class="note">三种写法各有用处：多项式形式（系数就是差分方程系数，算数值、做长除用它）、因式形式（看零极点、判类型用它）、部分分式形式（求 <span class="mono">h[n]</span> 用它）。FIR 系统没有输出侧的反馈，分母是 1，<span class="mono">H(z)</span> 是一个多项式，零点有限个、极点只在 <span class="mono">z = 0</span> 处。</div>
-</section>
-
-<section id="s-try">
-  <h2>动手试：六个动作</h2>
-  <ol class="steps">
-    <li>在 ① 里把 <span class="mono">p₂</span> 从 <span class="mono">−2</span> 拖到 <span class="mono">−0.4</span>：盯住 <span class="mono">B₁</span> 与 <span class="mono">B₂</span> 的变化，再看「省掉除以 z」那一行——错解永远是正确系数的 <span class="mono">p<sub>k</sub></span> 倍。</li>
-    <li>在 ① 里切到「一对共轭复极点」，把 <span class="mono">ρ</span> 拖到 <span class="mono">0.9</span>、<span class="mono">θ</span> 拖到 <span class="mono">60°</span>：读数应当给出 <span class="mono">|B| = 1/√3</span> 与 <span class="mono">φ = −30°</span>，合成式就是课件里那条 <span class="mono">2/√3 · (0.9)<sup>n</sup>cos(πn/3 − π/6)</span>。</li>
-    <li>在 ② 里把收敛域从「圆外」切到「圆环」再切到「圆内」：每一项的方向都会翻，右侧序列从单边变双边再变另一边；同时读「因果」「稳定」两格与两个标签。</li>
-    <li>在 ③ 里点三行收敛域：三行的样点图同时在场，比较哪一行往 <span class="mono">n &gt; 0</span> 长、哪一行往 <span class="mono">n &lt; 0</span> 长、哪一行两侧都衰减。</li>
-    <li>在 ④ 里点「下一步」直到第 4 项，把商 <span class="mono">1 / 1.6 / −0.52 / 0.4</span> 与下面那张对照表的闭式值对齐；再切到「升幂」，商变成 <span class="mono">−2z / −4z² / −8z³</span>，样点落到 <span class="mono">n ≤ −1</span>。</li>
-    <li>在 ⑤ 里点「z = 1（临界）」再点「z = 1.25」：一个是圆上、一个是圆外，两行判据的结论不同；把叉拖过单位圆来回几次，看清判据只在 <span class="mono">|p|</span> 与 1 的比较上翻。</li>
-  </ol>
-</section>
-
-<section id="s-check">
-  <h2>自查清单（四条）</h2>
-  <div class="card">
-    <div class="chk" id="sc-0">
-      <input type="checkbox" class="sc-box" id="sc-box-0">
-      <span><b class="ct">① 逆变换的输入是一对</b>：每道题先把收敛域抄在纸边。只写 <span class="mono">X(z)</span> 或只写 <span class="mono">H(z)</span> 时，先问一句「它配哪一段收敛域」，再动笔拆。</span>
-    </div>
-    <div class="chk" id="sc-1">
-      <input type="checkbox" class="sc-box" id="sc-box-1">
-      <span><b class="ct">② 系数走「先除以 z」</b>：按 <span class="mono">z</span> 的正次幂作分式时，先算 <span class="mono">H(z)/z</span> 的 <span class="mono">B<sub>k</sub></span>，再乘回 <span class="mono">z</span> 得到 <span class="mono">A<sub>k</sub> = B<sub>k</sub></span>；按 <span class="mono">z<sup>−1</sup></span> 形式作分式时直接对 <span class="mono">1 − p<sub>i</sub>z<sup>−1</sup></span> 用遮盖法。共轭复极点只算一个，另一个取共轭。</span>
-    </div>
-    <div class="chk" id="sc-2">
-      <input type="checkbox" class="sc-box" id="sc-box-2">
-      <span><b class="ct">③ 方向逐项落</b>：每一项看自己的极点落在收敛域哪一侧——圆外取 <span class="mono">A p<sup>n</sup>μ[n]</span>，圆内取 <span class="mono">−A p<sup>n</sup>μ[−n−1]</span>；不是按极点模的大小排先后。</span>
-    </div>
-    <div class="chk" id="sc-3">
-      <input type="checkbox" class="sc-box" id="sc-box-3">
-      <span><b class="ct">④ 两条判据分开写</b>：判因果看收敛域是否在最外层极点之外（含 <span class="mono">∞</span>），判稳定看单位圆在不在收敛域里；两者同时成立 ⇔ 全部极点在单位圆内。极点落在单位圆上时是临界，判据不成立。</span>
-    </div>
-    <p class="cap" style="margin:.7em 0 .2em"><span class="prog" id="sc-prog">0 / 4</span> <button type="button" class="preset" id="sc-reset">清空勾选</button></p>
-  </div>
-  <div class="note">写完 <span class="mono">h[n]</span> 再花十秒做一次自检：因果系统满足 <span class="mono">h[0] = H(∞)</span>（也就是分子首项系数）；<span class="mono">Σ<sub>k</sub>A<sub>k</sub></span> 应当等于同一个数。两处对不上，先回头查「除以 z」那一步。</div>
+  <p class="cap">「必零」是幅度函数的 <span class="mono">sin</span> / <span class="mono">cos</span> 结构直接给出的固有零点；「偶数重」来自 <span class="mono">cos</span> 在 ω=0、π 处一阶导为零。</p>
+  <h3>自查清单</h3>
+  <ul class="check">
+    <li>对称条件逐项对过 h[n] 与 h[N−n]，不是只看首尾两个数。</li>
+    <li>每个已知零点都写过三份（共轭、倒数、两者都取），落在圆上或实轴上的自己重合、没有重复写。</li>
+    <li>z = ±1 的固有零点按类型补到了正确重数：第一类偶数重，第二类 z=−1 奇数重 / z=1 偶数重，第三类两端奇数重，第四类 z=1 奇数重 / z=−1 偶数重。</li>
+    <li>零点总个数等于阶数 N，长度是 N+1，且 N 的奇偶与类型对得上。</li>
+  </ul>
+  <div class="note"><b>动手试：</b>拿 ③ 里的一档当题目——记下你拖出来的 <span class="mono">z<sub>0</sub></span> 与类型，先自己按三步补完，再回 ③ 点同一档对照读数，看零点个数与阶数是否对得上。</div>
 </section>
 
 <footer>
-  <p>本页是伴读可视化：极点、收敛域与序列全由 canvas 在本地绘制，拖点、切档、拖滑块都只在本页内生效；正式课件、题目与练习在阅读端。无外部依赖，离线可用。</p>
-  <p>对应课件：第 11 课 · 逆 z 变换与系统分析</p>
+  <p>本页是伴读可视化：h[n]、幅频、相位、群延迟与 z 平面全由 canvas 在本地绘制，拖点、切档、拖滑块都只在本页内生效；正式课件、题目与练习在阅读端。无外部依赖，离线可用。</p>
+  <p>对应课件：第 11 课 · 线性相位与简单滤波器</p>
 </footer>
 
 </main>
@@ -624,7 +507,9 @@ h3{font-size:17px}
   };
   var PRINT = false;
   var CV = {};
-  var THEME_DARK = false;
+  var DARK = false;
+
+  /* ---------- DOM 小工具 ---------- */
 
   function $(id) { return document.getElementById(id); }
   function eachEl(sel, fn) {
@@ -650,13 +535,11 @@ h3{font-size:17px}
       if (!META.hasOwnProperty(k)) { continue; }
       var v = '';
       if (!PRINT) {
-        try {
-          v = getComputedStyle(document.documentElement).getPropertyValue(k).trim();
-        } catch (e) { v = ''; }
+        try { v = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); } catch (e) { v = ''; }
       }
       CV[k] = v || (PRINT ? PRINT_META[k] : META[k]);
     }
-    THEME_DARK = isDarkColor(CV['--bg']);
+    DARK = isDarkColor(CV['--bg']);
   }
 
   function isDarkColor(s) {
@@ -673,6 +556,68 @@ h3{font-size:17px}
     if (m && m.length >= 3) { return (0.2126 * +m[0] + 0.7152 * +m[1] + 0.0722 * +m[2]) < 128; }
     return false;
   }
+
+  /* ---------- 数字与文字 ---------- */
+
+  function fx(v, d) {
+    if (d === undefined) { d = 2; }
+    if (!isFinite(v)) { return '\u221e'; }
+    if (Math.abs(v) < 0.5 * Math.pow(10, -d)) { v = 0; }
+    return v.toFixed(d).replace('-', MINUS);
+  }
+  function nm(v, d) {
+    if (d === undefined) { d = 4; }
+    if (!isFinite(v)) { return '\u221e'; }
+    if (Math.abs(v) < Math.pow(10, -d) * 0.5) { return '0'; }
+    var s = Math.abs(v).toFixed(d);
+    if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, '').replace(/\.$/, ''); }
+    return (v < 0 ? MINUS : '') + s;
+  }
+  function piTxt(v) {
+    if (Math.abs(v) < 1e-9) { return '0'; }
+    var dens = [1, 2, 3, 4, 6, 8, 12], i, den, n;
+    for (i = 0; i < dens.length; i++) {
+      den = dens[i];
+      n = v / Math.PI * den;
+      if (Math.abs(n - Math.round(n)) < 1e-6) {
+        n = Math.round(n);
+        if (n === 0) { return '0'; }
+        var sn = (n === 1 ? '' : (n === -1 ? MINUS : String(n).replace('-', MINUS)));
+        var sd = den === 1 ? '' : ('/' + den);
+        return sn + '\u03c0' + sd;
+      }
+    }
+    return fx(v, 3);
+  }
+  function omTxt(w) { return nm(w / Math.PI, 2) + '\u03c0'; }
+  function hTxt(h) {
+    var a = [], i;
+    for (i = 0; i < h.length; i++) { a.push(nm(h[i], 2)); }
+    return '{' + a.join(', ') + '}';
+  }
+
+  /* ---------- 复数 ---------- */
+
+  function cplx(re, im) { return { re: re, im: im }; }
+  function cadd(a, b) { return { re: a.re + b.re, im: a.im + b.im }; }
+  function csub(a, b) { return { re: a.re - b.re, im: a.im - b.im }; }
+  function cmul(a, b) { return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }; }
+  function cinv(a) {
+    var d = a.re * a.re + a.im * a.im;
+    if (d < 1e-14) { return { re: 1e9, im: 0 }; }
+    return { re: a.re / d, im: -a.im / d };
+  }
+  function cabs(a) { return Math.sqrt(a.re * a.re + a.im * a.im); }
+  function cfmt(z, d) {
+    if (d === undefined) { d = 3; }
+    var im = Math.abs(z.im) < 0.5 * Math.pow(10, -d) ? 0 : z.im;
+    if (im === 0) { return nm(z.re, d); }
+    var a = Math.abs(im);
+    var is = (Math.abs(a - 1) < 1e-12) ? 'j' : (nm(a, d) + 'j');
+    return nm(z.re, d) + (im > 0 ? ' + ' : ' \u2212 ') + is;
+  }
+
+  /* ---------- 画布基础 ---------- */
 
   function prep(cv, height) {
     if (!cv || !cv.getContext) { return null; }
@@ -696,65 +641,10 @@ h3{font-size:17px}
   }
 
   function localXY(cv, ev) {
-    if (ev && typeof ev.offsetX === 'number') { return [ev.offsetX, ev.offsetY]; }
+    if (ev && typeof ev.offsetX === 'number' && ev.offsetX !== 0) { return [ev.offsetX, ev.offsetY]; }
     var r = (cv && cv.getBoundingClientRect) ? cv.getBoundingClientRect() : { left: 0, top: 0 };
-    return [(ev.clientX || 0) - r.left, (ev.clientY || 0) - r.top];
+    return [(ev && ev.clientX || 0) - r.left, (ev && ev.clientY || 0) - r.top];
   }
-
-  function fx(v, d) {
-    if (d === undefined) { d = 2; }
-    if (!isFinite(v)) { return '\u221e'; }
-    if (Math.abs(v) < 0.5 * Math.pow(10, -d)) { v = 0; }
-    return v.toFixed(d).replace('-', MINUS);
-  }
-  function fa(v) {
-    if (!isFinite(v)) { return '\u221e'; }
-    if (Math.abs(v) < 1e-9) { return '0'; }
-    if (Math.abs(v - Math.round(v)) < 1e-9) { return String(Math.round(v)).replace('-', MINUS); }
-    return fx(v, 2);
-  }
-  function nm(v, d) {
-    if (d === undefined) { d = 4; }
-    if (!isFinite(v)) { return '\u221e'; }
-    if (Math.abs(v) < Math.pow(10, -d) * 0.5) { return '0'; }
-    var s = Math.abs(v).toFixed(d);
-    if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, '').replace(/\.$/, ''); }
-    return (v < 0 ? MINUS : '') + s;
-  }
-  function nTxt(n) { return n < 0 ? MINUS + Math.abs(n) : String(n); }
-  function piTxt(v) {
-    if (Math.abs(v) < 1e-9) { return '0'; }
-    var dens = [1, 2, 3, 4, 6, 8, 12], i, den, n;
-    for (i = 0; i < dens.length; i++) {
-      den = dens[i];
-      n = v / Math.PI * den;
-      if (Math.abs(n - Math.round(n)) < 1e-6) {
-        n = Math.round(n);
-        if (n === 0) { return '0'; }
-        var sn = (n === 1 ? '' : (n === -1 ? MINUS : String(n).replace('-', MINUS)));
-        var sd = den === 1 ? '' : ('/' + den);
-        return sn + '\u03c0' + sd;
-      }
-    }
-    return fx(v, 3);
-  }
-
-  /* ---------- 复数 ---------- */
-
-  function cadd(a, b) { return { re: a.re + b.re, im: a.im + b.im }; }
-  function cmul(a, b) { return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }; }
-  function cdiv(a, b) {
-    var d = b.re * b.re + b.im * b.im;
-    return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
-  }
-  function cabs(a) { return Math.sqrt(a.re * a.re + a.im * a.im); }
-  function cfmt(z, d) {
-    var im = Math.abs(z.im) < 0.5 * Math.pow(10, -(d || 4)) ? 0 : z.im;
-    if (im === 0) { return nm(z.re, d); }
-    return nm(z.re, d) + (im > 0 ? ' + j' : ' \u2212 j') + nm(Math.abs(im), d);
-  }
-
-  /* ---------- 画布基础 ---------- */
 
   function line(ctx, x1, y1, x2, y2, color, width, dash) {
     ctx.save();
@@ -792,13 +682,102 @@ h3{font-size:17px}
     ctx.restore();
   }
 
+  function textW(s, px) {
+    var w = 0, i, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charCodeAt(i);
+      w += ch > 255 ? px * 0.92 : px * 0.56;
+    }
+    return w;
+  }
+
+  function tagText(ctx, s, x, y, color, px, align, halo) {
+    var w = textW(s, px);
+    var tx = x;
+    if (align === 'center') { tx = x - w / 2; }
+    else if (align === 'right') { tx = x - w; }
+    if (halo !== false) {
+      ctx.save();
+      ctx.globalAlpha = 0.82;
+      ctx.fillStyle = col('--panel');
+      ctx.fillRect(tx - 2, y - (px + 1) / 2, w + 4, px + 1);
+      ctx.restore();
+    }
+    label(ctx, s, x, y, color, px + 'px ' + FONT, align, 'middle');
+  }
+
+  function ppoly(ctx, pts, color, width, dash) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 2;
+    if (dash) { ctx.setLineDash(dash); }
+    ctx.beginPath();
+    var pen = false, i, p;
+    for (i = 0; i < pts.length; i++) {
+      p = pts[i];
+      if (!p || !isFinite(p[0]) || !isFinite(p[1])) { pen = false; continue; }
+      if (!pen) { ctx.moveTo(p[0], p[1]); pen = true; }
+      else { ctx.lineTo(p[0], p[1]); }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function niceTicks(a, b, n) {
+    if (!(b > a)) { return [a]; }
+    var span = b - a, raw = span / Math.max(1, n || 3);
+    var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var norm = raw / mag, step;
+    if (norm < 1.5) { step = 1; } else if (norm < 3) { step = 2; } else if (norm < 7) { step = 5; } else { step = 10; }
+    step *= mag;
+    var out = [], v = Math.ceil(a / step - 1e-9) * step, guard = 0;
+    while (v <= b + 1e-9 && guard++ < 40) {
+      out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+      v += step;
+    }
+    return out;
+  }
+
+  function nRange(a, b) {
+    var out = [];
+    for (var i = a; i <= b; i++) { out.push(i); }
+    return out;
+  }
+
+  function pframe(ctx, b, xr, yr, o) {
+    o = o || {};
+    var X = function (v) { return b.x + (v - xr[0]) / (xr[1] - xr[0]) * b.w; };
+    var Y = function (v) { return b.y + b.h - (v - yr[0]) / (yr[1] - yr[0]) * b.h; };
+    var yt = o.yticks || niceTicks(yr[0], yr[1], o.yn || 3);
+    var xt = o.xticks || niceTicks(xr[0], xr[1], 4);
+    var i, v;
+    for (i = 0; i < yt.length; i++) {
+      v = yt[i];
+      if (v < yr[0] - 1e-9 || v > yr[1] + 1e-9) { continue; }
+      line(ctx, b.x, Y(v), b.x + b.w, Y(v), col('--line'), 1, [2, 5]);
+      label(ctx, o.yfmt ? o.yfmt(v) : nm(v, 2), b.x - 6, Y(v), col('--muted'), '10.5px ' + FONT, 'right', 'middle');
+    }
+    for (i = 0; i < xt.length; i++) {
+      v = xt[i];
+      if (v < xr[0] - 1e-9 || v > xr[1] + 1e-9) { continue; }
+      line(ctx, X(v), b.y, X(v), b.y + b.h, col('--line'), 1, [2, 5]);
+      label(ctx, o.xfmt ? o.xfmt(v) : nm(v, 2), X(v), b.y + b.h + 13, col('--muted'), '10.5px ' + FONT, 'center', 'middle');
+    }
+    line(ctx, b.x, b.y + b.h, b.x + b.w, b.y + b.h, col('--muted'), 1.2);
+    line(ctx, b.x, b.y, b.x, b.y + b.h, col('--muted'), 1.2);
+    if (yr[0] < 0 && yr[1] > 0) { line(ctx, b.x, Y(0), b.x + b.w, Y(0), col('--muted'), 1.1); }
+    if (o.title) { label(ctx, o.title, b.x, b.y - 10, col('--muted'), '11px ' + FONT, 'left', 'middle'); }
+    return { X: X, Y: Y };
+  }
+
+  /* ---------- z 平面 ---------- */
+
   function makeView(w, h, rView) {
     var s = Math.min(w, h) / (2 * rView);
     return { w: w, h: h, s: s, cx: w / 2, cy: h / 2, rView: rView };
   }
 
-  function drawFrame(ctx, v, opt) {
-    opt = opt || {};
+  function drawFrame(ctx, v) {
     var cx = v.cx, cy = v.cy, s = v.s;
     line(ctx, 0, cy, v.w, cy, col('--line'), 1.2);
     line(ctx, cx, 0, cx, v.h, col('--line'), 1.2);
@@ -820,1184 +799,1044 @@ h3{font-size:17px}
     label(ctx, 'Re', v.w - 8, cy + 14, col('--muted'), '11px ' + FONT, 'right', 'middle');
     label(ctx, 'Im', cx + 8, 12, col('--muted'), '11px ' + FONT, 'left', 'middle');
     label(ctx, '0', cx - 9, cy + 12, col('--muted'), '11px ' + FONT, 'right', 'middle');
-    if (opt.unit !== false) {
-      circle(ctx, cx, cy, s, col('--muted'), 1, [5, 4]);
-      tagText(ctx, '|z|=1', cx + s * 0.7, cy - s * 0.72, col('--muted'), 10, 'left');
+    circle(ctx, cx, cy, s, col('--muted'), 1, [5, 4]);
+    tagText(ctx, '|z| = 1', cx - s * 0.62, cy + s * 0.66, col('--muted'), 10, 'right');
+  }
+
+  function zPt(v, z) { return { x: v.cx + z.re * v.s, y: v.cy - z.im * v.s }; }
+
+  function drawZeroDot(ctx, v, z, color, txt, opt) {
+    opt = opt || {};
+    var p = zPt(v, z);
+    var r = opt.r || 4;
+    circle(ctx, p.x, p.y, r, color, 0, null, true);
+    if (opt.ring) { circle(ctx, p.x, p.y, r + 3.5, color, 1.4); }
+    if (txt) {
+      if (opt.center) {
+        tagText(ctx, txt, p.x, p.y + (opt.dy === undefined ? 10 : opt.dy), color, 10.5, 'center');
+      } else {
+        var right = p.x > v.cx;
+        tagText(ctx, txt, p.x + (right ? -9 : 9), p.y - (opt.dy === undefined ? 10 : opt.dy), color, 10.5, right ? 'right' : 'left');
+      }
     }
   }
 
-  function drawROC(ctx, v, kind, R1, R2, alpha, color) {
-    var cx = v.cx, cy = v.cy, s = v.s;
+  function drawPoleX(ctx, v, z, color, txt, opt) {
+    opt = opt || {};
+    var p = zPt(v, z), d = opt.d || 5;
+    line(ctx, p.x - d, p.y - d, p.x + d, p.y + d, color, 2);
+    line(ctx, p.x - d, p.y + d, p.x + d, p.y - d, color, 2);
+    if (opt.ring) { circle(ctx, p.x, p.y, d + 3, color, 1.2); }
+    if (txt) {
+      if (opt.center) {
+        tagText(ctx, txt, p.x, p.y + (opt.dy === undefined ? 10 : opt.dy), color, 10.5, 'center');
+      } else {
+        var right = p.x > v.cx;
+        tagText(ctx, txt, p.x + (right ? -9 : 9), p.y - (opt.dy === undefined ? 10 : opt.dy), color, 10.5, right ? 'right' : 'left');
+      }
+    }
+  }
+
+  /* ==================== ① 四类线性相位 ==================== */
+
+  var LP_H = { 1: [1, 2, 3, 2, 1], 2: [1, 2, 2, 1], 3: [1, 2, 0, -2, -1], 4: [1, 2, -2, -1] };
+  var LP_NAME = { 1: '第一类', 2: '第二类', 3: '第三类', 4: '第四类' };
+  var LP_SYM = { 1: '偶对称', 2: '偶对称', 3: '奇对称', 4: '奇对称' };
+  var LP_EXP = { 1: '没有固有零点', 2: 'z = −1 必零', 3: 'z = ±1 必零', 4: 'z = 1 必零' };
+  var MULT = ['零重', '一重', '二重', '三重', '四重', '五重', '六重'];
+  var LP_STATE = { t: 1, broken: false };
+
+  function freqAt(h, w) {
+    var re = 0, im = 0, n;
+    for (n = 0; n < h.length; n++) { re += h[n] * Math.cos(w * n); im -= h[n] * Math.sin(w * n); }
+    return { re: re, im: im };
+  }
+
+  function gdAt(h, w) {
+    var dre = 0, dim = 0, nre = 0, nim = 0, n, c, s;
+    for (n = 0; n < h.length; n++) {
+      c = Math.cos(w * n); s = Math.sin(w * n);
+      dre += h[n] * c; dim -= h[n] * s;
+      nre += n * h[n] * c; nim -= n * h[n] * s;
+    }
+    var d = dre * dre + dim * dim;
+    if (d < 1e-12) { return NaN; }
+    return (nre * dre + nim * dim) / d;
+  }
+
+  function polyDivRoot(c, r) {
+    var n = c.length - 1, q, i, rem;
+    if (n < 1) { return { q: [0], rem: c[0] }; }
+    q = new Array(n);
+    q[0] = c[0];
+    for (i = 1; i < n; i++) { q[i] = c[i] + r * q[i - 1]; }
+    rem = c[n] + r * q[n - 1];
+    return { q: q, rem: rem };
+  }
+
+  function rootMult(h, r) {
+    var c = h.slice(), m = 0, scale = 0, i, d;
+    for (i = 0; i < c.length; i++) { scale += Math.abs(c[i]); }
+    if (scale < 1e-9) { return 0; }
+    while (c.length > 1 && m < 9) {
+      d = polyDivRoot(c, r);
+      if (Math.abs(d.rem) > 1e-6 * Math.max(1, scale)) { break; }
+      c = d.q;
+      m++;
+    }
+    return m;
+  }
+
+  function stemPlot(cv, h, opt) {
+    opt = opt || {};
+    var P = prep(cv, opt.height || 200);
+    if (!P) { return; }
+    var ctx = P.ctx, w = P.w, ht = P.h;
+    var N = h.length - 1, i, lo = 0, hi = 0;
+    for (i = 0; i < h.length; i++) { if (h[i] < lo) { lo = h[i]; } if (h[i] > hi) { hi = h[i]; } }
+    var span = hi - lo;
+    if (span < 1e-9) { span = 1; hi = 1; }
+    var b = { x: 36, y: 30, w: Math.max(20, w - 36 - 16), h: Math.max(20, ht - 30 - 30) };
+    var ax = pframe(ctx, b, [-0.55, N + 0.55], [lo - span * 0.22, hi + span * 0.22], {
+      xticks: nRange(0, N),
+      xfmt: function (v) { return String(Math.round(v)); },
+      yn: 3,
+      title: opt.title || 'h[n]'
+    });
+    var X = ax.X, Y = ax.Y;
+    if (opt.alpha !== undefined && opt.alpha !== null) {
+      line(ctx, X(opt.alpha), b.y, X(opt.alpha), b.y + b.h, col('--accent2'), 1.6, [5, 4]);
+      var aTxt = 'α = N/2 = ' + nm(opt.alpha, 2);
+      var aW = textW(aTxt, 10.5);
+      var aX = X(opt.alpha) + 13, aAlign = 'left';
+      if (aX + aW > b.x + b.w - 4) {
+        if (X(opt.alpha) - 6 - aW > b.x + 4) { aAlign = 'right'; aX = X(opt.alpha) - 6; }
+        else { aAlign = 'right'; aX = b.x + b.w - 6; }
+      }
+      tagText(ctx, aTxt, aX, b.y + 9, col('--accent2'), 10.5, aAlign);
+    }
+    if (opt.showMirror) {
+      for (i = 0; i <= N; i++) {
+        if (N - i === i) { continue; }
+        if (Math.abs(h[N - i] - h[i]) < 1e-9) {
+          line(ctx, X(i), Y(h[i]), X(N - i), Y(h[i]), col('--accent2'), 1.2, [3, 4]);
+        }
+      }
+    }
+    for (i = 0; i <= N; i++) {
+      line(ctx, X(i), Y(0), X(i), Y(h[i]), col('--accent'), 2.2);
+      circle(ctx, X(i), Y(h[i]), 4, col('--accent'), 0, null, true);
+      label(ctx, nm(h[i], 2), X(i), Y(h[i]) + (h[i] >= 0 ? -12 : 13), col('--accent'), '10.5px ' + FONT, 'center', 'middle');
+    }
+  }
+
+  function lpFreq(h, alpha, t, broken, m1, mm1) {
+    var cv = $('cv-lp-freq');
+    var P = prep(cv, 440);
+    if (!P) { return null; }
+    var ctx = P.ctx, w = P.w, ht = P.h;
+    var M = 180, i, wv, c;
+    var mg = [], raw = [], gd = [], ws = [];
+    for (i = 0; i <= M; i++) {
+      wv = Math.PI * i / M;
+      ws.push(wv);
+      c = freqAt(h, wv);
+      mg.push(Math.sqrt(c.re * c.re + c.im * c.im));
+      raw.push(Math.atan2(c.im, c.re));
+      gd.push(gdAt(h, wv));
+    }
+    var th = [], prevRaw = null, prevTh = null, d;
+    for (i = 0; i <= M; i++) {
+      if (mg[i] < 1e-9) { th.push(NaN); continue; }
+      if (prevTh === null) { th.push(raw[i]); }
+      else {
+        d = raw[i] - prevRaw;
+        while (d > Math.PI) { d -= TAU; }
+        while (d < -Math.PI) { d += TAU; }
+        th.push(prevTh + d);
+      }
+      prevRaw = raw[i];
+      prevTh = th[i];
+    }
+    var off = [], mgmax = 0;
+    for (i = 0; i <= M; i++) {
+      if (mg[i] > mgmax) { mgmax = mg[i]; }
+      if (isFinite(th[i])) { off.push(th[i] + alpha * ws[i]); }
+    }
+    var offSort = off.slice();
+    offSort.sort(function (a, b) { return a - b; });
+    var beta = offSort.length ? offSort[Math.floor(offSort.length / 2)] : 0;
+    var dev = 0;
+    for (i = 0; i < off.length; i++) { dev = Math.max(dev, Math.abs(off[i] - beta)); }
+
+    var gcl = [], gsum = 0, gcnt = 0, glo = alpha, ghi = alpha;
+    var gRawLo = alpha, gRawHi = alpha;
+    for (i = 0; i <= M; i++) {
+      if (isFinite(gd[i]) && mg[i] > 0.06 * Math.max(mgmax, 1e-9)) {
+        gcl.push(clamp(gd[i], alpha - 2, alpha + 2));
+        gsum += gd[i];
+        gcnt++;
+        if (gd[i] < gRawLo) { gRawLo = gd[i]; }
+        if (gd[i] > gRawHi) { gRawHi = gd[i]; }
+      } else {
+        gcl.push(NaN);
+      }
+    }
+    for (i = 0; i <= M; i++) {
+      if (isFinite(gcl[i])) {
+        if (gcl[i] < glo) { glo = gcl[i]; }
+        if (gcl[i] > ghi) { ghi = gcl[i]; }
+      }
+    }
+    var gConst = (gRawHi - gRawLo) < 0.02;
+
+    var padL = 52, padR = 18, top = 26, gap = 44, bot = 26;
+    var ph = (ht - top - bot - 2 * gap) / 3;
+    if (ph < 36) { ph = 36; }
+    var bx = padL, bw = Math.max(30, w - padL - padR);
+    var b1 = { x: bx, y: top, w: bw, h: ph };
+    var b2 = { x: bx, y: top + ph + gap, w: bw, h: ph };
+    var b3 = { x: bx, y: top + 2 * (ph + gap), w: bw, h: ph };
+    var XT = (w < 430) ? [0, Math.PI / 2, Math.PI]
+      : [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, Math.PI];
+    var xF = function (v) { return piTxt(v); };
+
+    var a1 = pframe(ctx, b1, [0, Math.PI], [0, Math.max(mgmax * 1.18, 1e-6)], {
+      xticks: XT, xfmt: xF, yn: 3, title: '幅度 |H|'
+    });
+    var pts = [], i2;
+    for (i2 = 0; i2 <= M; i2++) { pts.push([a1.X(ws[i2]), a1.Y(mg[i2])]); }
+    ppoly(ctx, pts, col('--accent'), 2.2);
+    if (m1 > 0) {
+      circle(ctx, a1.X(0), a1.Y(0), 4.5, col('--accent2'), 1.8);
+      tagText(ctx, 'z=1 ' + MULT[m1], a1.X(0) + 8, b1.y + 9, col('--accent2'), 10, 'left');
+    }
+    if (mm1 > 0) {
+      circle(ctx, a1.X(Math.PI), a1.Y(0), 4.5, col('--accent2'), 1.8);
+      tagText(ctx, 'z=−1 ' + MULT[mm1], a1.X(Math.PI) - 8, b1.y + 9, col('--accent2'), 10, 'right');
+    }
+    var iMin = -1, mgMin = Infinity;
+    for (i2 = 1; i2 < M; i2++) {
+      if (mg[i2] < mgMin) { mgMin = mg[i2]; iMin = i2; }
+    }
+    var innerZero = (ws[iMin] > 0.08 * Math.PI && ws[iMin] < 0.92 * Math.PI && mgMin < 0.08 * mgmax);
+    if (innerZero) {
+      circle(ctx, a1.X(ws[iMin]), a1.Y(mgMin), 4.5, col('--accent2'), 1.8);
+      tagText(ctx, '零点 ' + piTxt(ws[iMin]), a1.X(ws[iMin]) + 8, a1.Y(mgMin) - 14, col('--accent2'), 10, 'left');
+    }
+
+    var ylo = Infinity, yhi = -Infinity, ref;
+    for (i2 = 0; i2 <= M; i2++) {
+      if (isFinite(th[i2])) { ylo = Math.min(ylo, th[i2]); yhi = Math.max(yhi, th[i2]); }
+      ref = -alpha * ws[i2] + beta;
+      ylo = Math.min(ylo, ref); yhi = Math.max(yhi, ref);
+    }
+    if (!isFinite(ylo)) { ylo = -1; yhi = 1; }
+    var padT = Math.max(0.16, (yhi - ylo) * 0.1);
+    var a2 = pframe(ctx, b2, [0, Math.PI], [ylo - padT, yhi + padT], {
+      xticks: XT, xfmt: xF, yn: 3, title: '相位 θ(ω)'
+    });
+    ppoly(ctx, [[a2.X(0), a2.Y(beta)], [a2.X(Math.PI), a2.Y(-alpha * Math.PI + beta)]], col('--muted'), 1.5, [5, 4]);
+    pts = [];
+    for (i2 = 0; i2 <= M; i2++) { pts.push([a2.X(ws[i2]), isFinite(th[i2]) ? a2.Y(th[i2]) : NaN]); }
+    ppoly(ctx, pts, col('--accent2'), 2.2);
+
+    if (ghi - glo < 0.5) { glo = alpha - 0.5; ghi = alpha + 0.5; }
+    var padG = Math.max(0.1, (ghi - glo) * 0.15);
+    var a3 = pframe(ctx, b3, [0, Math.PI], [glo - padG, ghi + padG], {
+      xticks: XT, xfmt: xF, yn: 3, title: '群延迟 τg(ω)'
+    });
+    line(ctx, a3.X(0), a3.Y(alpha), a3.X(Math.PI), a3.Y(alpha), col('--muted'), 1.4, [5, 4]);
+    pts = [];
+    for (i2 = 0; i2 <= M; i2++) { pts.push([a3.X(ws[i2]), isFinite(gcl[i2]) ? a3.Y(gcl[i2]) : NaN]); }
+    ppoly(ctx, pts, col('--accent'), 2.2);
+    tagText(ctx, 'τg = α = ' + nm(alpha, 2), a3.X(Math.PI * 0.58), a3.Y(alpha) - 11, col('--muted'), 10, 'left');
+    var gGap = -1;
+    for (i2 = 1; i2 < M; i2++) {
+      if (!isFinite(gcl[i2]) && isFinite(gcl[i2 - 1])) { gGap = i2; break; }
+    }
+    if (gGap > 0) {
+      var gTxt = '零点处 τg 无定义';
+      var gW = textW(gTxt, 10);
+      var gx = a3.X(ws[gGap]) + 22;
+      var gAlign = 'center';
+      if (gx + gW / 2 > b3.x + b3.w - 4) { gAlign = 'right'; gx = b3.x + b3.w - 4; }
+      else if (gx - gW / 2 < b3.x + 4) { gAlign = 'left'; gx = b3.x + 4; }
+      tagText(ctx, gTxt, gx, b3.y + 11, col('--muted'), 10, gAlign);
+    }
+
+    return {
+      beta: beta,
+      dev: dev,
+      gdMean: gcnt ? gsum / gcnt : alpha,
+      gdLo: gRawLo,
+      gdHi: gRawHi,
+      constant: gConst
+    };
+  }
+
+  function lpZeroTxt(t, m1, mm1, broken) {
+    var parts = [];
+    if (m1 > 0) { parts.push('z = 1 ' + MULT[m1]); }
+    if (mm1 > 0) { parts.push('z = −1 ' + MULT[mm1]); }
+    var s = parts.length ? parts.join('、') : '无（z = ±1 处都不是零点）';
+    if (!broken) { s += '；' + LP_NAME[t] + '要求 ' + LP_EXP[t]; }
+    return s;
+  }
+
+  function lpRender() {
+    var t = LP_STATE.t, broken = LP_STATE.broken;
+    var h = LP_H[t].slice();
+    if (broken) { h[1] = h[1] + 0.9; }
+    var N = h.length - 1, alpha = N / 2;
+    var m1 = rootMult(h, 1), mm1 = rootMult(h, -1);
+
+    stemPlot($('cv-lp-h'), h, { height: 215, alpha: alpha, showMirror: !broken, title: 'h[n]' });
+    setText($('lp-hcap'), 'h = ' + hTxt(h) + '，N = ' + N + '、长度 ' + (N + 1) + '；' +
+      (broken ? '对称已打乱：h[n] ≠ ' + (t <= 2 ? 'h' : '−h') + '[N−n]，不再是线性相位。'
+        : '严格 ' + (t <= 2 ? '偶' : '奇') + '对称：h[n] = ' + (t <= 2 ? '' : '−') + 'h[N−n] 逐点成立。'));
+
+    var st = lpFreq(h, alpha, t, broken, m1, mm1);
+
+    setVal('lp-kind', broken ? '非线性相位' : LP_NAME[t] + ' · ' + LP_SYM[t], broken ? 'warn' : '');
+    setVal('lp-n', String(N));
+    setVal('lp-len', String(N + 1));
+    setVal('lp-alpha', nm(alpha, 2) + (N % 2 ? '（半整数）' : ''));
+    if (st) {
+      if (st.constant) { setVal('lp-gd', nm(st.gdMean, 2) + '，常数', 'ok'); }
+      else { setVal('lp-gd', nm(st.gdLo, 2) + ' … ' + nm(st.gdHi, 2) + '，在变', 'warn'); }
+      setVal('lp-beta', '≈ ' + piTxt(st.beta));
+      setVal('lp-dev', st.dev < 0.02 ? '≈ 0（是直线）' : nm(st.dev, 2) + ' rad（弯了）', st.dev < 0.02 ? 'ok' : 'warn');
+    }
+    setVal('lp-zeros', lpZeroTxt(t, m1, mm1, broken), broken ? 'warn' : '');
+  }
+
+  function bindLP() {
+    eachEl('.lp-type', function (el) {
+      on(el, 'click', function () {
+        var t = parseInt(el.getAttribute('data-t'), 10);
+        LP_STATE.t = (t >= 1 && t <= 4) ? t : 1;
+        eachEl('.lp-type', function (b) { setPressed(b, b === el); });
+        lpRender();
+      });
+    });
+    on($('lp-break'), 'click', function () {
+      LP_STATE.broken = !LP_STATE.broken;
+      setPressed($('lp-break'), LP_STATE.broken);
+      lpRender();
+    });
+  }
+
+  /* ==================== ② 由 h[n] 判类型 ==================== */
+
+  var JD_CASES = [
+    { h: [1, 9, 9, 1], note: '课件练习 1' },
+    { h: [1, -2, 3, -2, 1], note: '课件练习 2' },
+    { h: [1, 3, 0, -3, -1], note: '课件练习 3：H(z) = 1 + 3z⁻¹ − 3z⁻³ − z⁻⁴' },
+    { h: [1, 9, -9, -1], note: '课件练习 4' },
+    { h: [1, 4, 4, 4, 1], note: '全正系数，两端都不是零点' }
+  ];
+  var JD_TYPE = { 1: '第一类', 2: '第二类', 3: '第三类', 4: '第四类' };
+  var JD_USE = {
+    1: '低通、高通、带通、带阻',
+    2: '低通、带通（ω = π 处必零，做不了高通）',
+    3: '只能带通（两端都必零）',
+    4: '高通、带通（ω = 0 处必零）'
+  };
+  var JD = { i: 0 };
+
+  function sumPow(h, s) {
+    var t = 0, i;
+    for (i = 0; i < h.length; i++) { t += h[i] * Math.pow(s, i); }
+    return t;
+  }
+
+  function analyseH(h) {
+    var N = h.length - 1, i, ev = true, od = true, type = 0;
+    for (i = 0; i <= N; i++) {
+      if (Math.abs(h[i] - h[N - i]) > 1e-9) { ev = false; }
+      if (Math.abs(h[i] + h[N - i]) > 1e-9) { od = false; }
+    }
+    if (ev && !od) { type = (N % 2 === 0) ? 1 : 2; }
+    if (od && !ev) { type = (N % 2 === 0) ? 3 : 4; }
+    return { N: N, len: N + 1, ev: ev, od: od, type: type, H1: sumPow(h, 1), Hm1: sumPow(h, -1) };
+  }
+
+  function jdRender() {
+    var cse = JD_CASES[JD.i], h = cse.h, a = analyseH(h);
+    setText($('jd-cap'), 'h = ' + hTxt(h) + '，0 ≤ n ≤ ' + a.N + '（' + cse.note + '）。紫色虚线是对称中心 α = N/2 = ' + nm(a.N / 2, 2) + '。');
+    stemPlot($('cv-jd-h'), h, { height: 210, alpha: a.N / 2, showMirror: true, title: 'h[n]' });
+  }
+
+  function jdReset() {
+    setHidden($('jd-verdict'), true);
+    setHidden($('jd-hint'), true);
+    eachEl('.jd-ans', function (b) { setPressed(b, false); });
+  }
+
+  function jdVerdict(a, h, t) {
+    var sym = a.ev ? '偶对称' : '奇对称';
+    var symLine = a.ev ? 'h[n] = h[N−n] 逐项成立' : 'h[n] = −h[N−n] 逐项成立';
+    var Npar = (a.N % 2 === 0) ? '偶' : '奇';
+    var zero;
+    if (t === 1) {
+      zero = '第一类没有结构性的固有零点：H(1) = ' + nm(a.H1, 2) + '、H(−1) = ' + nm(a.Hm1, 2) + '，都不为零，与「无固有零点」一致。';
+    } else if (t === 2) {
+      zero = 'z = −1 必零：H(−1) = ' + nm(a.Hm1, 2) + '；H(1) = ' + nm(a.H1, 2) + ' ≠ 0。';
+    } else if (t === 3) {
+      zero = 'z = ±1 都必零：H(1) = ' + nm(a.H1, 2) + '、H(−1) = ' + nm(a.Hm1, 2) + '。';
+    } else {
+      zero = 'z = 1 必零：H(1) = ' + nm(a.H1, 2) + '；H(−1) = ' + nm(a.Hm1, 2) + '。';
+    }
+    return '<strong>对：' + JD_TYPE[t] + '</strong>' +
+      '<p>对称性：h = ' + hTxt(h) + '，' + symLine + ' → ' + sym + '，α = N/2 = ' + nm(a.N / 2, 2) + '。</p>' +
+      '<p>长度：N = ' + a.N + '（长度 ' + a.len + '，' + (a.N % 2 === 0 ? 'N 为偶数' : 'N 为奇数') + '）→ ' + sym + ' + N ' + Npar + ' = ' + JD_TYPE[t] + '。</p>' +
+      '<p>固有零点：' + zero + '适用：' + JD_USE[t] + '。</p>';
+  }
+
+  function jdHint(a, h, t) {
+    var actualSym = a.ev ? '偶' : '奇';
+    var pickedSym = (t <= 2) ? '偶' : '奇';
+    var base = 'h = ' + hTxt(h) + '。';
+    if (actualSym !== pickedSym) {
+      return base + '先逐项比 h[n] 与 h[N−n]：这里是 ' + actualSym + '对称，你选的 ' + JD_TYPE[t] + ' 属' + pickedSym + '对称。对称方式定了，再数长度奇偶。';
+    }
+    return base + '对称方式对了，长度看错：N = ' + a.N + '（' + (a.N % 2 === 0 ? '偶数' : '奇数') + '），长度 ' + a.len + ' 是' + (a.len % 2 === 0 ? '偶数' : '奇数') + '；' + actualSym + '对称 + N ' + (a.N % 2 === 0 ? '偶' : '奇') + ' 才是' + JD_TYPE[a.type] + '。';
+  }
+
+  function jdAnswer(t) {
+    var h = JD_CASES[JD.i].h;
+    var a = analyseH(h);
+    eachEl('.jd-ans', function (b) {
+      setPressed(b, parseInt(b.getAttribute('data-t'), 10) === t);
+    });
+    if (t === a.type) {
+      setHidden($('jd-verdict'), false);
+      setHidden($('jd-hint'), true);
+      setHTML($('jd-verdict'), jdVerdict(a, h, t));
+    } else {
+      setHidden($('jd-verdict'), true);
+      setHidden($('jd-hint'), false);
+      setHTML($('jd-hint'), '<span class="lbl">再想一步：</span>' + jdHint(a, h, t));
+    }
+  }
+
+  function bindJD() {
+    eachEl('.jd-case', function (el) {
+      on(el, 'click', function () {
+        var i = parseInt(el.getAttribute('data-i'), 10);
+        JD.i = (i >= 0 && i < JD_CASES.length) ? i : 0;
+        eachEl('.jd-case', function (b) { setPressed(b, b === el); });
+        jdReset();
+        jdRender();
+      });
+    });
+    eachEl('.jd-ans', function (el) {
+      on(el, 'click', function () {
+        var t = parseInt(el.getAttribute('data-t'), 10);
+        if (t >= 1 && t <= 4) { jdAnswer(t); }
+      });
+    });
+  }
+
+  /* ==================== ③ 零点四元组 ==================== */
+
+  var ZR_NAMES = ['z₀', 'z₀*', '1/z₀', '1/z₀*'];
+  var ZR = { z: { re: 0.5, im: 0.5 }, mode: 'free', type: 1, view: null, drag: false };
+
+  function quartetPts(z0) {
+    var inv = cinv(z0);
+    var cand = [z0, { re: z0.re, im: -z0.im }, inv, { re: inv.re, im: -inv.im }];
+    var out = [], i, j, dup;
+    for (i = 0; i < cand.length; i++) {
+      dup = false;
+      for (j = 0; j < out.length; j++) {
+        if (Math.abs(cand[i].re - out[j].re) < 1e-6 && Math.abs(cand[i].im - out[j].im) < 1e-6) { dup = true; }
+      }
+      if (!dup) { out.push(cand[i]); }
+    }
+    return out;
+  }
+
+  function zrNameOf(pt, z0) {
+    var inv = cinv(z0);
+    var cand = [z0, { re: z0.re, im: -z0.im }, inv, { re: inv.re, im: -inv.im }];
+    var names = [], i;
+    for (i = 0; i < 4; i++) {
+      if (Math.abs(cand[i].re - pt.re) < 1e-6 && Math.abs(cand[i].im - pt.im) < 1e-6) { names.push(ZR_NAMES[i]); }
+    }
+    if (names.length === 4) {
+      return 'z₀ = ' + (Math.abs(pt.re - 1) < 1e-6 ? '1' : '−1');
+    }
+    if (!names.length) { return 'z'; }
+    return names.join(' = ');
+  }
+
+  function zrPlan(z0, type) {
+    var pts = quartetPts(z0);
+    var has1 = false, hasm1 = false, i;
+    for (i = 0; i < pts.length; i++) {
+      if (Math.abs(pts[i].re - 1) < 1e-6 && Math.abs(pts[i].im) < 1e-6) { has1 = true; }
+      if (Math.abs(pts[i].re + 1) < 1e-6 && Math.abs(pts[i].im) < 1e-6) { hasm1 = true; }
+    }
+    var p1even = (type === 1 || type === 2);
+    var pmEven = (type === 1 || type === 4);
+    var need1 = has1 ? (p1even ? 1 : 0) : (p1even ? 0 : 1);
+    var needm1 = hasm1 ? (pmEven ? 1 : 0) : (pmEven ? 0 : 1);
+    var total = pts.length + need1 + needm1;
+    return {
+      pts: pts, has1: has1, hasm1: hasm1, need1: need1, needm1: needm1,
+      total: total, N: total, len: total + 1
+    };
+  }
+
+  function zrSq(ctx, v, z, color, txt) {
+    var p = zPt(v, z), d = 5;
     ctx.save();
-    ctx.globalAlpha = alpha === undefined ? (THEME_DARK ? 0.28 : 0.16) : alpha;
-    ctx.fillStyle = color || col('--accent2');
-    if (kind === 'out') {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(p.x - d, p.y - d, 2 * d, 2 * d);
+    ctx.restore();
+    tagText(ctx, txt, p.x, p.y - 13, color, 10, 'center');
+  }
+
+  function zrRender() {
+    var cv = $('cv-zr');
+    var P = prep(cv, 400);
+    if (!P) { return; }
+    var ctx = P.ctx, w = P.w, ht = P.h;
+    var v = makeView(w, ht, 2.05);
+    ZR.view = v;
+    drawFrame(ctx, v);
+    var z0 = ZR.z;
+    var plan = zrPlan(z0, ZR.type);
+    var inv = cinv(z0);
+    var zc = { re: z0.re, im: -z0.im };
+    var zic = { re: inv.re, im: -inv.im };
+
+    if (Math.abs(z0.im) > 1e-6) {
+      var p0 = zPt(v, z0), pc = zPt(v, zc);
+      line(ctx, p0.x, p0.y, pc.x, pc.y, col('--accent2'), 1.3, [4, 4]);
+      var pi1 = zPt(v, inv), pic = zPt(v, zic);
+      line(ctx, pi1.x, pi1.y, pic.x, pic.y, col('--accent2'), 1.3, [4, 4]);
+    }
+    if (Math.abs(cabs(z0) - 1) > 1e-6) {
+      var far = cabs(inv) > cabs(z0) ? inv : z0;
+      var pf = zPt(v, far);
+      line(ctx, v.cx, v.cy, pf.x, pf.y, col('--accent2'), 1.3, [4, 4]);
+    }
+
+    var i, pt;
+    for (i = 1; i < plan.pts.length; i++) {
+      pt = plan.pts[i];
+      drawZeroDot(ctx, v, pt, col('--accent2'), zrNameOf(pt, z0), { r: 3.4, dy: 11 });
+    }
+    drawZeroDot(ctx, v, z0, col('--accent'), zrNameOf(z0, z0), { r: 5, ring: true, dy: 12 });
+
+    if (plan.need1 > 0) { zrSq(ctx, v, { re: 1, im: 0 }, col('--warn'), '补 z=1'); }
+    if (plan.needm1 > 0) { zrSq(ctx, v, { re: -1, im: 0 }, col('--warn'), '补 z=−1'); }
+
+    var modeTxt;
+    if (Math.abs(z0.im) < 1e-6 && Math.abs(Math.abs(z0.re) - 1) < 1e-6) {
+      modeTxt = '当前 z₀ = ' + cfmt(z0, 3) + '：落在 z = ±1 上，两种配对自己指回自己，只剩一个零点，重数按类型补。';
+    } else if (Math.abs(z0.im) < 1e-6) {
+      modeTxt = '当前 z₀ = ' + cfmt(z0, 3) + '：落在实轴，共轭那一步不产生新点，只剩一对互为倒数的零点。';
+    } else if (Math.abs(cabs(z0) - 1) < 1e-6) {
+      modeTxt = '当前 z₀ = ' + cfmt(z0, 3) + '：落在单位圆，1/z₀ = z₀*，倒数与共轭重合，只剩一对共轭零点。';
+    } else {
+      modeTxt = '当前 z₀ = ' + cfmt(z0, 3) + '：圆内、不在实轴，四元组四个点互不相同。拖动它，另外三个跟着补齐。';
+    }
+    setText($('zr-mode-txt'), modeTxt);
+
+    var names = [];
+    for (i = 0; i < plan.pts.length; i++) { names.push(zrNameOf(plan.pts[i], z0)); }
+    setVal('zr-z0', cfmt(z0, 3));
+    setVal('zr-list', names.join('、'));
+    setVal('zr-count', String(plan.pts.length) + ' 个');
+    var addTxt = [];
+    if (plan.need1 > 0) { addTxt.push('z = 1 ×' + plan.need1); }
+    if (plan.needm1 > 0) { addTxt.push('z = −1 ×' + plan.needm1); }
+    setVal('zr-add', addTxt.length ? addTxt.join('、') : '不用补');
+    setVal('zr-order', plan.N + '（长度 ' + plan.len + '）');
+
+    var par = ((ZR.type === 1 || ZR.type === 3) ? '偶' : '奇');
+    var okPar = ((ZR.type === 1 || ZR.type === 3) ? plan.N % 2 === 0 : plan.N % 2 === 1);
+    var req = {
+      1: 'z = ±1 都不必补，出现时按偶数重配成对',
+      2: 'z = −1 必零（奇数重），z = 1 出现时按偶数重',
+      3: 'z = ±1 都必零（奇数重）',
+      4: 'z = 1 必零（奇数重），z = −1 出现时按偶数重'
+    };
+    var addLine;
+    if (plan.need1 || plan.needm1) {
+      addLine = '补上' + (plan.need1 ? ' z = 1 一个' : '') + (plan.needm1 ? (plan.need1 ? '、' : ' ') + 'z = −1 一个' : '') + '。';
+    } else {
+      addLine = '这一档不用补 z = ±1。';
+    }
+    var dedupeLine;
+    if (plan.pts.length === 4) { dedupeLine = '四个点互不相同'; }
+    else if (plan.pts.length === 2) { dedupeLine = '四步写出来只剩两个不重复的点'; }
+    else { dedupeLine = '四步写出来只剩一个点'; }
+
+    setHTML($('zr-check'),
+      '<div><span class="lbl">四元组：</span>z₀ = ' + cfmt(z0, 3) + '，取共轭得 ' + cfmt(zc, 3) + '、取倒数得 ' + cfmt(inv, 3) + '、两者都取得 ' + cfmt(zic, 3) + '；' + dedupeLine + '。</div>' +
+      '<div><span class="lbl">按' + JD_TYPE[ZR.type] + '：</span>' + req[ZR.type] + '。' + addLine + '</div>' +
+      '<div><span class="lbl">自检：</span>零点总数 <b>' + plan.N + '</b> = 阶数 N，长度 N+1 = ' + plan.len + '；N 是' + (plan.N % 2 ? '奇' : '偶') + '数，与' + JD_TYPE[ZR.type] + '要求的 N ' + par + '一致 ' + (okPar ? '✓' : '✗') + '。</div>');
+  }
+
+  function zrPointer(ev) {
+    var cv = $('cv-zr'), v = ZR.view;
+    if (!cv || !v) { return; }
+    var xy = localXY(cv, ev);
+    zrSetFrom((xy[0] - v.cx) / v.s, (v.cy - xy[1]) / v.s);
+  }
+
+  function zrSetFrom(re, im) {
+    var z, mo, k;
+    if (ZR.mode === 'pm1') {
+      z = { re: re >= 0 ? 1 : -1, im: 0 };
+    } else if (ZR.mode === 'real') {
+      z = { re: clamp(re, -1.6, 1.6), im: 0 };
+    } else if (ZR.mode === 'circle') {
+      var ang = Math.atan2(im, re);
+      z = { re: Math.cos(ang), im: Math.sin(ang) };
+    } else {
+      z = { re: clamp(re, -1.7, 1.7), im: clamp(im, -1.7, 1.7) };
+      mo = cabs(z);
+      if (mo < 0.6) {
+        k = 0.6 / (mo || 1e-9);
+        z = { re: z.re * k, im: z.im * k };
+      } else if (mo > 1.7) {
+        k = 1.7 / mo;
+        z = { re: z.re * k, im: z.im * k };
+      }
+    }
+    ZR.z = z;
+    zrRender();
+  }
+
+  function zrSnapCurrent() {
+    var z = ZR.z, a;
+    if (ZR.mode === 'real') { ZR.z = { re: clamp(z.re, -1.7, 1.7), im: 0 }; }
+    else if (ZR.mode === 'circle') {
+      a = Math.atan2(z.im, z.re);
+      ZR.z = { re: Math.cos(a), im: Math.sin(a) };
+    } else if (ZR.mode === 'pm1') {
+      ZR.z = { re: z.re >= 0 ? 1 : -1, im: 0 };
+    }
+  }
+
+  function bindZR() {
+    eachEl('.zr-mode', function (el) {
+      on(el, 'click', function () {
+        var m = el.getAttribute('data-m');
+        ZR.mode = (m === 'real' || m === 'circle' || m === 'pm1') ? m : 'free';
+        eachEl('.zr-mode', function (b) { setPressed(b, b === el); });
+        zrSnapCurrent();
+        zrRender();
+      });
+    });
+    eachEl('.zr-type', function (el) {
+      on(el, 'click', function () {
+        var t = parseInt(el.getAttribute('data-t'), 10);
+        ZR.type = (t >= 1 && t <= 4) ? t : 1;
+        eachEl('.zr-type', function (b) { setPressed(b, b === el); });
+        zrRender();
+      });
+    });
+    var cv = $('cv-zr');
+    on(cv, 'pointerdown', function (ev) {
+      ZR.drag = true;
+      if (ev.preventDefault) { ev.preventDefault(); }
+      if (cv.setPointerCapture && ev.pointerId !== undefined) {
+        try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
+      }
+      zrPointer(ev);
+    });
+    on(cv, 'pointermove', function (ev) {
+      if (!ZR.drag) { return; }
+      if (ev.preventDefault) { ev.preventDefault(); }
+      zrPointer(ev);
+    });
+    on(cv, 'pointerup', function () { ZR.drag = false; });
+    on(cv, 'pointercancel', function () { ZR.drag = false; });
+    on(cv, 'pointerleave', function () { ZR.drag = false; });
+  }
+
+  /* ==================== ④ 简单滤波器 ==================== */
+
+  var SF = { kind: 'ma', L: 4, p: 0.6, r: 0.85, w0: 0.5 };
+
+  function sfCoeffs() {
+    var k = SF.kind, b = [], i, w0, c, r, numRaw, den, g;
+    if (k === 'ma') {
+      for (i = 0; i < SF.L; i++) { b.push(1 / SF.L); }
+      return { b: b, a: [1], g: 1 };
+    }
+    if (k === 'lp') { return { b: [(1 - SF.p) / 2, (1 - SF.p) / 2], a: [1, -SF.p], g: 1 }; }
+    if (k === 'hp') { return { b: [(1 + SF.p) / 2, -(1 + SF.p) / 2], a: [1, -SF.p], g: 1 }; }
+    w0 = SF.w0 * Math.PI; c = Math.cos(w0); r = SF.r;
+    numRaw = 2 - 2 * c;
+    den = 1 - 2 * r * c + r * r;
+    g = den / numRaw;
+    return { b: [g, -2 * c * g, g], a: [1, -2 * r * c, r * r], g: g };
+  }
+
+  function sfEval(w) {
+    var co = sfCoeffs(), br = 0, bi = 0, ar = 0, ai = 0, i, k2;
+    for (i = 0; i < co.b.length; i++) {
+      k2 = w * i;
+      br += co.b[i] * Math.cos(k2);
+      bi -= co.b[i] * Math.sin(k2);
+    }
+    for (i = 0; i < co.a.length; i++) {
+      k2 = w * i;
+      ar += co.a[i] * Math.cos(k2);
+      ai -= co.a[i] * Math.sin(k2);
+    }
+    var d = ar * ar + ai * ai;
+    if (d < 1e-16) { return 0; }
+    var re = (br * ar + bi * ai) / d, im = (bi * ar - br * ai) / d;
+    return Math.sqrt(re * re + im * im);
+  }
+
+  function sfRoots() {
+    var k = SF.kind, zs = [], ps = [], i, a, w0;
+    if (k === 'ma') {
+      for (i = 1; i < SF.L; i++) {
+        a = TAU * i / SF.L;
+        zs.push({ re: Math.cos(a), im: Math.sin(a) });
+      }
+      ps.push({ re: 0, im: 0 });
+      return { zs: zs, ps: ps, poleMult: SF.L - 1 };
+    }
+    if (k === 'lp') {
+      zs.push({ re: -1, im: 0 });
+      ps.push({ re: SF.p, im: 0 });
+      return { zs: zs, ps: ps, poleMult: 1 };
+    }
+    if (k === 'hp') {
+      zs.push({ re: 1, im: 0 });
+      ps.push({ re: SF.p, im: 0 });
+      return { zs: zs, ps: ps, poleMult: 1 };
+    }
+    w0 = SF.w0 * Math.PI;
+    zs.push({ re: Math.cos(w0), im: Math.sin(w0) }, { re: Math.cos(w0), im: -Math.sin(w0) });
+    ps.push({ re: SF.r * Math.cos(w0), im: SF.r * Math.sin(w0) }, { re: SF.r * Math.cos(w0), im: -SF.r * Math.sin(w0) });
+    return { zs: zs, ps: ps, poleMult: 1 };
+  }
+
+  function sfCut(mags, maxM) {
+    var n = mags.length, i, thr, i0, iL, iR;
+    if (SF.kind === 'bs') {
+      i0 = Math.round(SF.w0 * (n - 1));
+      i0 = Math.min(n - 1, Math.max(0, i0));
+      thr = 1 / Math.SQRT2;
+      iL = i0;
+      iR = i0;
+      while (iL > 0 && mags[iL] < thr) { iL--; }
+      while (iR < n - 1 && mags[iR] < thr) { iR++; }
+      return {
+        kind: 'notch',
+        notch: i0 * Math.PI / (n - 1),
+        width: (iR - iL) * Math.PI / (n - 1)
+      };
+    }
+    thr = maxM / Math.SQRT2;
+    if (SF.kind === 'hp') {
+      for (i = n - 2; i >= 1; i--) {
+        if (mags[i] < thr) { return { kind: 'cut', w: (i + 0.5) * Math.PI / (n - 1) }; }
+      }
+      return { kind: 'cut', w: Math.PI };
+    }
+    for (i = 1; i < n; i++) {
+      if (mags[i] < thr) { return { kind: 'cut', w: (i - 0.5) * Math.PI / (n - 1) }; }
+    }
+    return { kind: 'cut', w: 0 };
+  }
+
+  function sfClassFrom(mags) {
+    var n = mags.length, i, mx = 0, mn = Infinity, m0 = mags[0], mp = mags[n - 1];
+    for (i = 0; i < n; i++) {
+      if (mags[i] > mx) { mx = mags[i]; }
+      if (mags[i] < mn) { mn = mags[i]; }
+    }
+    if (!(mx > 1e-9)) { return '全零'; }
+    if (mn < 0.25 * mx) {
+      var at0 = m0 < 0.25 * mx, atPi = mp < 0.25 * mx;
+      if (at0 && atPi) { return '带通'; }
+      if (at0) { return '高通'; }
+      if (atPi) { return '低通'; }
+      return '带阻';
+    }
+    if (m0 > 0.6 * mx && mp > 0.6 * mx) { return '全通型（两端都不归零）'; }
+    if (m0 > 0.6 * mx && mp < 0.4 * m0) { return '低通'; }
+    if (mp > 0.6 * mx && m0 < 0.4 * mp) { return '高通'; }
+    return '介于其间';
+  }
+
+  function sfFormula() {
+    if (SF.kind === 'ma') {
+      return '<div><span class="lbl">滑动平均 L = ' + SF.L + '：</span>H(z) = (1/L)·Σ<sub>k=0…L−1</sub> z<sup>−k</sup> = (1 − z<sup>−' + SF.L + '</sup>) / [' + SF.L + '(1 − z<sup>−1</sup>)]，零点在 z<sup>' + SF.L + '</sup> = 1（去掉 z = 1）上等间隔排开。</div>';
+    }
+    if (SF.kind === 'lp') {
+      return '<div><span class="lbl">一阶 IIR 低通 α = ' + nm(SF.p, 2) + '：</span>H(z) = ((1 − α)/2)·(1 + z<sup>−1</sup>) / (1 − αz<sup>−1</sup>)，零点 z = −1、极点 z = α；系数把 |H(0)| 归一化成 1。</div>';
+    }
+    if (SF.kind === 'hp') {
+      return '<div><span class="lbl">一阶 IIR 高通 α = ' + nm(SF.p, 2) + '：</span>H(z) = ((1 + α)/2)·(1 − z<sup>−1</sup>) / (1 − αz<sup>−1</sup>)，零点 z = 1、极点 z = α；系数把 |H(π)| 归一化成 1。</div>';
+    }
+    var g = sfCoeffs().g;
+    return '<div><span class="lbl">二阶带阻 ω<sub>0</sub> = ' + nm(SF.w0, 2) + 'π、r = ' + nm(SF.r, 2) + '：</span>H(z) = g·(1 − e<sup>jω0</sup>z<sup>−1</sup>)(1 − e<sup>−jω0</sup>z<sup>−1</sup>) / [(1 − re<sup>jω0</sup>z<sup>−1</sup>)(1 − re<sup>−jω0</sup>z<sup>−1</sup>)]，g = ' + nm(g, 3) + ' 按 |H(0)| = 1 归一化；零点在单位圆上、极点在半径 r 处，ω<sub>0</sub> 处幅频为零。</div>';
+  }
+
+  function sfRender() {
+    var M = 240, i, wv, m, mags = [], maxM = 0;
+    for (i = 0; i <= M; i++) {
+      wv = Math.PI * i / M;
+      m = sfEval(wv);
+      if (!isFinite(m)) { m = 0; }
+      mags.push(m);
+      if (m > maxM) { maxM = m; }
+    }
+    if (!(maxM > 0)) { maxM = 1; }
+    var cut = sfCut(mags, maxM);
+
+    var P = prep($('cv-sf-mag'), 255);
+    if (P) {
+      var ctx = P.ctx, w = P.w, ht = P.h;
+      var b = { x: 46, y: 28, w: Math.max(20, w - 46 - 14), h: Math.max(20, ht - 28 - 30) };
+      var a = pframe(ctx, b, [0, Math.PI], [0, maxM * 1.14], {
+        xticks: [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, Math.PI],
+        xfmt: function (v) { return piTxt(v); },
+        yn: 3,
+        title: '|H|'
+      });
+      var pts = [];
+      for (i = 0; i <= M; i++) { pts.push([a.X(Math.PI * i / M), a.Y(mags[i])]); }
+      ppoly(ctx, pts, col('--accent'), 2.2);
+      if (cut.kind === 'cut') {
+        line(ctx, a.X(cut.w), b.y, a.X(cut.w), b.y + b.h, col('--accent2'), 1.6, [5, 4]);
+        tagText(ctx, '3 dB ' + omTxt(cut.w), cut.w > Math.PI * 0.55 ? a.X(cut.w) - 5 : a.X(cut.w) + 5, b.y + 10, col('--accent2'), 10, cut.w > Math.PI * 0.55 ? 'right' : 'left');
+      } else {
+        line(ctx, a.X(cut.notch), b.y, a.X(cut.notch), b.y + b.h, col('--accent2'), 1.6, [5, 4]);
+        tagText(ctx, '陷波', a.X(cut.notch) + 5, b.y + 10, col('--accent2'), 10, 'left');
+      }
+    }
+
+    var P2 = prep($('cv-sf-plane'), 255);
+    if (P2) {
+      var ctx2 = P2.ctx;
+      var v = makeView(P2.w, P2.h, 2.2);
+      drawFrame(ctx2, v);
+      var rt = sfRoots(), j;
+      for (j = 0; j < rt.ps.length; j++) {
+        drawPoleX(ctx2, v, rt.ps[j], col('--warn'), '', { d: 4 });
+        if (rt.ps.length === 1 && rt.ps[j].re === 0 && rt.ps[j].im === 0 && rt.poleMult > 1) {
+          tagText(ctx2, rt.poleMult + ' 重', v.cx + 10, v.cy + 12, col('--warn'), 10, 'left');
+        }
+      }
+      for (j = 0; j < rt.zs.length; j++) {
+        drawZeroDot(ctx2, v, rt.zs[j], col('--accent2'), '', { r: 3.4 });
+      }
+    }
+
+    var h0 = sfEval(0), hmid = sfEval(Math.PI / 2), hpi = sfEval(Math.PI);
+    setVal('sf-h0', nm(h0, 3));
+    setVal('sf-hmid', nm(hmid, 3));
+    setVal('sf-hpi', nm(hpi, 3));
+    if (cut.kind === 'cut') {
+      setVal('sf-cut', '3 dB ≈ ' + omTxt(cut.w));
+    } else {
+      setVal('sf-cut', '陷波 ' + omTxt(cut.notch) + '（−3 dB 宽 ≈ ' + omTxt(cut.width) + '）');
+    }
+    setVal('sf-kindname', sfClassFrom(mags), 'ok');
+    setHTML($('sf-formula'), sfFormula());
+  }
+
+  function sfSyncCtrl() {
+    setHidden($('ctrl-sf-l'), SF.kind !== 'ma');
+    setHidden($('ctrl-sf-p'), !(SF.kind === 'lp' || SF.kind === 'hp'));
+    setHidden($('ctrl-sf-r'), SF.kind !== 'bs');
+    setHidden($('ctrl-sf-w'), SF.kind !== 'bs');
+  }
+
+  function bindSF() {
+    eachEl('.sf-kind', function (el) {
+      on(el, 'click', function () {
+        var k = el.getAttribute('data-k');
+        SF.kind = (k === 'lp' || k === 'hp' || k === 'bs') ? k : 'ma';
+        eachEl('.sf-kind', function (b2) { setPressed(b2, b2 === el); });
+        sfSyncCtrl();
+        sfRender();
+      });
+    });
+    var lEl = $('in-sf-l'), pEl = $('in-sf-p'), rEl = $('in-sf-r'), wEl = $('in-sf-w');
+    on(lEl, 'input', function () {
+      var v = parseFloat(lEl.value);
+      SF.L = isFinite(v) ? clamp(Math.round(v), 2, 8) : 4;
+      setText($('sf-lv'), 'L = ' + SF.L);
+      sfRender();
+    });
+    on(pEl, 'input', function () {
+      var v = parseFloat(pEl.value);
+      SF.p = isFinite(v) ? clamp(v, 0, 0.95) : 0.6;
+      setText($('sf-pv'), 'α = ' + nm(SF.p, 2));
+      sfRender();
+    });
+    on(rEl, 'input', function () {
+      var v = parseFloat(rEl.value);
+      SF.r = isFinite(v) ? clamp(v, 0.3, 0.98) : 0.85;
+      setText($('sf-rv'), 'r = ' + nm(SF.r, 2));
+      sfRender();
+    });
+    on(wEl, 'input', function () {
+      var v = parseFloat(wEl.value);
+      SF.w0 = isFinite(v) ? clamp(v, 0.1, 0.9) : 0.5;
+      setText($('sf-wv'), 'ω₀ = ' + nm(SF.w0, 2) + 'π');
+      sfRender();
+    });
+    sfSyncCtrl();
+  }
+
+  /* ==================== ⑤ 逆滤波器 ==================== */
+
+  var IV = { b: 0.6, roc: 0 };
+
+  function ivData() {
+    var b = IV.b;
+    var ra = 0.2, rb = b, tmp;
+    if (rb < ra) { tmp = ra; ra = rb; rb = tmp; }
+    var causal = [true, false, false];
+    var stable = [rb < 1, (ra < 1 && 1 < rb), ra > 1];
+    return {
+      b: b, r1: ra, r2: rb,
+      causal: causal, stable: stable,
+      minPhase: rb < 1,
+      text: [
+        '|z| > ' + nm(rb, 2),
+        nm(ra, 2) + ' < |z| < ' + nm(rb, 2),
+        '|z| < ' + nm(ra, 2)
+      ]
+    };
+  }
+
+  function ivShade(ctx, v, idx, r1, r2) {
+    ctx.save();
+    ctx.globalAlpha = DARK ? 0.3 : 0.15;
+    ctx.fillStyle = col('--accent2');
+    if (idx === 0) {
       ctx.beginPath();
       ctx.rect(0, 0, v.w, v.h);
-      ctx.arc(cx, cy, R1 * s, 0, TAU, true);
+      ctx.arc(v.cx, v.cy, r2 * v.s, 0, TAU, true);
       ctx.fill('evenodd');
-    } else if (kind === 'in') {
+    } else if (idx === 1) {
       ctx.beginPath();
-      ctx.arc(cx, cy, R1 * s, 0, TAU);
+      ctx.arc(v.cx, v.cy, r2 * v.s, 0, TAU);
+      ctx.arc(v.cx, v.cy, r1 * v.s, 0, TAU, true);
+      ctx.fill('evenodd');
+    } else {
+      ctx.beginPath();
+      ctx.arc(v.cx, v.cy, Math.max(r2 * v.s, 0.8), 0, TAU);
       ctx.fill();
-    } else if (kind === 'ring') {
-      ctx.beginPath();
-      ctx.arc(cx, cy, R2 * s, 0, TAU);
-      ctx.arc(cx, cy, R1 * s, 0, TAU, true);
-      ctx.fill('evenodd');
-    } else if (kind === 'plane') {
-      ctx.fillRect(0, 0, v.w, v.h);
     }
     ctx.restore();
   }
 
-  function drawBoundary(ctx, v, R) {
-    circle(ctx, v.cx, v.cy, R * v.s, col('--accent2'), 2);
-  }
-
-  function textW(s, px) {
-    var w = 0, i, ch;
-    for (i = 0; i < s.length; i++) {
-      ch = s.charCodeAt(i);
-      w += ch > 255 ? px * 0.92 : px * 0.56;
-    }
-    return w;
-  }
-
-  function tagText(ctx, s, x, y, color, px, align, halo) {
-    var w = textW(s, px);
-    var tx = x;
-    if (align === 'center') { tx = x - w / 2; }
-    else if (align === 'right') { tx = x - w; }
-    if (halo !== false) {
-      ctx.save();
-      ctx.globalAlpha = 0.84;
-      ctx.fillStyle = col('--panel');
-      ctx.fillRect(tx - 2, y - (px + 1) / 2, w + 4, px + 1);
-      ctx.restore();
-    }
-    label(ctx, s, x, y, color, px + 'px ' + FONT, align, 'middle');
-  }
-
-  function drawBoundaryLabel(ctx, v, R, s, quad, color) {
-    var ang = (quad === 'bl') ? (3 * Math.PI / 4) : (Math.PI / 5);
-    var ux = Math.cos(ang), uy = -Math.sin(ang);
-    var x = v.cx + R * v.s * ux + ux * 8;
-    var y = v.cy + R * v.s * uy + uy * 8;
-    var align = (quad === 'bl') ? 'right' : 'left';
-    var w = textW(s, 10);
-    if (align === 'left' && x + w > v.w - 3) { align = 'right'; x = Math.min(x, v.w - 3) - 4; }
-    if (align === 'right' && x - w < 3) { align = 'left'; x = Math.max(x, 3) + 4; }
-    tagText(ctx, s, x, y, color || col('--accent2'), 10, align, false);
-  }
-
-  function drawCross(ctx, v, z, txt, dx, dy) {
-    var x = v.cx + z.re * v.s, y = v.cy - z.im * v.s;
-    line(ctx, x - 5, y - 5, x + 5, y + 5, col('--warn'), 2);
-    line(ctx, x - 5, y + 5, x + 5, y - 5, col('--warn'), 2);
-    if (txt) {
-      var tw = textW(txt, 10), align = 'left', tx = x + (dx || 7);
-      if (tx + tw > v.w - 3) { align = 'right'; tx = x - 7; }
-      if (tx - tw < 3) { align = 'left'; tx = x + 7; }
-      tagText(ctx, txt, tx, y + (dy || -10), col('--warn'), 10, align);
-    }
-  }
-
-  function drawZero(ctx, v, z, txt) {
-    var x = v.cx + z.re * v.s, y = v.cy - z.im * v.s;
-    circle(ctx, x, y, 4, col('--accent'), 1.6);
-    if (txt) { label(ctx, txt, x + 7, y - 9, col('--accent'), '10px ' + FONT, 'left', 'middle'); }
-  }
-
-  function drawStems(ctx, w, h, data, opt) {
-    opt = opt || {};
-    var l = 42, r = 14, t = 20, b = 26;
-    var plotW = Math.max(20, w - l - r);
-    var plotH = Math.max(20, h - t - b);
-    var nmin = opt.nmin, nmax = opt.nmax;
-    var ymax = opt.ymax || 1;
-    var zeroY = t + plotH / 2;
-    var X = function (n) { return l + (n - nmin) / (nmax - nmin) * plotW; };
-    var Y = function (val) { return zeroY - val / ymax * (plotH / 2); };
-
-    label(ctx, opt.ylabel || 'h[n]', 3, t - 9, col('--muted'), '11px ' + FONT, 'left', 'middle');
-    if (opt.peak) { label(ctx, '\u5cf0\u503c ' + opt.peak, w - 3, t - 9, col('--muted'), '10px ' + FONT, 'right', 'middle'); }
-    line(ctx, l, zeroY, w - r + 4, zeroY, col('--line'), 1);
-    label(ctx, 'n', w - 2, zeroY + 20, col('--muted'), '11px ' + FONT, 'right', 'top');
-
-    var step = opt.step || 2;
-    for (var n = nmin; n <= nmax; n += 1) {
-      var x = X(n);
-      if ((n - nmin) % step === 0) {
-        line(ctx, x, zeroY, x, zeroY + 4, col('--line'), 1);
-        if (x < w - 26) {
-          label(ctx, nTxt(n), x, zeroY + 7, col('--muted'), '10px ' + FONT, 'center', 'top');
-        }
-      }
+  function ivRender() {
+    var d = ivData();
+    var cv = $('cv-iv');
+    var P = prep(cv, 400);
+    if (P) {
+      var ctx = P.ctx;
+      var v = makeView(P.w, P.h, 2.25);
+      drawFrame(ctx, v);
+      ivShade(ctx, v, IV.roc, d.r1, d.r2);
+      circle(ctx, v.cx, v.cy, d.r1 * v.s, col('--accent2'), 2);
+      circle(ctx, v.cx, v.cy, d.r2 * v.s, col('--accent2'), 2);
+      drawZeroDot(ctx, v, { re: -0.2, im: 0 }, col('--accent'), '−0.2', { r: 4, ring: true, dy: -14, center: true });
+      drawZeroDot(ctx, v, { re: d.b, im: 0 }, col('--accent'), 'b = ' + nm(d.b, 2), { r: 4, ring: true, dy: -14, center: true });
+      drawPoleX(ctx, v, { re: 0.3, im: 0 }, col('--warn'), '0.3', { d: 4.5, dy: 15, center: true });
+      drawPoleX(ctx, v, { re: -0.5, im: 0 }, col('--warn'), '−0.5', { d: 4.5, dy: 15, center: true });
     }
 
-    for (var i = 0; i < data.length; i++) {
-      var d = data[i];
-      if (d.n < nmin || d.n > nmax) { continue; }
-      var x2 = X(d.n), y2 = Y(d.v);
-      if (Math.abs(d.v) < 1e-12) {
-        ctx.save();
-        ctx.globalAlpha = 0.4;
-        circle(ctx, x2, zeroY, 1.6, col('--muted'), 0, null, true);
-        ctx.restore();
-        continue;
-      }
-      var c = d.color ? col(d.color) : (d.v >= 0 ? col('--accent') : col('--accent2'));
-      line(ctx, x2, zeroY, x2, y2, c, 2);
-      circle(ctx, x2, y2, 3, c, 0, null, true);
-      if (d.hl) { circle(ctx, x2, y2, 6.5, c, 1.4); }
-    }
-    return { l: l, r: r, t: t, b: b, plotW: plotW, plotH: plotH, zeroY: zeroY, X: X, Y: Y };
-  }
+    eachEl('.iv-roc', function (el) {
+      var i = parseInt(el.getAttribute('data-i'), 10);
+      setPressed(el, i === IV.roc);
+      setHTML(el, (i === 0 ? '圆外：' : (i === 1 ? '圆环：' : '圆内：')) + d.text[i]);
+    });
 
-  /* ---------- 多项式字串 ---------- */
+    var causal = d.causal[IV.roc], stable = d.stable[IV.roc];
+    setVal('iv-z1', '−0.2、' + nm(d.b, 2));
+    setVal('iv-pol', '−0.2、' + nm(d.b, 2));
+    setVal('iv-min', d.minPhase ? '是（零点都在圆内）' : '否（零点出了圆）', d.minPhase ? 'ok' : 'warn');
+    setVal('iv-roc', d.text[IV.roc]);
+    setVal('iv-causal', causal ? '是' : '否', causal ? 'ok' : 'warn');
+    setVal('iv-stable', stable ? '是' : '否', stable ? 'ok' : 'warn');
 
-  function zinvTerm(k) { return k === 0 ? '' : (k === 1 ? 'z<sup>\u22121</sup>' : 'z<sup>\u2212' + k + '</sup>'); }
-  function zTerm(k) { return k === 0 ? '' : (k === 1 ? 'z' : 'z<sup>' + k + '</sup>'); }
+    setHTML($('iv-formula'),
+      '<div><span class="lbl">H₁(z) = </span>(z + 0.2)(z − ' + nm(d.b, 2) + ') / [(z − 0.3)(z + 0.5)]　<span class="lbl">零点</span> −0.2、' + nm(d.b, 2) + '　<span class="lbl">极点</span> 0.3、−0.5</div>' +
+      '<div><span class="lbl">H₂(z) = 1/H₁ = </span>(z − 0.3)(z + 0.5) / [(z + 0.2)(z − ' + nm(d.b, 2) + ')]　<span class="lbl">极点</span> −0.2、' + nm(d.b, 2) + '（= H₁ 的零点）</div>');
 
-  function joinTerms(list) {
-    var out = '';
-    for (var i = 0; i < list.length; i++) {
-      var c = list[i].c, s = list[i].s;
-      if (Math.abs(c) < 1e-12) { continue; }
-      var a = Math.abs(c);
-      var cs = nm(a);
-      var body = (!s) ? cs : ((cs === '1') ? s : cs + s);
-      if (!out) { out = (c < 0 ? MINUS : '') + body; }
-      else { out += (c < 0 ? ' ' + MINUS + ' ' : ' + ') + body; }
-    }
-    return out || '0';
-  }
-
-  function oneMinusZinv(p) {
-    if (Math.abs(p) < 1e-9) { return '1'; }
-    return p > 0 ? ('1 \u2212 ' + nm(p) + zinvTerm(1)) : ('1 + ' + nm(-p) + zinvTerm(1));
-  }
-  function oneMinusZ(p) {
-    if (Math.abs(p) < 1e-9) { return 'z'; }
-    return p > 0 ? ('z \u2212 ' + nm(p)) : ('z + ' + nm(-p));
-  }
-  function modList(ps) {
-    var out = [], i, j, m, dup;
-    for (i = 0; i < ps.length; i++) {
-      m = Math.sqrt(ps[i].re * ps[i].re + ps[i].im * ps[i].im);
-      if (m < 1e-6) { continue; }
-      dup = false;
-      for (j = 0; j < out.length; j++) { if (Math.abs(out[j] - m) < 1e-6) { dup = true; } }
-      if (!dup) { out.push(m); }
-    }
-    out.sort(function (a, b) { return a - b; });
-    return out;
-  }
-
-  /* ==================== ① 部分分式 ==================== */
-
-  var PF_NUM = {
-    zinv: { b0: 0, b1: 1 },
-    one: { b0: 1, b1: 0 },
-    onepl: { b0: 1, b1: 1 },
-    twopl: { b0: 2, b1: 1.5 }
-  };
-  var PF = { form: 'real', p1: 0.5, p2: -2, rho: 0.9, theta: 60, num: 'zinv', drag: 0 };
-
-  function pfPoles() {
-    if (PF.form === 'pair') {
-      var th = PF.theta * Math.PI / 180;
-      return [{ re: PF.rho * Math.cos(th), im: PF.rho * Math.sin(th) },
-              { re: PF.rho * Math.cos(th), im: -PF.rho * Math.sin(th) }];
-    }
-    return [{ re: PF.p1, im: 0 }, { re: PF.p2, im: 0 }];
-  }
-
-  function pfTerms() {
-    var nz = PF_NUM[PF.num] || PF_NUM.zinv;
-    var ps = pfPoles();
-    if (PF.form === 'pair') {
-      var p = ps[0];
-      var num = { re: nz.b0 * p.re + nz.b1, im: nz.b0 * p.im };
-      var den = { re: p.re - ps[1].re, im: p.im - ps[1].im };
-      var B = cdiv(num, den);
-      return { ps: ps, b0: nz.b0, b1: nz.b1, kind: 'pair', B: B, A: [B, { re: B.re, im: -B.im }], rho: PF.rho, th: PF.theta * Math.PI / 180 };
-    }
-    var p1 = ps[0].re, p2 = ps[1].re;
-    var B1 = (nz.b0 * p1 + nz.b1) / (p1 - p2);
-    var B2 = (nz.b0 * p2 + nz.b1) / (p2 - p1);
-    return { ps: ps, b0: nz.b0, b1: nz.b1, kind: 'real', A: [{ re: B1, im: 0 }, { re: B2, im: 0 }], Bs: [B1, B2] };
-  }
-
-  function numExpr(b0, b1, v) {
-    var out = '';
-    if (Math.abs(b0) > 1e-12) {
-      out = (b0 < 0 ? MINUS : '') + (Math.abs(b0) === 1 ? '' : nm(Math.abs(b0)) + '\u00b7') + v;
-    }
-    if (Math.abs(b1) > 1e-12) {
-      if (!out) { out = (b1 < 0 ? MINUS : '') + nm(Math.abs(b1)); }
-      else { out += (b1 < 0 ? ' ' + MINUS + ' ' : ' + ') + nm(Math.abs(b1)); }
-    }
-    return out || '0';
-  }
-
-  function segLabel(seg) { return seg.label; }
-
-  function rocSegsFromPoles(ps) {
-    var ms = modList(ps), segs = [];
-    if (ms.length <= 1) {
-      var m0 = ms.length ? ms[0] : 1;
-      segs.push({ kind: 'out', r0: m0, r1: Infinity, short: '\u5706\u5916', label: '\u5706\u5916 |z| > ' + fa(m0) });
-      segs.push({ kind: 'in', r0: 0, r1: m0, short: '\u5706\u5185', label: '\u5706\u5185 |z| < ' + fa(m0) });
+    var concl;
+    if (causal && stable) {
+      concl = '这条收敛域同时满足因果与稳定：与 H₁ 串联就能实时抵消 H₁。';
+    } else if (!causal && stable) {
+      concl = '稳定但非因果：序列落在两边，离线处理可以，实时串联不行。';
+    } else if (causal && !stable) {
+      concl = '因果但不稳定：外圈极点没被单位圆包住，实时用会漂。';
     } else {
-      var lo = ms[0], hi = ms[ms.length - 1];
-      segs.push({ kind: 'out', r0: hi, r1: Infinity, short: '\u5706\u5916', label: '\u5706\u5916 |z| > ' + fa(hi) });
-      segs.push({ kind: 'ring', r0: lo, r1: hi, short: '\u5706\u73af', label: '\u5706\u73af ' + fa(lo) + ' < |z| < ' + fa(hi) });
-      segs.push({ kind: 'in', r0: 0, r1: lo, short: '\u5706\u5185', label: '\u5706\u5185 |z| < ' + fa(lo) });
+      concl = '既非因果也不稳定：这条取法没有实用价值。';
     }
-    return segs;
+    if (!d.minPhase) {
+      concl += ' H₁ 的零点出了单位圆（b = ' + nm(d.b, 2) + ' > 1），H₁ 不是最小相位，逆滤波器没有「因果且稳定」的取法。';
+    } else if (IV.roc === 0) {
+      concl += ' H₁ 的零点都在单位圆内，H₁ 是最小相位，这条路走得通。';
+    }
+    setHTML($('iv-verdict'), '<strong>' + (causal && stable ? '因果且稳定 ✓' : (stable ? '稳定但非因果' : '不是因果稳定')) + '</strong><p>' + concl + '</p>');
   }
 
-  function segMarkerR(seg, hiMod) {
-    if (seg.kind === 'out') { return Math.min(hiMod * 1.12, 2.9); }
-    if (seg.kind === 'ring') {
-      var rr = Math.sqrt(seg.r0 * seg.r1);
-      if (Math.abs(rr - 1) < 0.16) { rr = (rr < 1) ? rr * 1.3 : rr * 1.28; }
-      return Math.min(rr, seg.r1 * 0.88);
-    }
-    return Math.max(0.16, seg.r0 * 0.52);
-  }
-
-  function pfPlaneDraw(T) {
-    var cv = $('cv-pf-plane');
-    if (!cv) { return; }
-    var narrow = (cv.clientWidth || 640) < 520;
-    var p = prep(cv, narrow ? 330 : 350);
-    if (!p) { return; }
-    var ctx = p.ctx;
-    var mods = modList(T.ps);
-    var hi = 1;
-    for (var i = 0; i < mods.length; i++) { hi = Math.max(hi, mods[i]); }
-    var rView = Math.min(3.0, Math.max(1.35, hi * 1.24));
-    var v = makeView(p.w, p.h, rView);
-    drawFrame(ctx, v);
-
-    for (i = 0; i < mods.length; i++) {
-      if (Math.abs(mods[i] - 1) < 0.02) { continue; }
-      drawBoundary(ctx, v, mods[i]);
-      drawBoundaryLabel(ctx, v, mods[i], '|z| = ' + fa(mods[i]), i === 0 ? 'bl' : 'tr');
-    }
-
-    if (T.kind === 'pair') {
-      drawCross(ctx, v, T.ps[0], 'p', 7, -11);
-      drawCross(ctx, v, T.ps[1], 'p*', 7, 10);
-    } else {
-      drawCross(ctx, v, { re: PF.p1, im: 0 }, 'p\u2081', 7, -11);
-      drawCross(ctx, v, { re: PF.p2, im: 0 }, 'p\u2082', 7, -11);
-    }
-
-    var segs = rocSegsFromPoles(T.ps);
-    var marks = ['\u2460', '\u2461', '\u2462'];
-    var angs = [-0.52, -1.24, Math.PI / 2];
-    for (i = 0; i < segs.length; i++) {
-      var rr = segMarkerR(segs[i], hi);
-      var ang = angs[i] || -0.52;
-      var x = v.cx + rr * v.s * Math.cos(ang);
-      var y = v.cy - rr * v.s * Math.sin(ang);
-      circle(ctx, x, y, 2.6, col('--accent2'), 0, null, true);
-      tagText(ctx, marks[i], x + 6, y - 7, col('--accent2'), 10, 'left');
-    }
-  }
-
-  function pfRender() {
-    var T = pfTerms();
-    var isPair = (T.kind === 'pair');
-    var nz = PF_NUM[PF.num] || PF_NUM.zinv;
-
-    eachEl('.pf-form', function (el) { setPressed(el, el.getAttribute('data-f') === PF.form); });
-    eachEl('.pf-num', function (el) { setPressed(el, el.getAttribute('data-num') === PF.num); });
-
-    setHidden($('pf-ctrl-p1'), isPair);
-    setHidden($('pf-ctrl-p2'), isPair);
-    setHidden($('pf-ctrl-rho'), !isPair);
-    setHidden($('pf-ctrl-theta'), !isPair);
-    if ($('in-pf-p1')) { $('in-pf-p1').value = String(PF.p1); }
-    if ($('in-pf-p2')) { $('in-pf-p2').value = String(PF.p2); }
-    if ($('in-pf-rho')) { $('in-pf-rho').value = String(PF.rho); }
-    if ($('in-pf-theta')) { $('in-pf-theta').value = String(PF.theta); }
-    setText($('pf-p1v'), 'p\u2081 = ' + fx(PF.p1, 2));
-    setText($('pf-p2v'), 'p\u2082 = ' + fx(PF.p2, 2));
-    setText($('pf-rhov'), '\u03c1 = ' + fx(PF.rho, 2));
-    setText($('pf-thetav'), '\u03b8 = ' + fa(PF.theta) + '\u00b0');
-
-    if ($('pf-kind')) {
-      $('pf-kind').textContent = isPair ? '\u4e00\u5bf9\u5171\u8f6d\u590d\u6781\u70b9' : '\u4e24\u4e2a\u4e00\u9636\u5b9e\u6781\u70b9';
-    }
-    var poleTxt;
-    if (isPair) {
-      poleTxt = 'p = ' + cfmt(T.ps[0], 3) + '\uff0cp* = ' + cfmt(T.ps[1], 3) + '\uff08\u03c1 = ' + fx(PF.rho, 2) + '\u3001\u03b8 = ' + fa(PF.theta) + '\u00b0\uff09';
-    } else {
-      poleTxt = 'p\u2081 = ' + fx(PF.p1, 2) + '\uff0cp\u2082 = ' + fx(PF.p2, 2);
-    }
-    setText($('pf-poles'), poleTxt);
-
-    var numZinv = joinTerms([{ c: nz.b0, s: '' }, { c: nz.b1, s: zinvTerm(1) }]);
-    var numZ = joinTerms([{ c: nz.b0, s: zTerm(2) }, { c: nz.b1, s: zTerm(1) }]);
-
-    if (isPair) {
-      var a1 = -2 * PF.rho * Math.cos(T.th);
-      var a2 = PF.rho * PF.rho;
-      var denZinv = joinTerms([{ c: 1, s: '' }, { c: a1, s: zinvTerm(1) }, { c: a2, s: zinvTerm(2) }]);
-      var denZ = joinTerms([{ c: 1, s: zTerm(2) }, { c: a1, s: zTerm(1) }, { c: a2, s: '' }]);
-      setHTML($('pf-hz'),
-        '<div><span class="lbl">H(z)\uff08z\u207b\u00b9 \u5f62\u5f0f\uff09\uff1a</span>H(z) = ' + numZinv + ' / [' + denZinv + ']</div>' +
-        '<div><span class="lbl">H(z)\uff08z \u7684\u6b63\u6b21\u5e42\uff09\uff1a</span>H(z) = ' + numZ + ' / [' + denZ + ']</div>');
-    } else {
-      var f1 = oneMinusZinv(PF.p1), f2 = oneMinusZinv(PF.p2);
-      var g1 = oneMinusZ(PF.p1), g2 = oneMinusZ(PF.p2);
-      setHTML($('pf-hz'),
-        '<div><span class="lbl">H(z)\uff08z\u207b\u00b9 \u5f62\u5f0f\uff09\uff1a</span>H(z) = ' + numZinv + ' / [(' + f1 + ')(' + f2 + ')]</div>' +
-        '<div><span class="lbl">H(z)\uff08z \u7684\u6b63\u6b21\u5e42\uff09\uff1a</span>H(z) = ' + numZ + ' / [(' + g1 + ')(' + g2 + ')]</div>');
-    }
-
-    var degP = (Math.abs(nz.b1) > 1e-12) ? 1 : 0;
-    var degZ = (Math.abs(nz.b0) > 1e-12) ? 2 : 1;
-    setHTML($('pf-deg'),
-      '\u9636\u6570\uff1a\u6309 z\u207b\u00b9 \u6392\u597d\u65f6\u5206\u5b50\u6700\u9ad8\u6b21 ' + degP + ' \u3001\u5206\u6bcd 2\uff0c' +
-      '\u5c5e\u4e8e<b>\u771f\u5206\u5f0f</b>\uff0c\u53ef\u4ee5\u76f4\u63a5\u62c6\uff1b' +
-      '\u6309 z \u7684\u6b63\u6b21\u5e42\u5199\u65f6\u5206\u5b50\u6b21\u6570 ' + degZ + ' \u3001\u5206\u6bcd 2\uff0c' +
-      (degZ >= 2 ? '\u4e24\u8fb9\u540c\u9636\uff0c\u6c42\u7cfb\u6570\u5148\u628a H(z) \u9664\u4ee5 z\u3002' : '\u5206\u5b50\u6b21\u6570\u4f4e\u4e00\u9636\uff0c\u4f46\u62c6\u6210 B\u2096/(z \u2212 p\u2096) \u4ecd\u8981\u5148\u9664\u4ee5 z\u3002'));
-
-    var sumA = 0;
-    for (var i = 0; i < T.A.length; i++) { sumA += T.A[i].re; }
-
-    if (isPair) {
-      var B = T.B;
-      var mag = cabs(B);
-      var phi = Math.atan2(B.im, B.re);
-      var phiDeg = phi * 180 / Math.PI;
-      var pnum = numExpr(nz.b0, nz.b1, 'p');
-      if (pnum.indexOf(' + ') >= 0 || pnum.indexOf(' ' + MINUS + ' ') >= 0) { pnum = '(' + pnum + ')'; }
-      var pFac = Math.abs(T.ps[0].im) < 1e-6
-        ? '(' + oneMinusZ(T.ps[0].re) + ')\u00b2'
-        : '(' + oneMinusZ(T.ps[0].re) + ' \u00b1 j' + nm(Math.abs(T.ps[0].im), 4) + ')(z \u2212 p*)';
-      setHTML($('pf-div'),
-        '<div><span class="lbl">\u5148\u9664\u4ee5 z\uff1a</span>H(z)/z = ' + numExpr(nz.b0, nz.b1, 'z') + ' / [' + pFac + ']</div>' +
-        '<div>= B/(z \u2212 p) + B*/(z \u2212 p*)\uff0c\u4e24\u4e2a\u7cfb\u6570\u4e92\u4e3a\u5171\u8f6d\u3002</div>');
-      setHTML($('pf-b'),
-        '<div><span class="lbl">B = (b\u2080\u00b7p + b\u2081)/(p \u2212 p*)\uff1a</span>B = ' + pnum + '/(p \u2212 p*) = ' + cfmt(B, 4) + '\uff0c\u53e6\u4e00\u4e2a\u53d6\u5171\u8f6d B* = ' + cfmt(T.A[1], 4) + '</div>' +
-        '<div><span class="lbl">|B|\u3001\u03c6 = arg B\uff1a</span>|B| = ' + nm(mag, 4) + '\uff0c\u03c6 = ' + fa(phiDeg) + '\u00b0</div>');
-      setHTML($('pf-a'),
-        '<div><span class="lbl">\u4e58\u56de z\uff1a</span>H(z) = B/(1 \u2212 pz\u207b\u00b9) + B*/(1 \u2212 p*z\u207b\u00b9)\uff0cA = B = ' + cfmt(B, 4) + '</div>');
-      setHTML($('pf-check'),
-        '<div><span class="lbl">\u9996\u6837\u70b9\u81ea\u68c0\uff1a</span>h[0] = H(\u221e) = b\u2080 = ' + nm(nz.b0) + '\uff1bA + A* = 2|B|cos\u03c6 = ' + nm(2 * mag * Math.cos(phi), 4) + ' \u2713</div>');
-      setHTML($('pf-wrong'),
-        '<span class="lbl">\u7701\u6389\u9664\u4ee5 z \u4f1a\u5199\u6210\uff1a</span>p\u00b7B = ' + cfmt(cmul({ re: T.ps[0].re, im: T.ps[0].im }, B), 4) +
-        ' \uff08\u6a21 ' + nm(cabs(cmul(T.ps[0], B)), 4) + '\uff09\uff0c\u6b63\u786e\u7684\u662f |B| = ' + nm(mag, 4) + '\uff1b\u5dee\u4e00\u4e2a |p| = ' + nm(cabs(T.ps[0]), 4) + ' \u56e0\u5b50');
-      setHidden($('pf-pairblock'), false);
-      setHTML($('pf-pair-b'), '\u53ea\u7b97\u4e00\u4e2a\u7cfb\u6570\uff0c\u53e6\u4e00\u4e2a\u53d6\u5171\u8f6d\uff1aB = ' + cfmt(B, 4) + '\uff0cB* = ' + cfmt(T.A[1], 4) + '\u3002\u8fd9\u662f\u5377\u9762\u4e0a\u7701\u65f6\u95f4\u7684\u5730\u65b9\u3002');
-      setHTML($('pf-pair-phi'), '|B| = ' + nm(mag, 4) + '\uff0c\u03c6 = ' + fa(phiDeg) + '\u00b0\uff08= ' + piTxt(phi) + '\uff09\u3002');
-      setHTML($('pf-pair-cos'),
-        '\u4e24\u9879\u5408\u8d77\u6765\u662f\u4e00\u4e2a\u5b9e\u7684\u8870\u51cf\u632f\u8361\uff1a2|B|\u03c1\u207fcos(\u03b8n + \u03c6) = ' +
-        nm(2 * mag, 4) + '\u00b7(' + nm(PF.rho, 2) + ')<sup>n</sup>cos(' + piTxt(T.th) + 'n ' + (phi < 0 ? MINUS : '+') + ' ' + piTxt(Math.abs(phi)) + ')\u3002');
-      setHTML($('pf-pair-h0'),
-        '\u9996\u6837\u70b9\u81ea\u68c0\uff1a2|B|cos\u03c6 = ' + nm(2 * mag * Math.cos(phi), 4) + ' = b\u2080 = ' + nm(nz.b0) + ' \u2713\uff1b\u6781\u70b9\u6a21 \u03c1 \u5b9a\u8870\u51cf\u5feb\u6162\uff0c\u8f90\u89d2 \u03b8 \u5b9a\u632f\u8361\u5468\u671f 2\u03c0/\u03b8\u3002');
-      if ($('pf-cap')) {
-        $('pf-cap').textContent = '\u6781\u70b9\u5728 \u03c1e^\u00b1j\u03b8\uff0c\u4e24\u4e2a\u5706\u91cd\u5408\u6210\u4e00\u4e2a\uff08|z| = \u03c1\uff09\uff1b\u53ea\u6709\u4e00\u4e2a\u6a21\u503c\uff0c\u6536\u655b\u57df\u53ea\u5206\u5706\u5916\u4e0e\u5706\u5185\u4e24\u6bb5\u3002';
-      }
-    } else {
-      var B1 = T.Bs[0], B2 = T.Bs[1];
-      var m1 = PF.p1, m2 = PF.p2;
-      setHTML($('pf-div'),
-        '<div><span class="lbl">\u5148\u9664\u4ee5 z\uff1a</span>H(z)/z = ' + numExpr(nz.b0, nz.b1, 'z') + ' / [(' + oneMinusZ(m1) + ')(' + oneMinusZ(m2) + ')]</div>' +
-        '<div>= B\u2081/(z \u2212 p\u2081) + B\u2082/(z \u2212 p\u2082)</div>');
-      var n1 = numExpr(nz.b0, nz.b1, 'p\u2081');
-      var n2 = numExpr(nz.b0, nz.b1, 'p\u2082');
-      if (n1.indexOf(' + ') >= 0 || n1.indexOf(' ' + MINUS + ' ') >= 0) { n1 = '(' + n1 + ')'; }
-      if (n2.indexOf(' + ') >= 0 || n2.indexOf(' ' + MINUS + ' ') >= 0) { n2 = '(' + n2 + ')'; }
-      var d1 = nm(m1 - m2), d2 = nm(m2 - m1);
-      setHTML($('pf-b'),
-        '<div><span class="lbl">\u906e\u76d6\u6cd5\uff1a</span>B\u2081 = ' + n1 + '/(p\u2081 \u2212 p\u2082) = ' +
-        nm(nz.b0 * m1 + nz.b1) + '/' + d1 + ' = <b>' + nm(B1) + '</b></div>' +
-        '<div>B\u2082 = ' + n2 + '/(p\u2082 \u2212 p\u2081) = ' +
-        nm(nz.b0 * m2 + nz.b1) + '/' + d2 + ' = <b>' + nm(B2) + '</b></div>');
-      setHTML($('pf-a'),
-        '<div><span class="lbl">\u4e58\u56de z\uff1a</span>H(z) = ' + nm(B1) + '/(' + oneMinusZinv(m1) + ') ' +
-        (B2 < 0 ? MINUS : '+') + ' ' + nm(Math.abs(B2)) + '/(' + oneMinusZinv(m2) + ')</div>' +
-        '<div>A\u2081 = B\u2081 = ' + nm(B1) + '\uff0cA\u2082 = B\u2082 = ' + nm(B2) + '\uff08\u4e24\u4e2a\u7cfb\u6570\u5c31\u662f\u8981\u67e5\u8868\u7684\u90a3\u4e24\u4e2a\uff09</div>');
-      setHTML($('pf-check'),
-        '<div><span class="lbl">\u9996\u6837\u70b9\u81ea\u68c0\uff1a</span>h[0] = H(\u221e) = b\u2080 = ' + nm(nz.b0) + '\uff1bA\u2081 + A\u2082 = ' + nm(sumA) + ' \u2713</div>');
-      setHTML($('pf-wrong'),
-        '<span class="lbl">\u7701\u6389\u9664\u4ee5 z \u4f1a\u5199\u6210\uff1a</span>p\u2081\u00b7B\u2081 = ' + nm(m1 * B1) + '\uff08\u6b63\u786e ' + nm(B1) + '\uff09\u3001p\u2082\u00b7B\u2082 = ' + nm(m2 * B2) + '\uff08\u6b63\u786e ' + nm(B2) + '\uff09\u3002\u9519\u89e3\u6bd4\u6b63\u89e3\u5c11\u4e86\u4e00\u4e2a p\u2096 \u56e0\u5b50\u3002');
-      setHidden($('pf-pairblock'), true);
-      if ($('pf-cap')) {
-        var segs0 = rocSegsFromPoles(T.ps);
-        var lab = [];
-        for (var k = 0; k < segs0.length; k++) { lab.push(segs0[k].label); }
-        $('pf-cap').textContent = '\u6781\u70b9\u6a21\u5207\u51fa ' + segs0.length + ' \u6bb5\u6536\u655b\u57df\uff1a' + lab.join('\u3001') + '\u3002\u5706\u5708\u4e0a\u7684\u2460\u2461\u2462 \u6807\u7684\u5c31\u662f\u5b83\u4eec\u3002';
-      }
-    }
-
-    pfPlaneDraw(T);
-    rocRender();
-  }
-
-  function pfFixSep(which) {
-    var minSep = 0.06;
-    PF.p1 = clamp(PF.p1, -2.5, 2.5);
-    PF.p2 = clamp(PF.p2, -2.5, 2.5);
-    if (Math.abs(PF.p1 - PF.p2) < minSep) {
-      if (which === 1) { PF.p2 = clamp(PF.p1 + ((PF.p2 >= PF.p1) ? minSep : -minSep), -2.5, 2.5); }
-      else { PF.p1 = clamp(PF.p2 + ((PF.p1 >= PF.p2) ? minSep : -minSep), -2.5, 2.5); }
-    }
-  }
-
-  function pfPointer(ev) {
-    var cv = $('cv-pf-plane');
-    if (!cv) { return; }
-    var mods = modList(pfPoles());
-    var hi = 1;
-    for (var i = 0; i < mods.length; i++) { hi = Math.max(hi, mods[i]); }
-    var rView = Math.min(3.0, Math.max(1.35, hi * 1.24));
-    var w = cv.clientWidth || 640, h = cv.clientHeight || 350;
-    var v = makeView(w, h, rView);
-    var xy = localXY(cv, ev);
-    var re = (xy[0] - v.cx) / v.s;
-    var im = (v.cy - xy[1]) / v.s;
-    if (PF.form === 'pair') {
-      var rho = clamp(Math.sqrt(re * re + im * im), 0.2, 1.6);
-      var th = Math.abs(Math.atan2(im, re)) * 180 / Math.PI;
-      if (Math.abs(rho - 1) < 0.05) { rho = 1; }
-      PF.rho = Math.round(rho * 20) / 20;
-      PF.theta = clamp(Math.round(th), 0, 180);
-    } else {
-      var p = clamp(re, -2.5, 2.5);
-      if (Math.abs(p - 1) < 0.04) { p = 1; }
-      var d1 = Math.abs(p - PF.p1), d2 = Math.abs(p - PF.p2);
-      if (d1 <= d2) { PF.p1 = p; pfFixSep(1); } else { PF.p2 = p; pfFixSep(2); }
-    }
-    pfRender();
-  }
-
-  function bindPF() {
-    eachEl('.pf-form', function (el) {
+  function bindIV() {
+    eachEl('.iv-kind', function (el) {
       on(el, 'click', function () {
-        PF.form = el.getAttribute('data-f');
-        PF.num = (PF.form === 'pair') ? 'one' : 'zinv';
-        pfRender();
+        var v = el.getAttribute('data-v');
+        IV.b = (v === 'nonmin') ? 1.6 : 0.6;
+        var sl = $('in-iv-b');
+        if (sl) { sl.value = String(IV.b); }
+        setText($('iv-bv'), 'b = ' + nm(IV.b, 2));
+        eachEl('.iv-kind', function (b2) { setPressed(b2, b2 === el); });
+        ivRender();
       });
     });
-    eachEl('.pf-num', function (el) {
+    eachEl('.iv-roc', function (el) {
       on(el, 'click', function () {
-        PF.num = el.getAttribute('data-num');
-        pfRender();
+        var i = parseInt(el.getAttribute('data-i'), 10);
+        IV.roc = (i >= 0 && i <= 2) ? i : 0;
+        ivRender();
       });
     });
-    var p1El = $('in-pf-p1'), p2El = $('in-pf-p2'), rEl = $('in-pf-rho'), tEl = $('in-pf-theta');
-    on(p1El, 'input', function () {
-      var v = parseFloat(p1El.value);
-      PF.p1 = isFinite(v) ? clamp(v, -2.5, 2.5) : 0.5;
-      pfFixSep(1);
-      pfRender();
-    });
-    on(p2El, 'input', function () {
-      var v = parseFloat(p2El.value);
-      PF.p2 = isFinite(v) ? clamp(v, -2.5, 2.5) : -2;
-      pfFixSep(2);
-      pfRender();
-    });
-    on(rEl, 'input', function () {
-      var v = parseFloat(rEl.value);
-      PF.rho = isFinite(v) ? clamp(v, 0.2, 1.6) : 0.9;
-      pfRender();
-    });
-    on(tEl, 'input', function () {
-      var v = parseFloat(tEl.value);
-      PF.theta = isFinite(v) ? clamp(v, 0, 180) : 60;
-      pfRender();
-    });
-
-    var cv = $('cv-pf-plane');
-    on(cv, 'pointerdown', function (ev) {
-      PF.drag = 1;
-      if (ev.preventDefault) { ev.preventDefault(); }
-      if (cv.setPointerCapture && ev.pointerId !== undefined) {
-        try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
-      }
-      pfPointer(ev);
-    });
-    on(cv, 'pointermove', function (ev) {
-      if (!PF.drag) { return; }
-      if (ev.preventDefault) { ev.preventDefault(); }
-      pfPointer(ev);
-    });
-    on(cv, 'pointerup', function () { PF.drag = 0; });
-    on(cv, 'pointercancel', function () { PF.drag = 0; });
-    on(cv, 'pointerleave', function () { PF.drag = 0; });
-  }
-
-  /* ==================== ② 收敛域定方向 ==================== */
-
-  var ROC = { seg: 0, sig: '' };
-
-  function dirOf(mod, seg) { return (mod <= seg.r0 + 1e-9) ? 'causal' : 'anticausal'; }
-
-  function rocTermRows(T, seg) {
-    var rows = [], i;
-    var unitOnPole = false;
-    for (i = 0; i < T.ps.length; i++) {
-      var mm = Math.sqrt(T.ps[i].re * T.ps[i].re + T.ps[i].im * T.ps[i].im);
-      if (Math.abs(mm - 1) < 1e-9) { unitOnPole = true; }
-    }
-    if (T.kind === 'pair') {
-      var rho = tAbs(T.ps[0]);
-      var dir = dirOf(rho, seg);
-      var B = T.B;
-      var mag = cabs(B);
-      var phi = Math.atan2(B.im, B.re);
-      var expr;
-      if (dir === 'causal') {
-        expr = nm(2 * mag, 4) + '\u00b7(' + nm(rho, 2) + ')<sup>n</sup>cos(' + piTxt(T.th) + 'n ' + (phi < 0 ? MINUS : '+') + ' ' + piTxt(Math.abs(phi)) + ')\u03bc[n]';
-      } else {
-        expr = MINUS + nm(2 * mag, 4) + '\u00b7(' + nm(rho, 2) + ')<sup>n</sup>cos(' + piTxt(T.th) + 'n ' + (phi < 0 ? MINUS : '+') + ' ' + piTxt(Math.abs(phi)) + ')\u03bc[\u2212n\u22121]';
-      }
-      var rel = (dir === 'causal')
-        ? '\u6781\u70b9\u5706 |z| = ' + nm(rho, 2) + ' \u843d\u5728 ROC \u5185\u4fa7\uff08ROC \u5728\u5b83\u4e4b\u5916\uff09'
-        : '\u6781\u70b9\u5706 |z| = ' + nm(rho, 2) + ' \u843d\u5728 ROC \u5916\u4fa7\uff08ROC \u5728\u5b83\u4e4b\u5185\uff09';
-      rows.push('<tr><td class="l">B/(1 \u2212 pz\u207b\u00b9) + B*/(1 \u2212 p*z\u207b\u00b9)</td><td>' + nm(rho, 2) + '</td><td class="l">' + rel + '</td><td class="l">' + (dir === 'causal' ? '\u56e0\u679c' : '\u53cd\u56e0\u679c') + '</td><td class="l">' + expr + '</td></tr>');
-      return { rows: rows, unitOnPole: unitOnPole, exprs: [expr], dirs: [dir] };
-    }
-    var exprs = [], dirs = [];
-    for (i = 0; i < 2; i++) {
-      var p = T.ps[i].re, A = T.A[i].re;
-      var m = Math.abs(p);
-      if (Math.abs(m - 1) < 1e-9) { unitOnPole = true; }
-      var d = dirOf(m, seg);
-      dirs.push(d);
-      var ex;
-      var coef = (d === 'causal') ? nm(A) : (A > 0 ? MINUS + nm(A) : nm(-A));
-      var pw = '(' + nm(p, 2) + ')<sup>n</sup>';
-      ex = coef + '\u00b7' + pw + (d === 'causal' ? '\u03bc[n]' : '\u03bc[\u2212n\u22121]');
-      exprs.push(ex);
-      var r2 = (d === 'causal')
-        ? 'ROC \u5728 |z| = ' + nm(m, 2) + ' \u4e4b\u5916\uff08\u6781\u70b9\u5728 ROC \u5185\u4fa7\uff09'
-        : 'ROC \u5728 |z| = ' + nm(m, 2) + ' \u4e4b\u5185\uff08\u6781\u70b9\u5728 ROC \u5916\u4fa7\uff09';
-      rows.push('<tr><td class="l">' + nm(A) + '/(' + oneMinusZinv(p) + ')</td><td>' + nm(p, 2) + '</td><td class="l">' + r2 + '</td><td class="l">' + (d === 'causal' ? '\u56e0\u679c' : '\u53cd\u56e0\u679c') + '</td><td class="l">' + ex + '</td></tr>');
-    }
-    return { rows: rows, unitOnPole: unitOnPole, exprs: exprs, dirs: dirs };
-  }
-
-  function tAbs(z) { return Math.sqrt(z.re * z.re + z.im * z.im); }
-
-  function rocSeq(T, seg, info) {
-    var data = [], n, v, i;
-    for (n = -8; n <= 8; n++) {
-      v = 0;
-      if (T.kind === 'pair') {
-        var B = T.B, rho = tAbs(T.ps[0]), ph = Math.atan2(B.im, B.re);
-        var w = 2 * cabs(B) * Math.pow(rho, n) * Math.cos(T.th * n + ph);
-        if (info.dirs[0] === 'causal') { if (n >= 0) { v += w; } }
-        else { if (n <= -1) { v -= w; } }
-      } else {
-        for (i = 0; i < 2; i++) {
-          var p = T.ps[i].re, A = T.A[i].re;
-          if (info.dirs[i] === 'causal') { if (n >= 0) { v += A * Math.pow(p, n); } }
-          else { if (n <= -1) { v -= A * Math.pow(p, n); } }
-        }
-      }
-      data.push({ n: n, v: v, color: n >= 0 ? '--accent' : '--accent2' });
-    }
-    return data;
-  }
-
-  function rocSeqHtml(info) {
-    var out = '';
-    for (var i = 0; i < info.exprs.length; i++) {
-      var e = info.exprs[i];
-      if (!out) { out = e; }
-      else if (e.charAt(0) === MINUS) { out += ' ' + MINUS + ' ' + e.slice(1); }
-      else { out += ' + ' + e; }
-    }
-    return out;
-  }
-
-  function rocRender() {
-    var T = pfTerms();
-    var segs = rocSegsFromPoles(T.ps);
-    var sig = segs.map(function (s) { return s.kind + ':' + s.r0.toFixed(4) + ':' + s.r1; }).join('|');
-    if (sig !== ROC.sig) {
-      ROC.sig = sig;
-      if (ROC.seg >= segs.length) { ROC.seg = 0; }
-    }
-    var seg = segs[ROC.seg] || segs[0];
-    var info = rocTermRows(T, seg);
-
-    for (var k = 0; k < 3; k++) {
-      var btn = $('roc-seg' + k);
-      if (!btn) { continue; }
-      if (k < segs.length) {
-        setHidden(btn, false);
-        btn.textContent = segs[k].label;
-        setPressed(btn, k === ROC.seg);
-      } else {
-        setHidden(btn, true);
-        setPressed(btn, false);
-      }
-    }
-
-    var cv = $('cv-roc-plane');
-    if (cv) {
-      var narrow = (cv.clientWidth || 640) < 520;
-      var p = prep(cv, narrow ? 300 : 320);
-      if (p) {
-        var ctx = p.ctx;
-        var mods = modList(T.ps);
-        var hi = 1;
-        for (var i = 0; i < mods.length; i++) { hi = Math.max(hi, mods[i]); }
-        var v = makeView(p.w, p.h, Math.min(3.2, Math.max(1.4, hi * 1.22)));
-        drawROC(ctx, v, seg.kind, seg.r0, seg.r1);
-        drawFrame(ctx, v);
-        for (i = 0; i < mods.length; i++) {
-          var isB = (Math.abs(mods[i] - seg.r0) < 1e-9) || (Math.abs(mods[i] - seg.r1) < 1e-9);
-          if (Math.abs(mods[i] - 1) < 0.02) { continue; }
-          if (isB) {
-            drawBoundary(ctx, v, mods[i]);
-            drawBoundaryLabel(ctx, v, mods[i], '|z| = ' + fa(mods[i]), i === 0 ? 'bl' : 'tr');
-          } else {
-            circle(ctx, v.cx, v.cy, mods[i] * v.s, col('--muted'), 1, [3, 4]);
-            drawBoundaryLabel(ctx, v, mods[i], '|z| = ' + fa(mods[i]), i === 0 ? 'bl' : 'tr', col('--muted'));
-          }
-        }
-        if (T.kind === 'pair') {
-          drawCross(ctx, v, T.ps[0], 'p', 7, -11);
-          drawCross(ctx, v, T.ps[1], 'p*', 7, 10);
-        } else {
-          drawCross(ctx, v, { re: PF.p1, im: 0 }, 'p\u2081', 7, -11);
-          drawCross(ctx, v, { re: PF.p2, im: 0 }, 'p\u2082', 7, -11);
-        }
-        label(ctx, seg.short, 6, 12, col('--accent2'), '11px ' + FONT, 'left', 'middle');
-      }
-    }
-
-    var data = rocSeq(T, seg, info);
-    var maxA = 0;
-    for (var j = 0; j < data.length; j++) { maxA = Math.max(maxA, Math.abs(data[j].v)); }
-    var cs = $('cv-roc-seq');
-    if (cs) {
-      var narrow2 = (cs.clientWidth || 640) < 520;
-      var ps2 = prep(cs, narrow2 ? 270 : 320);
-      if (ps2) {
-        drawStems(ps2.ctx, ps2.w, ps2.h, data, { nmin: -8, nmax: 8, ymax: Math.max(1e-9, maxA * 1.12), peak: fa(maxA), step: (ps2.w < 480 ? 4 : 2) });
-      }
-    }
-
-    setText($('roc-roc'), seg.label);
-    setHTML($('roc-terms'), info.rows.join(''));
-
-    var causal = (seg.kind === 'out');
-    setVal('roc-causal', causal ? '\u662f' : '\u5426', causal ? 'ok' : 'warn');
-    var unitIn = (seg.r0 < 1 - 1e-9) && (seg.r1 > 1 + 1e-9);
-    var stableTxt, stableCls;
-    if (unitIn) { stableTxt = '\u662f'; stableCls = 'ok'; }
-    else if (info.unitOnPole) { stableTxt = '\u4e34\u754c'; stableCls = 'warn'; }
-    else { stableTxt = '\u5426'; stableCls = 'warn'; }
-    setVal('roc-stable', stableTxt, stableCls);
-    setHTML($('roc-seq'), rocSeqHtml(info));
-
-    var ti = $('roc-tag-inf'), tu = $('roc-tag-unit');
-    if (ti) {
-      ti.className = 'tag ' + (causal ? 'in' : 'out');
-      ti.textContent = causal ? '\u221e \u2208 ROC' : '\u221e \u2209 ROC';
-    }
-    if (tu) {
-      tu.className = 'tag ' + (unitIn ? 'in' : 'out');
-      tu.textContent = unitIn ? '\u5355\u4f4d\u5706 \u2208 ROC' : (info.unitOnPole ? '\u5355\u4f4d\u5706\u4e0a\u6709\u6781\u70b9\uff08\u4e34\u754c\uff09' : '\u5355\u4f4d\u5706 \u2209 ROC');
-    }
-    if ($('roc-cap')) {
-      $('roc-cap').textContent = causal
-        ? '\u53ea\u5728 n \u2265 0 \u6709\u6837\u70b9\uff0c\u5e8f\u5217\u5411 n > 0 \u4e00\u4fa7\u65e0\u9650\u5ef6\u4f38\uff1b\u7eb5\u8f74\u6309\u5cf0\u503c\u7f29\u653e\u3002'
-        : (seg.kind === 'ring' ? '\u4e24\u4fa7\u90fd\u6709\u6837\u70b9\uff1a\u5185\u5c42\u6781\u70b9\u90a3\u4e00\u9879\u56e0\u679c\uff0c\u5916\u5c42\u6781\u70b9\u90a3\u4e00\u9879\u53cd\u56e0\u679c\uff1b\u7eb5\u8f74\u6309\u5cf0\u503c\u7f29\u653e\u3002' : '\u53ea\u5728 n \u2264 \u22121 \u6709\u6837\u70b9\uff0c\u5e8f\u5217\u5411 n < 0 \u4e00\u4fa7\u65e0\u9650\u5ef6\u4f38\uff1b\u7eb5\u8f74\u6309\u5cf0\u503c\u7f29\u653e\u3002');
-    }
-
-    var why = [];
-    why.push('\u6536\u655b\u57df\u662f ' + seg.label + '\u3002');
-    why.push(causal
-      ? '\u5b83\u662f\u5706\u5916\u4e14\u542b \u221e\uff0c\u6240\u4ee5 h[n] \u53ea\u5728 n \u2265 0 \u6709\u6837\u70b9\uff0c\u7cfb\u7edf\u56e0\u679c\u3002'
-      : '\u5b83\u4e0d\u662f\u5706\u5916\uff08' + (seg.kind === 'ring' ? '\u4e24\u5934\u90fd\u6709\u754c' : '\u662f\u5706\u5185') + '\uff0c\u6240\u4ee5 h[n] \u5728 n < 0 \u6709\u6837\u70b9\uff0c\u7cfb\u7edf\u975e\u56e0\u679c\u3002');
-    why.push(unitIn
-      ? '\u5355\u4f4d\u5706 |z| = 1 \u843d\u5728\u6536\u655b\u57df\u91cc\uff0c\u5e8f\u5217\u7edd\u5bf9\u53ef\u548c\uff0c\u7cfb\u7edf\u7a33\u5b9a\u3002'
-      : (info.unitOnPole
-        ? '\u6781\u70b9\u843d\u5728\u5355\u4f4d\u5706\u4e0a\uff1a\u5355\u4f4d\u5706\u4e0d\u80fd\u8fdb\u6536\u655b\u57df\uff0c\u7a33\u5b9a\u5224\u636e\u4e0d\u6210\u7acb\uff0c\u505c\u5728\u4e34\u754c\u72b6\u6001\u3002'
-        : '\u5355\u4f4d\u5706\u4e0d\u5728\u6536\u655b\u57df\u91cc\uff0c\u7edd\u5bf9\u548c\u53d1\u6563\uff0c\u7cfb\u7edf\u4e0d\u7a33\u5b9a\u3002'));
-    setHTML($('roc-rule'), '<span class="lbl">\u4e3a\u4ec0\u4e48\uff1a</span>' + why.join(''));
-  }
-
-  function bindROC() {
-    for (var k = 0; k < 3; k++) {
-      (function (idx) {
-        var btn = $('roc-seg' + idx);
-        on(btn, 'click', function () { ROC.seg = idx; rocRender(); });
-      }(k));
-    }
-  }
-
-  /* ==================== ③ 三条序列 ==================== */
-
-  var TRI = [
-    {
-      fn: function (n) { return n >= 0 ? (Math.pow(0.5, n) + Math.pow(-2, n)) : 0; }
-    },
-    {
-      fn: function (n) { return n >= 0 ? Math.pow(0.5, n) : -Math.pow(-2, n); }
-    },
-    {
-      fn: function (n) { return n <= -1 ? (-Math.pow(0.5, n) - Math.pow(-2, n)) : 0; }
-    }
-  ];
-  var TRI_SEL = 0;
-
-  function drawTriRow(k) {
-    var cv = $('cv-tri-' + k);
-    if (!cv) { return; }
-    var narrow = (cv.clientWidth || 640) < 520;
-    var p = prep(cv, narrow ? 138 : 144);
-    if (!p) { return; }
-    var data = [], maxA = 0, n;
-    for (n = -6; n <= 6; n++) {
-      var v = TRI[k].fn(n);
-      data.push({ n: n, v: v, color: n >= 0 ? '--accent' : '--accent2' });
-      maxA = Math.max(maxA, Math.abs(v));
-    }
-    drawStems(p.ctx, p.w, p.h, data, { nmin: -6, nmax: 6, ymax: Math.max(1e-9, maxA * 1.12), peak: fa(maxA), step: 2 });
-  }
-
-  function triRender() {
-    for (var k = 0; k < 3; k++) {
-      var row = $('tri-row-' + k);
-      if (row) { row.className = 'tri-row' + (k === TRI_SEL ? ' on' : ''); }
-      drawTriRow(k);
-    }
-    eachEl('.tri-roc', function (el) {
-      setPressed(el, parseInt(el.getAttribute('data-k'), 10) === TRI_SEL);
-    });
-    var txt = '\u4e09\u884c\u5171\u7528\u540c\u4e00\u4e2a H(z) \u4e0e\u540c\u4e00\u5f20\u5dee\u5206\u65b9\u7a0b\uff1a\u56e0\u679c\u8981\u300c\u6700\u5916\u5c42\u6781\u70b9\u4e4b\u5916\u300d\uff0c\u7a33\u5b9a\u8981\u300c\u542b\u5355\u4f4d\u5706\u300d\u3002' +
-      '\u6781\u70b9 \u22122 \u7684\u6a21\u5927\u4e8e 1\uff0c\u4e24\u6761\u8981\u6c42\u4e0d\u80fd\u540c\u65f6\u6ee1\u8db3\uff1a\u7b2c\u4e00\u884c\u56e0\u679c\u4e0d\u7a33\u5b9a\uff08|z| > 2\uff09\uff0c\u7b2c\u4e8c\u884c\u7a33\u5b9a\u975e\u56e0\u679c\uff080.5 < |z| < 2\uff09\uff0c\u7b2c\u4e09\u884c\u4e24\u6761\u90fd\u4e0d\u6ee1\u8db3\u3002' +
-      '\u8981\u4e24\u6761\u90fd\u6ee1\u8db3\uff0c\u5f97\u628a\u6240\u6709\u6781\u70b9\u653e\u8fdb\u5355\u4f4d\u5706\u5185\u2014\u2014\u90a3\u5c31\u662f\u53e6\u4e00\u4e2a H(z) \u4e86\u3002';
-    setHTML($('tri-summary'), '<span class="lbl">\u5f52\u7eb3\uff1a</span>' + txt);
-  }
-
-  function bindTRI() {
-    eachEl('.tri-roc', function (el) {
-      on(el, 'click', function () {
-        var k = parseInt(el.getAttribute('data-k'), 10);
-        TRI_SEL = (isFinite(k) && k >= 0 && k <= 2) ? k : 0;
-        triRender();
+    var sl = $('in-iv-b');
+    on(sl, 'input', function () {
+      var v = parseFloat(sl.value);
+      IV.b = isFinite(v) ? clamp(v, 0.4, 2) : 0.6;
+      setText($('iv-bv'), 'b = ' + nm(IV.b, 2));
+      eachEl('.iv-kind', function (b2) {
+        var vv = b2.getAttribute('data-v');
+        setPressed(b2, (vv === 'min' && IV.b < 1) || (vv === 'nonmin' && IV.b >= 1));
       });
+      ivRender();
     });
   }
 
-  /* ==================== ④ 长除法 ==================== */
-
-  var LD_CASES = {
-    desc: {
-      unit: 'zinv',
-      numer: { b: 0, c: [1, 2] },
-      denom: { b: 0, c: [1, 0.4, -0.12] },
-      max: 6,
-      mapN: function (e) { return e; },
-      title: '(1 + 2z\u207b\u00b9) / (1 + 0.4z\u207b\u00b9 \u2212 0.12z\u207b\u00b2)',
-      roc: '|z| &gt; 0.6\uff08\u6781\u70b9 0.2 \u4e0e \u22120.6 \u7684\u6700\u5916\u5c42\u4e4b\u5916\uff09',
-      closed: function (n) { return 2.75 * Math.pow(0.2, n) - 1.75 * Math.pow(-0.6, n); },
-      closedTxt: '\u95ed\u5f0f\uff1ax[n] = 2.75(0.2)<sup>n</sup> \u2212 1.75(\u22120.6)<sup>n</sup>\uff08n \u2265 0\uff09\uff0c\u7531\u90e8\u5206\u5206\u5f0f\u5f97\u5230\uff0c\u6b63\u597d\u4e0e\u957f\u9664\u7684\u5546\u4e00\u4e00\u5bf9\u4e0a\u3002',
-      note: '\u964d\u5e42\uff1a\u6bcf\u6b65\u62ff\u4f59\u5f0f\u7684\u6700\u4f4e\u6b21\u9879\u9664\u4ee5\u5206\u6bcd\u7684\u6700\u4f4e\u6b21\u9879\uff08\u90fd\u662f\u5e38\u6570\u9879\uff09\uff0c\u5546\u9879\u9f50\u7740 z\u207b\u00b9 \u7684\u5347\u5e42\u957f\u51fa\u53bb\u3002'
-    },
-    asc: {
-      unit: 'z',
-      numer: { b: 1, c: [1] },
-      denom: { b: 0, c: [-0.5, 1] },
-      max: 5,
-      mapN: function (e) { return -e; },
-      title: '1 / (1 \u2212 0.5z\u207b\u00b9) = z / (z \u2212 0.5)',
-      roc: '|z| &lt; 0.5\uff08\u6781\u70b9 0.5 \u4e4b\u5185\uff09',
-      closed: function (n) { return n <= -1 ? -Math.pow(0.5, n) : 0; },
-      closedTxt: '\u95ed\u5f0f\uff1ax[n] = \u2212(0.5)<sup>n</sup>\u03bc[\u2212n\u22121]\uff0c\u5c31\u662f\u7b2c 10 \u8bfe\u90a3\u5f20\u8868\u91cc\u53cd\u56e0\u679c\u7684\u4e00\u884c\u3002',
-      note: '\u5347\u5e42\uff1a\u5206\u6bcd\u6700\u4f4e\u6b21\u9879\u662f\u5e38\u6570 \u22120.5\uff0c\u6bcf\u6b65\u7528\u4f59\u5f0f\u7684\u6700\u4f4e\u6b21\u9879\u9664\u5b83\uff0c\u5546\u9879\u6309 z \u7684\u5347\u5e42\u957f\uff08\u5bf9\u5e94 x[\u22121]\u3001x[\u22122]\u3001x[\u22123]\uff09\u3002'
-    }
-  };
-  var LD = { dir: 'desc', steps: 3 };
-
-  function polyDivSteps(N, D, count) {
-    var rem = {}, i, j, steps = [], k, key;
-    for (i = 0; i < N.c.length; i++) { rem[N.b + i] = (rem[N.b + i] || 0) + N.c[i]; }
-    var d0 = D.c[0];
-    for (k = 0; k < count; k++) {
-      var eLow = null;
-      for (key in rem) {
-        if (Math.abs(rem[key]) > 1e-12) {
-          var e = +key;
-          if (eLow === null || e < eLow) { eLow = e; }
-        }
-      }
-      if (eLow === null) { break; }
-      var qc = rem[eLow] / d0;
-      var qe = eLow - D.b;
-      for (j = 0; j < D.c.length; j++) {
-        var e2 = D.b + j + qe;
-        rem[e2] = (rem[e2] || 0) - qc * D.c[j];
-        if (Math.abs(rem[e2]) < 1e-12) { rem[e2] = 0; }
-      }
-      var snap = [];
-      for (key in rem) {
-        var e3 = +key;
-        if (Math.abs(rem[e3]) > 1e-12) { snap.push({ e: e3, c: rem[e3] }); }
-      }
-      snap.sort(function (a, b) { return a.e - b.e; });
-      steps.push({ qe: qe, qc: qc, rem: snap, eLow: eLow, d0: d0 });
-    }
-    return steps;
-  }
-
-  function termHtml(c, e, unit) {
-    if (Math.abs(c) < 1e-12) { return ''; }
-    var s = (unit === 'zinv') ? zinvTerm(e) : zTerm(e);
-    var a = Math.abs(c);
-    var cs = nm(a);
-    var body = (!s) ? cs : ((cs === '1') ? s : cs + s);
-    return (c < 0 ? MINUS : '') + body;
-  }
-
-  function polyHtml(list, unit) {
-    if (!list || !list.length) { return '0'; }
-    var out = '', i, t;
-    for (i = 0; i < list.length; i++) {
-      var c = list[i].c;
-      if (Math.abs(c) < 1e-12) { continue; }
-      t = termHtml(Math.abs(c), list[i].e, unit);
-      if (!out) { out = (c < 0 ? MINUS : '') + t; }
-      else { out += (c < 0 ? ' ' + MINUS + ' ' : ' + ') + t; }
-    }
-    return out || '0';
-  }
-
-  function ldRender() {
-    var c = LD_CASES[LD.dir];
-    var steps = polyDivSteps(c.numer, c.denom, c.max);
-    var shown = clamp(LD.steps, 1, steps.length);
-
-    eachEl('.ld-dir', function (el) { setPressed(el, el.getAttribute('data-d') === LD.dir); });
-    setText($('ld-x'), c.title);
-    setHTML($('ld-roc'), c.roc);
-    setText($('ld-formula'), c.note);
-    setHidden($('ld-ref-desc'), LD.dir !== 'desc');
-    setHidden($('ld-ref-asc'), LD.dir !== 'asc');
-
-    var rows = [], qHtml = '', i, n, q, closed;
-    var stemData = [], maxA = 0;
-    for (i = 0; i < shown; i++) {
-      var st = steps[i];
-      n = c.mapN(st.qe);
-      q = termHtml(st.qc, st.qe, c.unit);
-      rows.push('<tr' + (i === shown - 1 ? ' class="a-row on"' : '') + '><td>' + (i + 1) + '</td><td class="l">' + q + '</td><td>x[' + nTxt(n) + '] = ' + nm(st.qc) + '</td><td class="l">' + polyHtml(st.rem, c.unit) + '</td></tr>');
-      if (!qHtml) { qHtml = q; } else { qHtml += (st.qc < 0 ? ' ' + MINUS + ' ' : ' + ') + ((st.qc < 0) ? termHtml(-st.qc, st.qe, c.unit) : q); }
-      stemData.push({ n: n, v: st.qc, color: n >= 0 ? '--accent' : '--accent2', hl: (i === shown - 1) });
-      maxA = Math.max(maxA, Math.abs(st.qc));
-    }
-    setHTML($('ld-steps'), rows.join(''));
-    setHTML($('ld-q'), 'X(z) = ' + (qHtml || '\u2026') + ' + \u22ef');
-
-    var chk = [];
-    var lastN = c.mapN(steps[shown - 1].qe);
-    var nmin = Math.min(0, lastN), nmax = Math.max(0, lastN);
-    for (n = nmin; n <= nmax; n += 1) {
-      var qv = null, idx;
-      for (idx = 0; idx < shown; idx++) {
-        if (c.mapN(steps[idx].qe) === n) { qv = steps[idx].qc; }
-      }
-      if (qv === null) { continue; }
-      closed = c.closed(n);
-      var ok = Math.abs(qv - closed) < 1e-9 ? ' \u2713' : '';
-      chk.push('<tr><td>x[' + nTxt(n) + ']</td><td>' + nm(qv) + '</td><td class="l">' + nm(closed) + ok + '</td></tr>');
-    }
-    setHTML($('ld-check'), chk.join(''));
-    setHTML($('ld-checknote'), c.closedTxt);
-
-    var cv = $('cv-ld-stems');
-    if (cv) {
-      var narrow = (cv.clientWidth || 640) < 520;
-      var p = prep(cv, narrow ? 186 : 192);
-      if (p) {
-        var lo = Math.min(-1, Math.min.apply(null, stemData.map(function (d) { return d.n; })) - 1);
-        var hiN = Math.max(1, Math.max.apply(null, stemData.map(function (d) { return d.n; })) + 1);
-        drawStems(p.ctx, p.w, p.h, stemData, { nmin: lo, nmax: hiN, ymax: Math.max(1e-9, maxA * 1.15), peak: fa(maxA), step: 1 });
-      }
-    }
-    var nextBtn = $('ld-next');
-    if (nextBtn) { nextBtn.disabled = (shown >= steps.length); }
-  }
-
-  function bindLD() {
-    eachEl('.ld-dir', function (el) {
-      on(el, 'click', function () {
-        LD.dir = el.getAttribute('data-d');
-        LD.steps = 3;
-        ldRender();
-      });
-    });
-    on($('ld-next'), 'click', function () {
-      var c = LD_CASES[LD.dir];
-      var total = polyDivSteps(c.numer, c.denom, c.max).length;
-      LD.steps = Math.min(LD.steps + 1, total);
-      ldRender();
-    });
-    on($('ld-reset'), 'click', function () {
-      LD.steps = 1;
-      ldRender();
-    });
-  }
-
-  /* ==================== ⑤ 极点判因果稳定 ==================== */
-
-  var PV = { re: 0.5, im: 0, drag: 0, view: null };
-
-  function pvRender() {
-    var r = Math.sqrt(PV.re * PV.re + PV.im * PV.im);
-    var zone, zoneCls, note;
-    var onUnit = Math.abs(r - 1) < 0.02;
-    if (onUnit) { zone = '\u5728\u5355\u4f4d\u5706\u4e0a\uff08|p| = 1\uff09'; zoneCls = 'warn'; }
-    else if (r < 1) { zone = '\u5728\u5355\u4f4d\u5706\u5185\uff08|p| < 1\uff09'; zoneCls = 'ok'; }
-    else { zone = '\u5728\u5355\u4f4d\u5706\u5916\uff08|p| > 1\uff09'; zoneCls = 'warn'; }
-
-    setText($('pv-p'), cfmt({ re: PV.re, im: PV.im }, 3));
-    setVal('pv-abs', nm(r, 3) + (onUnit ? ' = 1' : (r < 1 ? ' < 1' : ' > 1')), onUnit ? 'warn' : (r < 1 ? 'ok' : 'warn'));
-    setVal('pv-zone', zone, zoneCls);
-
-    var outerStable = r < 1 - 1e-9;
-    var innerStable = r > 1 + 1e-9;
-    setText($('pv-outer-c'), '\u662f');
-    setText($('pv-inner-c'), '\u5426');
-    setText($('pv-outer-s'), outerStable ? '\u662f' : (onUnit ? '\u4e34\u754c' : '\u5426'));
-    setText($('pv-inner-s'), innerStable ? '\u662f' : (onUnit ? '\u4e34\u754c' : '\u5426'));
-    var ro = $('pv-row-outer'), ri = $('pv-row-inner');
-    if (ro) { ro.className = 'a-row' + (r < 1 ? ' on' : ''); }
-    if (ri) { ri.className = (r > 1 ? 'a-row on' : ''); }
-
-    if (onUnit) {
-      note = '\u6781\u70b9\u843d\u5728\u5355\u4f4d\u5706\u4e0a\u3002\u6536\u655b\u57df\u91cc\u4e0d\u80fd\u6709\u6781\u70b9\uff0c\u6240\u4ee5 |z| > ' + nm(r, 2) + ' \u4e0e |z| < ' + nm(r, 2) + ' \u4e24\u6bb5\u90fd\u628a\u5355\u4f4d\u5706\u6392\u9664\u5728\u5916\uff0c\u7a33\u5b9a\u5224\u636e\u4e0d\u6210\u7acb\uff1a\u7cfb\u7edf\u505c\u5728<b>\u4e34\u754c\u72b6\u6001</b>\u2014\u2014\u54cd\u5e94\u65e2\u4e0d\u8870\u51cf\u5230\u96f6\uff0c\u4e5f\u4e0d\u53d1\u6563\u6210\u65e0\u7a77\u3002z = 1 \u65f6 h[n] = c\u00b7\u03bc[n]\uff08\u9636\u8dc3\u4e0d\u8870\u51cf\uff09\uff1bz = e^j\u03b8 \u65f6\u662f\u4e00\u5bf9\u7b49\u5e45\u632f\u8361\u3002';
-    } else if (r < 1) {
-      note = '\u6781\u70b9\u5728\u5355\u4f4d\u5706\u5185\uff1a\u53d6\u5706\u5916\u6536\u655b\u57df |z| > ' + nm(r, 2) + '\uff08\u56e0\u679c\uff09\u65f6\u4e24\u6761\u5224\u636e\u90fd\u8fc7\uff0c\u7cfb\u7edf<b>\u56e0\u679c\u4e14\u7a33\u5b9a</b>\uff1b\u53d6\u5706\u5185\u6536\u655b\u57df |z| < ' + nm(r, 2) + ' \u65f6\u975e\u56e0\u679c\uff0c\u4e14\u4e0d\u7a33\u5b9a\u3002\u5b9e\u9645\u7cfb\u7edf\u91cc\u5e38\u9009\u524d\u8005\u3002';
-    } else {
-      note = '\u6781\u70b9\u5728\u5355\u4f4d\u5706\u5916\uff1a\u53d6\u5706\u5916\u6536\u655b\u57df |z| > ' + nm(r, 2) + ' \u65f6\u56e0\u679c\uff0c\u4f46\u6536\u655b\u57df\u4e0d\u542b\u5355\u4f4d\u5706\uff0c\u6240\u4ee5<b>\u4e0d\u7a33\u5b9a</b>\uff1b\u53d6\u5706\u5185\u6536\u655b\u57df |z| < ' + nm(r, 2) + ' \u65f6\u7a33\u5b9a\uff0c\u4f46\u975e\u56e0\u679c\u3002\u4e24\u6761\u5224\u636e\u8fd9\u91cc\u53ea\u80fd\u6311\u4e00\u4e2a\u3002';
-    }
-    setHTML($('pv-note'), '<span class="lbl">\u7ed3\u8bba\uff1a</span>' + note);
-
-    eachEl('.pv-preset', function (el) {
-      var r2 = parseFloat(el.getAttribute('data-re'));
-      var i2 = parseFloat(el.getAttribute('data-im'));
-      setPressed(el, Math.abs(r2 - PV.re) < 1e-6 && Math.abs(i2 - PV.im) < 1e-6);
-    });
-
-    var cv = $('cv-pv-plane');
-    if (cv) {
-      var narrow = (cv.clientWidth || 640) < 520;
-      var p = prep(cv, narrow ? 340 : 360);
-      if (p) {
-        var ctx = p.ctx;
-        var rr = Math.max(1.25, r);
-        var v = makeView(p.w, p.h, Math.min(2.9, rr * 1.3));
-        PV.view = v;
-        var R = r > 1e-6 ? r : 1e-6;
-        drawROC(ctx, v, 'out', R, R, THEME_DARK ? 0.24 : 0.12, col('--accent'));
-        drawROC(ctx, v, 'in', R, R, THEME_DARK ? 0.3 : 0.16, col('--accent2'));
-        drawFrame(ctx, v);
-        drawBoundary(ctx, v, R);
-        drawBoundaryLabel(ctx, v, R, '|z| = ' + fa(R), 'bl');
-        drawCross(ctx, v, { re: PV.re, im: PV.im }, 'p', 7, -11);
-        if (Math.abs(PV.im) > 1e-6) {
-          drawCross(ctx, v, { re: PV.re, im: -PV.im }, 'p*', 7, 10);
-        }
-        label(ctx, '\u5706\u5916\uff1a\u56e0\u679c\u5019\u9009', 6, 12, col('--accent'), '10px ' + FONT, 'left', 'middle');
-        label(ctx, '\u5706\u5185\uff1a\u53cd\u56e0\u679c\u5019\u9009', 6, p.h - 10, col('--accent2'), '10px ' + FONT, 'left', 'middle');
-      }
-    }
-  }
-
-  function pvPointer(ev) {
-    var cv = $('cv-pv-plane');
-    if (!cv) { return; }
-    var w = cv.clientWidth || 640, h = cv.clientHeight || 360;
-    var rr = Math.max(1.25, Math.sqrt(PV.re * PV.re + PV.im * PV.im));
-    var v = makeView(w, h, Math.min(2.9, rr * 1.3));
-    var xy = localXY(cv, ev);
-    var re = (xy[0] - v.cx) / v.s;
-    var im = (v.cy - xy[1]) / v.s;
-    var rad = Math.sqrt(re * re + im * im);
-    if (rad > 2.5) { var sc = 2.5 / rad; re *= sc; im *= sc; rad = 2.5; }
-    if (Math.abs(rad - 1) < 0.06) {
-      var ang = Math.atan2(im, re);
-      var snap = Math.round(ang / (Math.PI / 6)) * (Math.PI / 6);
-      if (Math.abs(ang - snap) < 0.05) { ang = snap; }
-      re = Math.cos(ang);
-      im = Math.sin(ang);
-    }
-    PV.re = Math.round(re * 100) / 100;
-    PV.im = Math.round(im * 100) / 100;
-    pvRender();
-  }
-
-  function bindPV() {
-    eachEl('.pv-preset', function (el) {
-      on(el, 'click', function () {
-        var re = parseFloat(el.getAttribute('data-re'));
-        var im = parseFloat(el.getAttribute('data-im'));
-        PV.re = isFinite(re) ? re : 0.5;
-        PV.im = isFinite(im) ? im : 0;
-        pvRender();
-      });
-    });
-    var cv = $('cv-pv-plane');
-    on(cv, 'pointerdown', function (ev) {
-      PV.drag = 1;
-      if (ev.preventDefault) { ev.preventDefault(); }
-      if (cv.setPointerCapture && ev.pointerId !== undefined) {
-        try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
-      }
-      pvPointer(ev);
-    });
-    on(cv, 'pointermove', function (ev) {
-      if (!PV.drag) { return; }
-      if (ev.preventDefault) { ev.preventDefault(); }
-      pvPointer(ev);
-    });
-    on(cv, 'pointerup', function () { PV.drag = 0; });
-    on(cv, 'pointercancel', function () { PV.drag = 0; });
-    on(cv, 'pointerleave', function () { PV.drag = 0; });
-  }
-
-  /* ==================== ⑥ 差分方程 ↔ H(z) ==================== */
-
-  var DE_CASES = [
-    {
-      eq: 'y[n] \u2212 0.6y[n\u22121] + 0.08y[n\u22122] = 2x[n] \u2212 x[n\u22121]',
-      h: 'H(z) = (2 \u2212 z\u207b\u00b9) / (1 \u2212 0.6z\u207b\u00b9 + 0.08z\u207b\u00b2)',
-      hz: 'H(z) = z(2z \u2212 1) / [(z \u2212 0.4)(z \u2212 0.2)]',
-      zp: '\u6781\u70b9 z = 0.4\u30010.2\uff1b\u96f6\u70b9 z = 0.5\u30010\uff08z \u7684\u6b63\u6b21\u5e42\u5f62\u5f0f\u91cc\uff09',
-      roc: '\u7cfb\u7edf\u56e0\u679c \u2192 \u6536\u655b\u57df\u53d6\u6700\u5916\u5c42\u6781\u70b9\u4e4b\u5916\uff1a|z| &gt; 0.4',
-      hn: 'h[n] = [3(0.2)<sup>n</sup> \u2212 (0.4)<sup>n</sup>]\u03bc[n]',
-      h0: 'h[0] = 3 \u2212 1 = 2\uff0c\u7b49\u4e8e\u5dee\u5206\u65b9\u7a0b\u91cc x[n] \u7684\u7cfb\u6570\uff08\u56e0\u679c\u7cfb\u7edf\u603b\u6709 h[0] = H(\u221e)\uff09',
-      warn: '',
-      poles: [{ re: 0.4, im: 0 }, { re: 0.2, im: 0 }],
-      zeros: [{ re: 0.5, im: 0 }, { re: 0, im: 0 }]
-    },
-    {
-      eq: 'y[n] \u2212 0.25y[n\u22121] \u2212 0.125y[n\u22122] = x[n] + 0.5x[n\u22121]',
-      h: 'H(z) = (1 + 0.5z\u207b\u00b9) / (1 \u2212 0.25z\u207b\u00b9 \u2212 0.125z\u207b\u00b2)',
-      hz: 'H(z) = z(z + 0.5) / [(z \u2212 0.5)(z + 0.25)]',
-      zp: '\u6781\u70b9 z = 0.5\u3001\u22120.25\uff1b\u96f6\u70b9 z = 0\u3001\u22120.5',
-      roc: '\u7cfb\u7edf\u56e0\u679c \u2192 |z| &gt; 0.5',
-      hn: 'h[n] = (4/3)(0.5)<sup>n</sup>\u03bc[n] \u2212 (1/3)(\u22120.25)<sup>n</sup>\u03bc[n]',
-      h0: 'h[0] = 4/3 \u2212 1/3 = 1\uff0c\u7b49\u4e8e\u5dee\u5206\u65b9\u7a0b\u91cc x[n] \u7684\u7cfb\u6570',
-      warn: '',
-      poles: [{ re: 0.5, im: 0 }, { re: -0.25, im: 0 }],
-      zeros: [{ re: 0, im: 0 }, { re: -0.5, im: 0 }]
-    },
-    {
-      eq: 'y[n] + 1.5y[n\u22121] \u2212 y[n\u22122] = 2x[n] + 1.5x[n\u22121]',
-      h: 'H(z) = (2 + 1.5z\u207b\u00b9) / (1 + 1.5z\u207b\u00b9 \u2212 z\u207b\u00b2)',
-      hz: 'H(z) = z(2z + 1.5) / [(z \u2212 0.5)(z + 2)]',
-      zp: '\u6781\u70b9 z = 0.5\u3001\u22122\uff1b\u96f6\u70b9 z = 0\u3001\u22120.75',
-      roc: '\u9898\u9762\u6ca1\u5199 ROC \u2192 \u4e09\u79cd\u53ef\u80fd\uff1a|z| &gt; 2\u30010.5 &lt; |z| &lt; 2\u3001|z| &lt; 0.5',
-      hn: '\u4e09\u79cd ROC \u5404\u7ed9\u4e00\u6761 h[n]\uff08\u89c1 \u2462\uff09\u2014\u2014\u53ea\u5199\u4e00\u4e2a\u5f0f\u5b50\u65f6\uff0ch[n] \u4e0d\u552f\u4e00',
-      h0: '\u4e09\u79cd\u60c5\u5f62\u90fd\u6ee1\u8db3 h[0] = H(\u221e) = 2',
-      warn: '\u53ea\u7ed9 H(z)\u3001\u4e0d\u5199 ROC\uff1a\u540c\u4e00\u4e2a H(z) \u7684\u4e09\u79cd\u6536\u655b\u57df\u7ed9\u4e09\u6761\u4e0d\u540c\u7684 h[n]\uff0c\u7b54\u6848\u4e0d\u552f\u4e00\u3002\u5dee\u5206\u65b9\u7a0b\u4e0e\u96f6\u6781\u70b9\u90fd\u4e0d\u968f ROC \u53d8\uff0c\u53d8\u7684\u662f h[n] \u4e0e\u56e0\u679c/\u7a33\u5b9a\u3002',
-      poles: [{ re: 0.5, im: 0 }, { re: -2, im: 0 }],
-      zeros: [{ re: 0, im: 0 }, { re: -0.75, im: 0 }]
-    },
-    {
-      eq: 'y[n] = x[n] \u2212 0.5x[n\u22121] + 0.25x[n\u22122]',
-      h: 'H(z) = 1 \u2212 0.5z\u207b\u00b9 + 0.25z\u207b\u00b2',
-      hz: 'H(z) = (z\u00b2 \u2212 0.5z + 0.25) / z\u00b2',
-      zp: '\u6781\u70b9\u53ea\u5728 z = 0\uff08\u4e8c\u91cd\uff09\uff1b\u96f6\u70b9 0.25 \u00b1 j0.433\uff08\u6a21 0.5\u3001\u8f90\u89d2 \u00b160\u00b0\uff09',
-      roc: 'FIR\uff1a\u6ca1\u6709\u8f93\u51fa\u4fa7\u53cd\u9988\uff0c\u5206\u6bcd\u662f 1\uff0cROC \u4e3a\u9664 z = 0 \u5916\u7684\u6574\u4e2a\u5e73\u9762',
-      hn: 'h[n] = \u03b4[n] \u2212 0.5\u03b4[n\u22121] + 0.25\u03b4[n\u22122]',
-      h0: 'h[0] = 1\uff0c\u7b49\u4e8e\u5dee\u5206\u65b9\u7a0b\u91cc x[n] \u7684\u7cfb\u6570',
-      warn: '',
-      poles: [{ re: 0, im: 0 }],
-      zeros: [{ re: 0.25, im: 0.433 }, { re: 0.25, im: -0.433 }]
-    }
-  ];
-  var DE = { i: 0 };
-
-  function deRender() {
-    var c = DE_CASES[DE.i];
-    eachEl('.de-preset', function (el) { setPressed(el, parseInt(el.getAttribute('data-k'), 10) === DE.i); });
-    setHTML($('de-eq'), c.eq);
-    setHTML($('de-h'), '<span class="lbl">\u591a\u9879\u5f0f\u5f62\u5f0f\uff08\u8f93\u5165\u4fa7\u8fdb\u5206\u5b50\uff0c\u8f93\u51fa\u4fa7\u8fdb\u5206\u6bcd\uff09\uff1a</span>' + c.h);
-    setHTML($('de-hz'), '<span class="lbl">\u56e0\u5f0f\u5f62\u5f0f\uff08\u770b\u96f6\u6781\u70b9\u7528\uff09\uff1a</span>' + c.hz);
-    setHTML($('de-zp'), '<span class="lbl">\u96f6\u6781\u70b9\uff1a</span>' + c.zp);
-    setHTML($('de-roc'), '<span class="lbl">\u6536\u655b\u57df\uff1a</span>' + c.roc);
-    setHTML($('de-hn'), '<span class="lbl">\u9006\u53d8\u6362\uff1a</span>' + c.hn);
-    setHTML($('de-h0'), '<span class="lbl">\u9996\u6837\u70b9\u81ea\u68c0\uff1a</span>' + c.h0);
-    var wr = $('de-warn');
-    if (wr) {
-      if (c.warn) { wr.hidden = false; setHTML(wr, '<span class="lbl">\u8b66\u544a\uff1a</span>' + c.warn); }
-      else { wr.hidden = true; setHTML(wr, ''); }
-    }
-
-    var cv = $('cv-de-plane');
-    if (cv) {
-      var narrow = (cv.clientWidth || 640) < 520;
-      var p = prep(cv, narrow ? 250 : 265);
-      if (p) {
-        var ctx = p.ctx;
-        var hiM = 1, i;
-        for (i = 0; i < c.poles.length; i++) { hiM = Math.max(hiM, tAbs(c.poles[i])); }
-        for (i = 0; i < c.zeros.length; i++) { hiM = Math.max(hiM, tAbs(c.zeros[i])); }
-        var v = makeView(p.w, p.h, Math.min(3.1, Math.max(1.15, hiM * 1.15)));
-        if (DE.i === 2) {
-          drawROC(ctx, v, 'ring', 0.5, 2);
-        }
-        drawFrame(ctx, v);
-        if (DE.i === 2) {
-          drawBoundary(ctx, v, 2);
-          drawBoundary(ctx, v, 0.5);
-        }
-        for (i = 0; i < c.zeros.length; i++) {
-          drawZero(ctx, v, c.zeros[i], '');
-        }
-        var allOrigin = true;
-        for (i = 0; i < c.poles.length; i++) {
-          drawCross(ctx, v, c.poles[i], '');
-          if (Math.abs(c.poles[i].re) > 1e-9 || Math.abs(c.poles[i].im) > 1e-9) { allOrigin = false; }
-        }
-        if (allOrigin) {
-          tagText(ctx, '\u6781\u70b9\uff1az = 0\uff08\u4e8c\u91cd\uff09', v.w - 6, v.h - 10, col('--warn'), 10, 'right', true);
-        }
-        label(ctx, '\u96f6\u70b9\u300c\u25cb\u300d\u3001\u6781\u70b9\u300c\u00d7\u300d', 6, 12, col('--muted'), '10px ' + FONT, 'left', 'middle');
-      }
-    }
-  }
-
-  function bindDE() {
-    eachEl('.de-preset', function (el) {
-      on(el, 'click', function () {
-        var k = parseInt(el.getAttribute('data-k'), 10);
-        DE.i = (isFinite(k) && k >= 0 && k < DE_CASES.length) ? k : 0;
-        deRender();
-      });
-    });
-  }
-
-  /* ==================== 自查清单 ==================== */
+  /* ==================== ⑥ 卷面清单 ==================== */
 
   function updateSC() {
     var n = 0;
-    eachEl('.sc-box', function (el, i) {
-      var card = $('sc-' + i);
+    eachEl('.sc-box', function (el, idx) {
+      var card = $('sc-' + idx);
       if (el.checked) { n++; }
       if (card) { card.className = 'chk' + (el.checked ? ' done' : ''); }
     });
-    setText($('sc-prog'), n + ' / 4');
+    setText($('sc-prog'), n + ' / 3');
   }
 
   function bindSC() {
@@ -2010,26 +1849,24 @@ h3{font-size:17px}
     });
   }
 
-  /* ---------- 汇总 ---------- */
+  /* ==================== 汇总 ==================== */
 
   function drawAll() {
     refreshColors();
-    pfRender();
-    rocRender();
-    triRender();
-    ldRender();
-    pvRender();
-    deRender();
+    lpRender();
+    jdRender();
+    zrRender();
+    sfRender();
+    ivRender();
   }
 
   function boot() {
     refreshColors();
-    bindPF();
-    bindROC();
-    bindTRI();
-    bindLD();
-    bindPV();
-    bindDE();
+    bindLP();
+    bindJD();
+    bindZR();
+    bindSF();
+    bindIV();
     bindSC();
     drawAll();
     updateSC();
@@ -2055,7 +1892,6 @@ h3{font-size:17px}
   window.addEventListener('sv-draw',function(){refreshColors();drawAll();});
 })();
 </script>
-
 <script>
 (()=>{
 
@@ -2106,7 +1942,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-const icons={"Lightbulb": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>", "AudioLines": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>", "Sun": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>", "Moon": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>", "Grid2x2": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>", "Orbit": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>", "Activity": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>", "RotateCcw": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>", "ChevronLeft": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>", "ChevronRight": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>"},num="11",config=["逆 z 变换与系统分析", "INVERSE Z-TRANSFORM", "部分分式 收敛域 因果与稳定 长除法 极点判断 差分方程 动手试 自查清单", "保持系统函数不变，切换收敛域。先根据极点和单位圆判断稳定性，再检查对应的序列方向。"];
+const icons={"Lightbulb": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>", "AudioLines": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>", "Sun": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>", "Moon": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>", "Grid2x2": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>", "Orbit": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>", "Activity": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>", "RotateCcw": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>", "ChevronLeft": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>", "ChevronRight": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>"},num="11",config=["线性相位与简单滤波器", "FILTERS", "四类线性相位 对称性判断 零点四元组 简单滤波器 逆滤波器 卷面清单", "先比较四类序列的对称中心和零点，再选择「打乱对称」，看相位和群延迟如何变化。"];
 ;(()=>{
 'use strict'
 const [title,topic,navText,intro]=config
@@ -2201,8 +2037,8 @@ sections.forEach((sec,i)=>{
  const h=sec.querySelector('h2')
  h.innerHTML='<span class="sv-num">'+fmt(i)+'</span>'+h.innerHTML.replace(/^[①-⑩]\s*/,'')
  const cards=Array.from(sec.querySelectorAll(':scope>.card'))
- if(num==='12'&&i<5)panel(sec,labels[i])
- if(num!=='09')cards.forEach((card,j)=>{
+ if(topic==='FILTERS'&&i<5)panel(sec,labels[i])
+ cards.forEach((card,j)=>{
   const before=card.previousElementSibling
   const name=before?.matches('h3')?before.textContent:labels[i]+(cards.length>1?' · '+(j+1):'')
   panel(card,name)

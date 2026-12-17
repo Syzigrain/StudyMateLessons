@@ -2,10 +2,15 @@
 
 > 定位：**延伸阅读 + 易变内容的核对来源**，不是"知识来源清单"（模型已掌握稳定基础知识）。
 > 本清单按科目使命（3 周闭卷期末，推导 + 计算，教材以 Mitra 中译版为准）筛：**本校课内资料（真题、双语课件、作业答案）打头**，权威教材留作理论对照，代码验算只取官方文档。
-> 课内资料来自南京邮电大学《数字信号处理 A(双语)》，老师按 11 章讲；文件都在 `reference/`，已由总控机械转成 Markdown（公式符号可能有丢失，公式以原 PDF 为准）。
+> 课内资料来自南京邮电大学《数字信号处理 A(双语)》，老师按 11 章讲；文件都在 `reference/`，多数资料附 Markdown 转写（公式符号可能有丢失，公式以原 PDF 为准）。
 > 多速率、统计信号处理、硬件实现主题**不收**——那些不在考核范围。
 
 ## Knowledge
+
+- [Local: 期末练习题 1](reference/nas/期末练习题1.pdf) · 服务 dsp.final-practice
+  10 页英文单选。第 9 页有重叠文本，以页面可见的五个样本为准。
+- [Local: 期末练习题 2](reference/nas/期末练习题2.pdf) · 服务 dsp.final-practice
+  9 页共 23 小问，按每页从上到下讲解。第 1 页核对模数和原点，第 8 页按图读出三条反馈支路与直通项。
 
 - [Local: 南邮《数字信号处理 A(双语)》期末真题 2021-2022A 卷 + 2024/2025 A 卷](reference/期末试卷-2021-2022A卷.md) · 服务 dsp.review、dsp.zt、dsp.dft、dsp.fft、dsp.fir、dsp.iir
   一行说明：**整份清单的题型硬口径**——填空/选择到大题的题型与分值只按它定；已实见考点：z 变换与 ROC、DFT/FFT、窗函数设计、双线性变换与 Butterworth、采样。同组 `reference/期末试卷-数字信号处理期末试卷.md`（2024/2025 A 卷，选择 + 大题）、`reference/期末复习试卷合订版.md`（多套卷合订，91 KB，考前刷题型用）。`reference/期末试卷-2023-2024B卷.md` 是 OCR 转写，公式字样有错漏，题型与分值可信；其余两份亦有 OCR 抽取误差，公式以原 PDF 为准。
@@ -72,11 +77,11 @@
 
 ## 易变内容的官方核对来源
 
-- [Doc: Signal processing (scipy.signal) 参考手册 by SciPy 1.18.0](https://docs.scipy.org/doc/scipy/reference/signal.html) · 已落盘 `sources/scipy-signal-index.md` · 服务 dsp.fir、dsp.iir、dsp.freq-response、dsp.lab1、dsp.lab2、dsp.lab3
+- [Doc: Signal processing (scipy.signal) 参考手册 by SciPy 1.18.0](https://docs.scipy.org/doc/scipy/reference/signal.html) · 已落盘 `sources/scipy-signal-index.md` · 服务 dsp.fir、dsp.iir、dsp.freq-response
   一行说明：**用于核对代码验算处的版本差异**——`firwin`/`get_window`（窗函数法 FIR）、`butter`/`cheb1ord`/`iirdesign`（IIR 指标到阶数）、`bilinear`/`bilinear_zpk`（双线性变换的 `fs` 语义）、`freqz`/`group_delay`（幅频与群延迟）、`residuez`（部分分式）；书上写的是旧版 MATLAB 函数名，现行 Python 对应关系以这份官方文档为准。
-- [Doc: Window functions (scipy.signal.windows) by SciPy 1.18.0](https://docs.scipy.org/doc/scipy/reference/signal.windows.html) · 服务 dsp.fir、dsp.lab2
+- [Doc: Window functions (scipy.signal.windows) by SciPy 1.18.0](https://docs.scipy.org/doc/scipy/reference/signal.windows.html) · 服务 dsp.fir
   一行说明：**用于核对窗函数参数差异**——矩形/汉宁/海明/布莱克曼/凯泽各窗的现行参数与主瓣宽度、旁瓣衰减定义；卷面上"用××窗设计"的指标换算按这里核，避免与旧版教材的窗定义（对称 vs 周期）打架。
-- [Doc: Discrete Fourier Transform (numpy.fft) by NumPy stable](https://numpy.org/doc/stable/reference/routines.fft.html) · 已落盘 `sources/numpy-fft-index.md` · 服务 dsp.fft、dsp.dft、dsp.lab1、dsp.lab3
+- [Doc: Discrete Fourier Transform (numpy.fft) by NumPy stable](https://numpy.org/doc/stable/reference/routines.fft.html) · 已落盘 `sources/numpy-fft-index.md` · 服务 dsp.fft、dsp.dft
   一行说明：**用于核对归一化约定的版本差异**——`fft`/`ifft` 的 1/N 落在哪一侧、`norm="ortho"`/`"forward"` 的含义、`rfft` 与实信号对称性的对应；"手算结果和代码对不上"多半是这里的约定没对齐。
 
 ## Wisdom (Communities)
@@ -90,7 +95,6 @@
 
 - **Mitra 中译版正文**：无公开合法全文，出版社只给书目页；NAS 里的 `reference/nas/DSP_第三版_中译本v2.pdf` 是**扫描件（无文本层，29.6 MB）**，未转文本、也不做 OCR——清单里给了 PDF 指针，但搜索不到、只能整本翻着对公式，文本区补不了公式。
 - **`reference/DSP慕课习题整理.md` 不可读**：转换后只剩 37 处图片引用（指向本机 `C:\Users\...` 路径），图未落盘、正文为空；`reference/nas/` 里也没有对应的慕课习题 PDF，需重取。
-- **三次实验/验收课（dsp.lab1–3）**：各校实验指导书互不相同，课内资料里没有实验课材料；本轮只给代码验算的官方文档依据（scipy/numpy），任务形式须按学生学校的指导书定。
 - **中文术语对照表**：老师双语课件、Mitra 中译版、程佩青、胡广书几家译名不完全一致，无官方对照表；`reference/DSP常见单词.md` 只覆盖常用词，性质与定理名仍需以 `GLOSSARY.md` 为准。
 
 ### 抓不动的站点

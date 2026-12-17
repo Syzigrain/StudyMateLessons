@@ -1,11 +1,11 @@
 {
   "active_subject": "dsp",
   "phase": "learn",
-  "node_id": "dsp.fir",
-  "intent": "按老师第 19 次课编写第 10 章 FIR 设计与窗函数法，校验并推送至 GitHub。",
+  "node_id": "dsp.final-practice",
+  "intent": "将两份期末练习题按原页序写成第 17 课并配图详解。",
   "answers": {},
   "pending": null,
-  "next_action": "第 15 课 FIR 设计与窗函数法已备好，从理想响应和伴读实验①开始。第 10 课「收敛域与它的形状」练习位置保留，第 09 课验收待做。下一章按老师第 20、21 次课写 FFT，框图留到第 22 次课。",
+  "next_action": "从第 17 课的两套原题开始，可先在伴读页按页码查找和复算。第 09 课 z 变换练习保留在「收敛域与它的形状」。",
   "schema_version": 1,
-  "revision": 6
+  "revision": 14
 }

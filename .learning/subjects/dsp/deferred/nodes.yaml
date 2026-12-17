@@ -1,0 +1,207 @@
+nodes:
+- id: dsp.lab1
+  title: 实验一：时域到 DFT 纸面验收
+  kind: 实验
+  objective: 40 分钟内交出 1-5 章闭卷手算卷，五类题型各有可核对答案
+  problem: 真题里的时域、DTFT、采样、DFT 题，脱离书本限时做，你还能写出几步？这课的价值在暴露会看不会算的缺口。
+  prerequisites:
+  - dsp.signals
+  - dsp.dtft
+  - dsp.sampling
+  - dsp.lti
+  - dsp.freq-response
+  - dsp.dft
+  - dsp.circular
+  concepts:
+  - 时域运算
+  - DTFT
+  - 抽样与混叠
+  - DFT
+  - 循环卷积
+  resources:
+  - title: 真题 · 2021/22 A 卷
+    type: article
+    local: reference/期末试卷-2021-2022A卷.md
+    serves: dsp.lab1
+  - title: 真题 · 2024/25 A 卷
+    type: article
+    local: reference/期末试卷-数字信号处理期末试卷.md
+    serves: dsp.lab1
+  - title: 习题课 · 第 14 次课（1-6 章）
+    type: article
+    local: reference/习题课-第14次课（双语版）.md
+    serves: dsp.lab1
+  practice: 以练为主（验收为主）：闭卷手算一套推导与计算题，交卷后按 objective 逐题标能算出什么，不查书。
+  pitfalls:
+  - 只写答案不写步骤，步骤分全丢
+  - 验收时翻书查公式，时间不够
+  - 把验收当复习，不按 objective 逐题对档
+  status: 未开始
+- id: dsp.lab2
+  title: 实验二：z 域到滤波器纸面验收
+  kind: 实验
+  objective: 40 分钟内交出 z 域、线性相位、框图与 FIR 设计的闭卷手算卷
+  problem: 把 z 域、线性相位、框图和 FIR 设计混在一张卷上，你能在多长时间内写完步骤？这课的价值在暴露跨章综合的断点。
+  prerequisites:
+  - dsp.zt
+  - dsp.inverse-zt
+  - dsp.linear-phase
+  - dsp.block
+  - dsp.fir
+  concepts:
+  - 逆 z 变换
+  - 线性相位
+  - 框图实现
+  - FIR 窗函数法
+  resources:
+  - title: 真题 · 2021/22 A 卷
+    type: article
+    local: reference/期末试卷-2021-2022A卷.md
+    serves: dsp.lab2
+  - title: 真题 · 2024/25 A 卷
+    type: article
+    local: reference/期末试卷-数字信号处理期末试卷.md
+    serves: dsp.lab2
+  - title: 习题课 · 第 23 次课（7-11 章）
+    type: article
+    local: reference/习题课-7-11章（双语版）.md
+    serves: dsp.lab2
+  - title: 作业答案 · 第 4 章
+    type: article
+    local: reference/作业答案-第4章.md
+    serves: dsp.lab2
+  - title: 作业答案 · 第 6 章
+    type: article
+    local: reference/作业答案-第6章.md
+    serves: dsp.lab2
+  practice: 以练为主（验收为主）：闭卷手算一套推导与计算题，交卷后按 objective 逐题标能算出什么，不查书。
+  pitfalls:
+  - 只写答案不写步骤
+  - 把不同章节的公式混用
+  - 验收时翻书查表
+  status: 未开始
+- id: dsp.lab3
+  title: 实验三：FFT 与全课综合验收
+  kind: 实验
+  objective: 40 分钟内交出 FFT 手算与一道综合设计题的闭卷答卷
+  problem: 真题最后两道大题常把 FFT 与滤波器设计串在一起，你能在多长时间内写完步骤？这课的价值在检验识别题型、写步骤、算对结果的整条链。
+  prerequisites:
+  - dsp.dtft
+  - dsp.sampling
+  - dsp.dft
+  - dsp.circular
+  - dsp.zt
+  - dsp.inverse-zt
+  - dsp.linear-phase
+  - dsp.block
+  - dsp.iir
+  - dsp.fir
+  - dsp.fft
+  concepts:
+  - FFT 流图
+  - 快速卷积
+  - 双线性变换设计
+  - 窗函数法
+  - 综合计算
+  resources:
+  - title: 真题 · 2021/22 A 卷
+    type: article
+    local: reference/期末试卷-2021-2022A卷.md
+    serves: dsp.lab3
+  - title: 真题 · 2024/25 A 卷
+    type: article
+    local: reference/期末试卷-数字信号处理期末试卷.md
+    serves: dsp.lab3
+  - title: 复习课 · 24 秋
+    type: article
+    local: reference/复习课-24秋.md
+    serves: dsp.lab3
+  - title: 习题汇总 · 8-11 章（提高版）
+    type: article
+    local: reference/习题汇总-8-11章提高版.md
+    serves: dsp.lab3
+  practice: 以练为主（验收为主）：闭卷手算一套 FFT 与综合设计题，交卷后按 objective 逐题标能算出什么，不查书。
+  pitfalls:
+  - 综合题只做第一问
+  - FFT 流图画到一半放弃
+  - 设计题忘记回代验证
+  status: 未开始
+edges:
+- from: dsp.signals
+  to: dsp.lab1
+  reason: 实验一验收第 1-5 章的时域运算与序列基础。
+- from: dsp.dtft
+  to: dsp.lab1
+  reason: 实验一验收 DTFT 的定义、性质与常见变换对。
+- from: dsp.sampling
+  to: dsp.lab1
+  reason: 实验一验收抽样、混叠与频谱分析的填空计算。
+- from: dsp.lti
+  to: dsp.lab1
+  reason: 实验一验收卷积和、差分方程与系统性质判断。
+- from: dsp.freq-response
+  to: dsp.lab1
+  reason: 实验一验收由系统函数判断滤波器类型与频响形状。
+- from: dsp.dft
+  to: dsp.lab1
+  reason: 实验一验收 DFT 的矩阵形式、对称性与手算。
+- from: dsp.circular
+  to: dsp.lab1
+  reason: 实验一验收循环卷积与线性卷积的关系。
+- from: dsp.zt
+  to: dsp.lab2
+  reason: 实验二验收 z 变换的定义、定理与 ROC。
+- from: dsp.inverse-zt
+  to: dsp.lab2
+  reason: 实验二验收部分分式求逆变换与系统稳定性判断。
+- from: dsp.linear-phase
+  to: dsp.lab2
+  reason: 实验二验收线性相位类型与零点补齐。
+- from: dsp.block
+  to: dsp.lab2
+  reason: 实验二验收直接型、级联型与并联型框图。
+- from: dsp.fir
+  to: dsp.lab2
+  reason: 实验二验收窗函数法设计 FIR 的完整步骤。
+- from: dsp.dtft
+  to: dsp.lab3
+  reason: 实验三的综合题可能回到 DTFT 与频谱关系。
+- from: dsp.sampling
+  to: dsp.lab3
+  reason: 实验三的综合设计题要处理采样率与预畸变的换算。
+- from: dsp.dft
+  to: dsp.lab3
+  reason: 实验三的 FFT 题以 DFT 的定义、对称性为基础。
+- from: dsp.circular
+  to: dsp.lab3
+  reason: 实验三的快速卷积题要用循环卷积与补零。
+- from: dsp.zt
+  to: dsp.lab3
+  reason: 实验三的综合题可能涉及 z 变换与 ROC。
+- from: dsp.inverse-zt
+  to: dsp.lab3
+  reason: 实验三的综合题可能要求由 H(z) 求 h[n] 并判稳定。
+- from: dsp.linear-phase
+  to: dsp.lab3
+  reason: 实验三的综合设计题可能要求线性相位条件。
+- from: dsp.block
+  to: dsp.lab3
+  reason: 实验三可能要求把设计结果画成直接型结构。
+- from: dsp.iir
+  to: dsp.lab3
+  reason: 实验三的综合设计题覆盖双线性变换设计 IIR。
+- from: dsp.fir
+  to: dsp.lab3
+  reason: 实验三的综合设计题覆盖窗函数法设计 FIR。
+- from: dsp.fft
+  to: dsp.lab3
+  reason: 实验三的核心是 FFT 流图、运算量与用 FFT 算 IDFT。
+- from: dsp.lab1
+  to: dsp.review
+  reason: 复习课从实验一暴露的 1-5 章缺口中选题串讲。
+- from: dsp.lab2
+  to: dsp.review
+  reason: 复习课从实验二暴露的 6-8、10 章缺口中选题串讲。
+- from: dsp.lab3
+  to: dsp.review
+  reason: 复习课以实验三的综合卷为底本，按真题题型收口。

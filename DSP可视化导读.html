@@ -13,21 +13,27 @@ main{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%
 a{display:flex;gap:17px;padding:15px 20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit}
 a:hover,button:hover{border-color:var(--accent)}b{color:var(--accent);font:500 21px monospace}span{font-weight:600}
 small{display:block;font-weight:400;font-size:13px;color:var(--hint);margin-top:4px}i{margin-left:auto;font:21px monospace;color:var(--tone)}
+main a em{display:block;letter-spacing:0;font:500 13px/1.5 system-ui,sans-serif;margin-bottom:4px}body>p{color:var(--hint);font-size:14px;margin:0 0 18px}aside{margin-top:14px}aside a{border-style:dashed}main a:last-child{border-color:var(--accent)}@media(max-width:530px){a{gap:12px;padding:14px}b{font-size:18px}span{font-size:15px}}
 </style></head>
 <body><header><em>DSP　/　实验室</em><button type="button" onclick="document.documentElement.classList.toggle('light')">切换明暗</button></header>
-<h1>数字信号处理 · 可视化导读</h1><main><a href=".learning/subjects/dsp/reference/第01课-可视化.html"><b>01</b><span>采样、处理链与三个变换<small>6 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第02课-可视化.html"><b>02</b><span>翻转、平移与循环移位<small>6 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第03课-可视化.html"><b>03</b><span>离散时间傅里叶变换<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第04课-可视化.html"><b>04</b><span>抽样、混叠与重建<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第05课-可视化.html"><b>05</b><span>卷积和与差分方程<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第06课-可视化.html"><b>06</b><span>系统频响与零极点几何<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第07课-可视化.html"><b>07</b><span>DFT 与 DFS<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第07课-DFT实验室.html"><b>07</b><span>离散傅里叶变换 · 独立实验<small>时频联动 · 向量累加 · 补零对照</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第08课-可视化.html"><b>08</b><span>循环卷积与快速卷积<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第09课-可视化.html"><b>09</b><span>实验一：时域到 DFT 纸面验收 · 验收台<small>6 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第10课-可视化.html"><b>10</b><span>z 变换与收敛域<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第11课-可视化.html"><b>11</b><span>逆 z 变换与系统分析<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第12课-可视化.html"><b>12</b><span>线性相位与简单滤波器<small>6 个分节</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第14课-可视化.html"><b>14</b><span>IIR 低通设计与双线性变换<small>5 组实验 · 指标、映射、预畸变、定阶、代换</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第15课-可视化.html"><b>15</b><span>FIR 设计与窗函数法<small>6 组实验 · 截断、窗谱、选窗定长、双容差验算</small></span><i aria-hidden="true">→</i></a>
-<a href=".learning/subjects/dsp/reference/第19课-可视化.html"><b>19</b><span>复习课：按题型串讲<small>7 个分节</small></span><i aria-hidden="true">→</i></a></main></body></html>
+<h1>数字信号处理 · 可视化导读</h1><p>按老师授课顺序排列。第 12 次课从 z 变换过渡到逆变换，内容分在第 09、10 课。</p>
+<main>
+<a href=".learning/subjects/dsp/reference/第01课-可视化.html"><b>01</b><span><em>老师第 1 次课　·　教材第 1 章</em>绪论：一段录音里的问题<small>6 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第02课-可视化.html"><b>02</b><span><em>老师第 2–3 次课　·　教材第 2 章</em>序列、运算与循环移位<small>6 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第03课-可视化.html"><b>03</b><span><em>老师第 4 次课　·　教材第 3 章</em>离散时间傅里叶变换<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第04课-可视化.html"><b>04</b><span><em>老师第 5 次课　·　教材第 3 章</em>抽样、混叠与重建<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第05课-可视化.html"><b>05</b><span><em>老师第 6 次课　·　教材第 4 章</em>卷积和与差分方程<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第06课-可视化.html"><b>06</b><span><em>老师第 7 次课　·　教材第 4 章</em>系统频响与零极点几何<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第07课-可视化.html"><b>07</b><span><em>老师第 8 次课　·　教材第 5 章</em>DFT 与 DFS<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第08课-可视化.html"><b>08</b><span><em>老师第 9–10 次课　·　教材第 5 章</em>循环卷积与快速卷积<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第09课-可视化.html"><b>09</b><span><em>老师第 11–12 次课　·　教材第 6 章</em>z 变换与收敛域<small>7 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第10课-可视化.html"><b>10</b><span><em>老师第 12–13 次课　·　教材第 6 章</em>逆 z 变换与系统分析<small>8 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第11课-可视化.html"><b>11</b><span><em>老师第 15–16 次课　·　教材第 7 章</em>线性相位与简单滤波器<small>6 个分节</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第12课-可视化.html"><b>12</b><span><em>老师第 17–18 次课　·　教材第 9 章</em>IIR 设计与双线性变换<small>5 组交互 · 指标、映射、预畸变、定阶、代换</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第13课-可视化.html"><b>13</b><span><em>老师第 19 次课　·　教材第 10 章</em>FIR 设计与窗函数法<small>6 组交互 · 截断、窗谱、选窗定长、双容差验算</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第14课-可视化.html"><b>14</b><span><em>老师第 20–21 次课　·　教材第 11 章</em>基 2 FFT 与蝶形流图<small>6 组交互 · 蝶形流图、码位反转、逆变换、快速卷积</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第15课-可视化.html"><b>15</b><span><em>老师第 22 次课　·　教材第 8 章</em>框图实现与转置结构<small>6 组交互 · FIR 折叠、IIR 状态、级联与并联、转置</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第16课-可视化.html"><b>16</b><span><em>老师第 24 次课　·　全课复习</em>复习课：按题型串讲<small>15 个复习主题 · 两套往年卷 · 时间分配</small></span><i aria-hidden="true">→</i></a>
+<a href=".learning/subjects/dsp/reference/第17课-可视化.html"><b>17</b><span><em>补充练习　·　两份期末题</em>期末练习题 1 与 2 详解<small>33 道原题 · 8 组交互 · 按页码查题</small></span><i aria-hidden="true">→</i></a>
+</main>
+<aside><a href=".learning/subjects/dsp/reference/第07课-DFT实验室.html"><b>＋</b><span>第 07 课补充 · DFT 实验室<small>时频联动 · 向量累加 · 补零对照</small></span><i aria-hidden="true">→</i></a></aside></body></html>

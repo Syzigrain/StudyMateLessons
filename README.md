@@ -16,7 +16,13 @@
     └── reference/              # 课件、试卷、习题答案（md 转写 + nas/ 原始 PDF）
 ```
 
-`.learning/` 之外不放东西，换了机器克隆回来即可继续。
+
+
+## 数字信号处理
+
+[课程对照表](.learning/subjects/dsp/课程对照.md)列出 17 课的讲义、伴读页和老师的讲次。前 16 课按授课先后排列，保留[全课复习](.learning/subjects/dsp/lessons/0016-dsp.review.md)作为第 16 课。老师第 14、23 次习题课与实验课暂不编号。
+
+[第 17 课](.learning/subjects/dsp/lessons/0017-dsp.final-practice.md)按页讲解[期末练习题 1](.learning/subjects/dsp/reference/nas/期末练习题1.pdf)和[期末练习题 2](.learning/subjects/dsp/reference/nas/期末练习题2.pdf)。下载仓库后，用浏览器打开[可视化导读](DSP可视化导读.html)或[第 17 课伴读页](.learning/subjects/dsp/reference/第17课-可视化.html)，展开「按原题找图」即可按页查找。
 
 ## 换一台电脑怎么用
 

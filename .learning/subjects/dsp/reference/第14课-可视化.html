@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第 14 课伴读 · IIR 低通设计与双线性变换</title>
+<title>第 14 课伴读 · 基 2 FFT 与蝶形流图</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0a0f19;--paper:#111a29;--raised:#192438;--edge:#263349;--fine:#1e2c40;--text:#eff4ff;--soft:#b3c1d8;--mute:#92a4be;--a:#58dfd0;--b:#ab98ff;--warm:#ffc16a;--ink:#08201e;--shine:#122b35;--tone:#20233d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -66,12 +66,26 @@ footer{display:block;overflow-wrap:anywhere}
 @media(max-width:520px){.brand{font-size:15px}.panel{padding:13px}.mark{width:29px;height:29px}header .shell{height:55px}.head{gap:10px}.plot{height:187px}.legend{font-size:12px}.tabs button{font-size:13px}.stage{gap:12px}.guide{margin:14px 0}.ico{width:16px;height:16px}.row{gap:6px}header button{padding:6px 9px}}
 @media(pointer:coarse){input[type=range]{height:36px}button,.icon{min-height:42px;min-width:42px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-.mathbox{margin:12px 0 24px;border:1px solid var(--edge);border-radius:14px;padding:14px 20px;background:var(--paper)}
-.mathbox summary{cursor:pointer;font-weight:600;color:var(--a)}
-.mathbox p{color:var(--soft);margin:.75em 0 .25em;overflow-wrap:anywhere}
-.mathbox .eq{font:15px/1.8 var(--mono);color:var(--text)}
-.tabs{max-width:100%}.tabs button{flex:auto}
-@media(max-width:520px){.tabs button{padding:7px 8px}.mathbox{padding:12px}.mathbox .eq{font-size:13px}.fields input{min-width:0}}
+.readout{padding:19px 22px;margin:0 0 22px}
+.readout h2{font-size:16px;color:var(--a)}
+#steps{margin:8px 0 0;padding-left:1.6em;color:var(--soft);font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+#steps li::marker{color:var(--a);font-family:var(--mono)}
+#steps li{padding-left:.3em}
+.modes{display:flex;flex-wrap:wrap;gap:5px}.modes button{flex:1;padding:7px 9px;font-size:13px}
+.modes button[aria-pressed=true]{background:var(--a);color:var(--ink);font-weight:600}
+table{border-collapse:collapse;font:14px/1.55 var(--mono);width:100%;text-align:center;white-space:nowrap}
+td,th{padding:7px 10px;border-bottom:1px solid var(--edge)}
+th{font-size:13px;color:var(--soft)}
+td:first-child{color:var(--mute)}
+tr.selected,td.now,th.now{color:var(--warm);background:var(--raised)}
+#tablewrap{overflow-x:auto;min-width:0;padding:8px 0 0}.guide{margin-bottom:16px}
+.tabs button{padding:8px 11px}
+#stats output{max-width:100%;font-size:16px}
+#charts.interactive canvas{cursor:crosshair}
+.fields>div{min-width:0}
+#charts.tall .plot{height:clamp(385px,41vw,495px)}
+@media(max-width:960px){.readout{padding:15px}td,th{padding:6px}}
+@media(max-width:620px){.tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.tabs button{padding:8px 2px;font-size:12px}.title{gap:10px}.fields{grid-template-columns:1fr}table{font-size:12px}td,th{padding:6px 5px}.stage{gap:10px}}
 </style>
 </head>
 <body>
@@ -91,7 +105,8 @@ footer{display:block;overflow-wrap:anywhere}
 </div>
 </section>
 <div class="guide"><i data-i="Lightbulb"></i><p id="guide"></p></div>
-<details id="details" class="mathbox"><summary>从模拟原型算到数字系统函数 · 随参数更新</summary><div id="factors"></div></details>
+<section class="box readout"><h2>纸上复算</h2><ol id="steps"></ol>
+<div id="tablewrap" hidden><table><thead id="heads"></thead><tbody id="rows"></tbody></table></div></section>
 <footer id="source"></footer>
 </main>
 <script>
@@ -180,131 +195,191 @@ function axes(d,x0,x1,y0,y1,xt,yt,unit,top=13){
 }
 function slider(el){el.style.setProperty('--pc',100*(+el.value-el.min)/(el.max-el.min)+'%')}
 
-const warp=f=>Math.tan(Math.PI*f/2), back=u=>2*Math.atan(u)/Math.PI
-const main={p:.25,s:.55,ap:.5,as:15},example={p:.5,s:.75,ap:3,as:35}
-const params=[['p','通带边缘 ωₚ / π',.1,.5,.01,.25],['s','阻带边缘 ωₛ / π',.55,.9,.01,.55],['ap','通带最大衰减 αₚ',.5,3,.5,.5,' dB'],['as','阻带最小衰减 αₛ',10,40,1,15,' dB']]
-const gain=(u,c,n)=>-10*Math.log10(1+(u/c)**(2*n))
-function design({p,s,ap,as,shift=0}){
- const up=warp(p),us=warp(s),P=10**(ap/10)-1,S=10**(as/10)-1
- const exact=Math.log(S/P)/(2*Math.log(us/up)),min=Math.ceil(exact-1e-12)
- const n=Math.max(1,min+shift),c=up/P**(1/(2*n)),hi=us/S**(1/(2*n))
- const stop=-gain(us,c,n)
- return {p,s,up,us,ap,as,exact,min,n,c,hi,stop}
+const plus=([a,b],[c,d])=>[a+c,b+d],minus=([a,b],[c,d])=>[a-c,b-d]
+const mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c],conj=([a,b])=>[a,-b],real=a=>a.map(x=>[x,0])
+const W=(n,k)=>[Math.cos(T*k/n),-Math.sin(T*k/n)],bits=(n,width)=>n.toString(2).padStart(width,'0')
+function rev(i,N){return parseInt([...bits(i,Math.log2(N))].reverse().join(''),2)}
+function fmt([x,y]){
+ const a=+x.toFixed(3),b=+y.toFixed(3)
+ return b===0?String(a):(a===0?'':String(a))+(b<0?'−':a===0?'':'+')+(Math.abs(b)===1?'':Math.abs(b))+'j'
 }
-function curve(d,a,fn,c,end=1,dash=[]){
- d.path(seq(501,i=>[a.X(end*i/500),a.Y(fn(end*i/500))]),c,2.4,1,dash)
-}
-function mark(d,a,x,y,col){
- const {l,b,X,Y}=a
- d.line(X(x),b,X(x),Y(y),col,1,.85,[4,4])
- d.line(l,Y(y),X(x),Y(y),col,1,.85,[4,4])
- d.dot(X(x),Y(y),5,col,1,1.75)
-}
-function bandPlot(db){
- return {title:db?'增益 · dB':'幅度与允许范围',legend:[['实际响应','a'],['指标线','b','key dash'],['边缘','w','dot']],
- draw(d,{p,s,ap,as,n,c,stop}){
- const a=axes(d,0,1,db?-60:0,db?2:1.06,[0,.2,.4,.6,.8],db?[-60,-45,-30,-15,0]:[0,.25,.5,.75,1],'ω/π',14)
- const {X,Y,b}=a, to=x=>db?x:10**(x/20)
- for(const [lo,hi,edge,top] of [[0,p,to(-ap),to(0)],[s,1,to(-as),db?-60:0]]){
-  d.g.fillStyle=C.shine;d.g.fillRect(X(lo),Y(top),X(hi)-X(lo),Y(edge)-Y(top))
-  d.line(X(lo),Y(edge),X(hi),Y(edge),C.b,2,1,[5,3])
+const list=a=>'['+a.map(fmt).join(', ')+']'
+const sup=x=>[...String(x)].map(v=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[v]).join('')
+const sub=x=>[...String(x)].map(v=>'₀₁₂₃₄₅₆₇₈₉'[v]).join('')
+function network(x,dif=0){
+ const N=x.length,m=Math.log2(N),r=seq(N,i=>rev(i,N))
+ const cols=[dif?x.slice():r.map(i=>x[i])],ops=[]
+ for(let t=0;t<m;t++){
+  const span=dif?N>>t:2<<t,h=span/2,row=[],src=cols[t],dst=[]
+  for(let g=0;g<N;g+=span)for(let j=0;j<h;j++){
+   const i=g+j,l=i+h,a=src[i],b=src[l],p=j*N/span,w=W(N,p)
+   const v=dif?minus(a,b):mul(w,b)
+   const u=dif?plus(a,b):plus(a,v),z=dif?mul(v,w):minus(a,v)
+   dst[i]=u;dst[l]=z;row.push({i,l,a,b,p,w,u,z,v,h,t})
+  }
+  cols.push(dst);ops.push(row)
  }
- for(const x of [p,s])d.line(X(x),b,X(x),Y(to(0)),C.mute,1,.8,[3,4])
- curve(d,a,x=>to(gain(warp(x),c,n)),C.a,db?back(c*(1e6-1)**(1/(2*n))):1)
- d.dot(X(p),Y(to(-ap)),4,C.warm);if(!db||stop<=60)d.dot(X(s),Y(to(-stop)),4,C.warm)
- if(!db){d.text('通带',X(p/2),Y(.4),C.soft);d.text('阻带',X((s+1)/2),Y(.65),C.soft)}
- return n+' 阶低通，通带边缘衰减 '+ap+' dB，阻带边缘衰减 '+round(stop,3)+' dB'
- }}
+ const last=cols[m],X=dif?r.map(i=>last[i]):last
+ return {N,m,r,cols,ops,X,dif}
 }
-function plane(d,x,y,z){
- const lim=z?2.5:2.35,cx=d.w/2,cy=(d.h-14)/2,r=Math.min(cx-30,cy-10)/lim,X=v=>cx+r*v,Y=v=>cy-r*v
- const g=d.g;g.fillStyle=C.shine;g.beginPath()
- if(z)g.arc(cx,cy,r,0,T);else g.rect(X(-lim),Y(lim),r*lim,2*r*lim)
- g.fill()
- for(let j of [-2,-1,1,2]){
-  d.line(X(j),Y(-lim),X(j),Y(lim),C.edge)
-  d.line(X(-lim),Y(j),X(lim),Y(j),C.edge)
+const fft=x=>network(x).X,ifft=X=>fft(X.map(conj)).map(([a,b])=>[a/X.length,-b/X.length])
+const ex=real([0,2,0,-2,0,2,0,-2]),x1=real([1,-2,1,-2]),x2=real([2,1,3,2])
+const examples=[ex,real([1,2,3,4,0,0,0,0]),real([5,0,-3,4]),real([0,1,0,0,0,0,0,0])]
+const inputs=['8 点主例','前四点递增','4 点原例','延时冲激']
+const mode=['dif','计算顺序',0,1,1,0,['DIT','DIF']]
+const sig=['idx','输入序列',0,3,1,0,inputs]
+function table(labels,columns,select=[]){
+ return {labels,rows:seq(columns[0].length,i=>[i,...columns.map(v=>v[i])]),select}
+}
+function drawNet(d,{N,m,r,cols,ops,dif,b}){
+ const small=d.w<460,pad=small?37:66,X=t=>pad+(d.w-2*pad)*t/m,Y=i=>43+(d.h-73)*i/(N-1)
+ const h=(d.h-73)/(N-1)
+ for(let j=0;j<m;j++){
+  const x=(X(j)+X(j+1))/2
+  d.text('第 '+(j+1)+' 级',x,14,b.t===j?C.warm:C.soft,'center',small?11:13)
+  if(j===b.t){d.g.fillStyle=C.shine;d.g.fillRect(X(j)+3,27,X(j+1)-X(j)-6,d.h-36)}
  }
- d.arrow(X(-lim),cy,X(lim),cy,C.mute,1)
- d.arrow(cx,Y(-lim),cx,Y(lim),C.mute,1)
- d.text(z?'Re z':'σ',X(lim),cy+14,C.soft);d.text(z?'Im z':'jΩ',cx+8,11,C.soft,'left')
- if(z)d.path(seq(181,i=>[X(Math.cos(i*T/180)),Y(Math.sin(i*T/180))]),C.b,2)
- else d.line(cx,Y(-lim),cx,Y(lim),C.a,2)
- d.line(cx,cy,X(x),Y(y),C.warm,1.8,.8,[4,3]);d.dot(X(x),Y(y),5,C.warm,1,1.6)
- d.text((z?'z':'s')+' = '+round(x,3)+(y<0?' − ':' + ')+round(Math.abs(y),3)+'j',5,d.h-8,C.text,'left',12)
- return '点坐标 '+x+'，'+y
+ function layer(o,focus){
+  const {i,l,t}=o,x=X(t),z=X(t+1),a=Y(i),c=Y(l)
+  const start=dif?x:x+(z-x)*.28,end=dif?z-(z-x)*.28:z
+  for(const [y,v] of [[a,a],[c,a],[a,c],[c,c]]){
+   const color=focus?(v===a?C.a:C.warm):C.mute
+   d.line(y===v?x:start,y,y===v?z:end,v,color,focus?2.5:1.05,focus?1:.46,focus&&v===c?[6,3]:[])
+  }
+  if(focus){
+   for(const u of [x,z])for(const y of [a,c])d.dot(u,y,5,C.warm,1,2)
+   const q=dif?z-(z-x)*.14:x+(z-x)*.14
+   d.dot(dif?end:start,c,2.8,C.warm)
+   d.text('−1',dif?x+(z-x)*.25:z-(z-x)*.25,c+12,C.warm,'center',11)
+   d.dot(q,c,4.3,C.b,1,1.4)
+   const sign='W'
+   d.text(sign+sub(N)+sup(o.p),q,c+Math.min(14,h*.32),C.b,'center',small?10:13)
+  }
+ }
+ ops.flat().forEach(o=>layer(o,false))
+ for(let i=0;i<N;i++){
+  for(let t=0;t<=m;t++)d.dot(X(t),Y(i),3,C.soft,1,1.2)
+  const on=i===b.i||i===b.l
+  for(const end of [0,1]){
+   const t=end?m:0,x=X(t)+(end?8:-8),k=end?(dif?r[i]:i):(dif?i:r[i]),a=end?'left':'right'
+   d.text((end?'X':'x')+'['+k+']',x,Y(i)-6,on?C.warm:C.soft,a,small?10:12)
+   const val=fmt(cols[t][i])
+   d.text(val.length<=(small?4:8)?val:'…',x,Y(i)+9,C.a,a,small?10:12)
+  }
+ }
+ layer(b,true)
+ const node=$('view-0')
+ node.onclick=ev=>{
+  const rect=node.getBoundingClientRect(),x=ev.clientX-rect.left,y=ev.clientY-rect.top
+  const t=Math.max(0,Math.min(m-1,Math.floor((x-pad)*m/(d.w-2*pad))))
+  const i=Math.max(0,Math.min(N-1,Math.round((y-43)/h)))
+  apply({level:t+1,pair:ops[t].findIndex(o=>o.i===i||o.l===i)+1})
+ }
+ return (dif?'DIF':'DIT')+'，第 '+(b.t+1)+' 级，地址 '+b.i+'、'+b.l+' 配对，输出 '+fmt(b.u)+'、'+fmt(b.z)
 }
-const lesson={
- course:'数字信号处理',number:'14',title:'IIR 低通设计',topic:'BUTTERWORTH',
- source:'老师第 17、18 次课 · 第 9 章　｜　K = 1，ω 的单位为 rad/样本，Ω 为归一化模拟角频率。例题见第 18 次课第 23、28、30 页。',
- scenes:[
- {name:'① 读指标',controls:params,
- presets:[['课堂主例',main],['40 kHz 例',example],['窄过渡带',{...main,p:.45}]],
- compute(input){
-  const v=design(input)
-  return {...v,metrics:[['过渡带宽',round(v.s-v.p,2)+'π'],['通带幅度下限',round(10**(-v.ap/20),4)],['阻带幅度上限',round(10**(-v.as/20),4)],['最低阶数',v.n]],
-  guide:'上图读幅度，下图读分贝（显示至 −60 dB）。通带内幅度不能低于 10^(−αₚ/20)，阻带内不能高于 10^(−αₛ/20)。保持衰减指标不变，缩窄过渡带，观察自动选择的最低阶数。'}}
- ,plots:[bandPlot(false),bandPlot(true)]},
- {name:'② 映射极点',controls:[['x','实部 σ',-2,.4,.05,-.5],['y','虚部 Ω',-2,2,.05,1]],
- presets:[['左半平面',{x:-.5,y:1}],['虚轴',{x:0,y:1}],['右半平面',{x:.3,y:1}],['落在原点',{x:-1,y:0}]],
- compute({x,y}){
-  const sq=(1-x)**2+y*y,u=(1-x*x-y*y)/sq,v=2*y/sq,r=Math.hypot(u,v)
-  return {x,y,u,v,metrics:[['映射 z = (1+s)/(1−s)','|z| = '+round(r,5)],['位置',x<0?'单位圆内':x>0?'单位圆外':'单位圆上'],['作为因果有理系统的唯一极点',x<0?'BIBO 稳定':'BIBO 不稳定']],guide:'把 σ 从负值拖到正值，观察下图的点如何穿过单位圆。|z|² = [(1+σ)² + Ω²] / [(1−σ)² + Ω²]。分子减分母等于 4σ，所以左半平面映到圆内，虚轴映到圆上。'}}
- ,plots:[{title:'s 平面 · 左半平面',legend:[['虚轴','a'],['模拟极点','w','dot']],draw:(d,{x,y})=>plane(d,x,y,false)},{title:'z 平面 · 单位圆',legend:[['单位圆','b'],['数字极点','w','dot']],draw:(d,{u,v})=>plane(d,u,v,true)}]},
- {name:'③ 预畸变',controls:[['f','目标边缘 ω / π',.01,.9,.01,.55]],
- presets:[['通带边缘',{f:.25}],['阻带边缘',{f:.55}],['高频边缘',{f:.75}]],
- compute({f}){
-  const a=warp(f),b=f*Math.PI/2,actual=back(b)
-  return {f,a,b,actual,metrics:[['目标位置',round(f,2)+'π'],['预畸变 Ω',round(a,6)],['线性近似 Ω',round(b,6)],['线性近似代回',round(actual,5)+'π'],['预畸变代回',round(back(a),5)+'π']],
-  guide:'在单位圆上代入 z = exp(jω)，得 Ω = tan(ω/2)。反向是 ω = 2 arctan Ω。若把 tan(ω/2) 近似成 ω/2，目标边缘将向低频偏移。预畸变精确对齐选定的频点，整条频率轴仍然非线性。'}}
- ,plots:[{title:'模拟频率 Ω',legend:[['tan(ω/2)','a'],['ω/2','b','key dash']],draw(d,{f,a,b}){
-   const ax=axes(d,0,1,0,7,[0,.2,.4,.6,.8],[0,1,2,3,4,5,6,7],'ω/π')
-   curve(d,ax,warp,C.a,back(7));curve(d,ax,x=>Math.PI*x/2,C.b,1,[5,4])
-   mark(d,ax,f,a,C.a);mark(d,ax,f,b,C.b)
-   return '预畸变值 '+round(a,4)+'，线性近似 '+round(b,4)
- }},{title:'代回后的数字频率 / π',legend:[['已预畸变','a'],['线性近似','b','key dash']],draw(d,{f,actual}){
-   const ax=axes(d,0,1,0,1,[0,.2,.4,.6,.8],[0,.25,.5,.75,1],'目标 ω/π')
-   curve(d,ax,x=>x,C.a);curve(d,ax,x=>back(x*Math.PI/2),C.b,1,[5,4])
-   mark(d,ax,f,f,C.a);mark(d,ax,f,actual,C.b)
-   return '预畸变后为 '+f+'π，线性近似为 '+round(actual,4)+'π'
- }}]},
- {name:'④ 定阶验算',controls:[...params,['shift','相对最低阶数的增量（最低 1 阶）',-1,2,1,0]],
- presets:[['课堂主例',{...main,shift:0}],['主例降一阶',{...main,shift:-1}],['40 kHz 例',{...example,shift:0}]],
- compute(input){
-  const v=design(input),{up,us,exact,n,min,c,hi,stop,as}=v,ok=stop>=as-1e-9
-  return {...v,metrics:[['预畸变 Ωₚ / Ωₛ',round(up,4)+' / '+round(us,4)],['连续阶数 → 最低阶数',round(exact,4)+' → '+min],['当前阶数 N',n],['截止频率 Ωc（通带取等）',round(c,6)],['阻带边缘实际衰减',round(stop,3)+' dB'],['两端检验',ok?'满足指标':'阻带衰减不足']],
-  guide:'先令 P = 10^(αₚ/10) − 1、S = 10^(αₛ/10) − 1。阶数下界为 ln(S/P) ÷ [2 ln(Ωₛ/Ωₚ)]。'+(ok?'截止频率可选区间为 ['+round(c,6)+', '+round(hi,6)+']。试把阶数降低一级。':'通带要求 Ωc ≥ '+round(c,5)+'，阻带要求 Ωc ≤ '+round(hi,5)+'。两者没有交集，需要增大阶数。')}
- },plots:[bandPlot(true),{title:'截止频率的可选范围',legend:[['通带下界','a'],['阻带上界','b'],['当前值','w','dot']],draw(d,{c,hi,stop,as}){
-  const end=Math.max(1.5,Math.ceil(2.2*Math.max(c,hi))/2)
-  const {X,Y,l,r}=axes(d,0,end,0,3,seq(5,i=>i*end/5),[],'Ωc',8)
-  const ok=stop>=as-1e-9
-  d.text('通带要求  Ωc ≥ '+round(c,5),l,Y(2.8),C.a,'left')
-  d.line(X(c),Y(2.34),r,Y(2.34),C.a,5)
-  d.text('阻带要求  Ωc ≤ '+round(hi,5),l,Y(1.95),C.b,'left')
-  d.line(l,Y(1.53),X(hi),Y(1.53),C.b,5)
-  d.line(X(c),Y(2.34),X(c),Y(.48),C.a,1,.75,[3,4]);d.line(X(hi),Y(1.53),X(hi),Y(.48),C.b,1,.75,[3,4])
-  d.text(ok?'交集 · 可满足两端指标':'无交集 · 需要提高阶数',l,Y(1.03),C.text,'left')
-  d.line(X(c),Y(.48),X(hi),Y(.48),C.warm,ok?6:1.5,1,ok?[]:[4,4])
-  d.dot(X(c),Y(.48),5,C.warm,1,2)
-  return '截止频率下界 '+round(c,5)+'，上界 '+round(hi,5)
- }}]},
- {name:'⑤ 一阶代换',controls:[['fc','半功率频率（采样率 10 kHz）',.25,4.75,.05,2.5,' kHz']],
- presets:[['低截止',{fc:1}],['课堂原例',{fc:2.5}],['高截止',{fc:4}]],
- compute({fc}){
-   const f=fc/5,c=f===.5?1:warp(f),b=c/(1+c),p=(1-c)/(1+c),h=seq(16,i=>i?b*(1+p)*p**(i-1):b)
-   return {f,c,b,p,h,metrics:[['ωc',round(f,3)+'π'],['Ωc',round(c,6)],['前馈系数 b',round(b,6)],['反馈系数 p',round(p,6)],['H(z) = b(1+z⁻¹)/(1−p z⁻¹)',p===0?'两点 FIR':'一阶 IIR'],['截止增益',round(gain(c,c,1),4)+' dB']],
-   guide:'在 Hₐ(s) = Ωc / (s+Ωc) 中代入 s = (1−z⁻¹)/(1+z⁻¹)，得到 b = Ωc/(1+Ωc)，p = (1−Ωc)/(1+Ωc)。按 y[n] = b(x[n]+x[n−1]) + p y[n−1] 递推。'+(p===0?'课堂例题恰好 p = 0，只剩两个值为 0.5 的样点。':p<0?'反馈系数为负，第二个样点之后正负交替。':'反馈系数为正，第二个样点开始按正比值衰减。')}
- },plots:[{title:'数字低通的幅度',legend:[['|H|','a'],['半功率点','w','dot']],draw(d,{f,c}){
-    const a=axes(d,0,5,0,1.05,[0,1,2,3,4,5],[0,.25,.5,.75,1],'kHz')
-    curve(d,a,x=>1/Math.hypot(1,warp(x/5)/c),C.a,5);mark(d,a,f*5,Math.SQRT1_2,C.warm)
-    return '截止频率 '+round(f*5,3)+' kHz，幅度为 1/√2'
- }},{title:'单位冲激响应',legend:[['h[n]','b'],['首样点','w','dot']],draw(d,{h}){
-    const a=axes(d,-.4,15.5,-.25,1,[0,2,4,6,8,10,12,14],[-.25,0,.25,.5,.75,1],'n')
-    h.forEach((v,i)=>{const col=i?C.b:C.warm;d.line(a.X(i),a.Y(0),a.X(i),a.Y(v),col,2);d.dot(a.X(i),a.Y(v),3.6,col)})
-    return '冲激响应前四项 '+h.slice(0,4).map(v=>round(v,4)).join('，')
+const flow={name:'① 蝶形流图',controls:[mode,sig,['level','级数',1,3,1,3],['pair','本级第几个蝶形',1,4,1,3]],
+ presets:[['追踪 X[2]',{idx:0,dif:0,level:3,pair:3}],['DIF 首级',{idx:0,dif:1,level:1,pair:3}],['4 点手算',{idx:2,dif:0,level:2,pair:2}]],
+ compute({idx,dif,level,pair}){
+ const x=examples[idx],net=network(x,dif),{N,m,r,ops,cols,X}=net
+ const b=ops[level-1][pair-1],{i,l,h,w,p,a,v,u,z}=b
+ const factor='W'+sub(N)+sup(p),heading=['地址','输入',...seq(m,j=>'第 '+(j+1)+' 级'),'频点']
+ const rows=[seq(N,i=>'x['+(dif?i:r[i])+'] = '+fmt(cols[0][i])),...cols.slice(1).map(c=>c.map(fmt)),seq(N,i=>'X['+(dif?r[i]:i)+']')]
+ return {...net,b,metrics:[['配对地址 · 从 0 起',i+' ↔ '+l],['旋转因子',factor+' = '+fmt(w)],['上路输出',fmt(u)],['下路输出',fmt(z)]],
+ guide:'点流图中任意一级的行，或拖动滑块选蝶形。'+(dif?'DIF 先求和差，再旋转差支路。末列按位倒序，读频点要看 X 的下标。':'DIT 先旋转下路输入，再算和差。首列按位倒序，末列频点自然排列。')+' 交叉处没有圆点就不相加。完整数值见下表。',
+ steps:['自然输入 x = '+list(x)+'。本级配对间隔为 '+h+'，组内上路偏移为 '+(i%h)+'，指数 p = '+(i%h)+' × '+N+' / '+2*h+' = '+p+'。','读出 a = '+fmt(a)+'，b = '+fmt(b.b)+'。'+(dif?'先求 a − b = '+fmt(v)+'。':'先算 t = '+factor+' · b = '+fmt(v)+'。'),(dif?'上路 a + b = '+fmt(u)+'，下路 (a − b) · '+factor+' = '+fmt(z):'上路 a + t = '+fmt(u)+'，下路 a − t = '+fmt(z))+'。两路算完再回写原地址。','按 k 还原的最终 X = '+list(X)+'。'],
+ grid:table(heading,rows,[i,l])}
+ },plots:[{title:'逐级配对 · 从左到右',legend:[['上路','a'],['下路','w','key dash'],['旋转','b','dot']],draw:drawNet}]}
+const address={name:'② 码位反转',controls:[['pow','地址位数 m',2,4,1,3],['n','原下标 n',0,7,1,3]],presets:[['4 点',{pow:2,n:1}],['8 点',{pow:3,n:3}],['16 点',{pow:4,n:3}]],
+ compute({pow,n}){const N=2**pow,r=seq(N,i=>rev(i,N)),q=r[n]
+ return {N,pow,n,r,q,metrics:[['点数 N',N],['二进制位倒序',bits(n,pow)+' → '+bits(q,pow)],['对应地址',q],['再次反转',r[q]]],
+ guide:'调节位数，观察同一个下标换成不同点数后的去向。前导零也参加反转。沿高亮连线读左、右两列，两个地址相同时无需交换。',
+ steps:['N = 2ᵐ，先把每个下标写满 '+pow+' 位。','将 '+bits(n,pow)+' 的各位从右向左抄成 '+bits(q,pow)+'，换回十进制得到 '+q+'。'+(q===n?'这个下标不用移动。':'原位重排时，每一对只在 n 小于反转地址时交换一次。'),'按本课流图，DIT 的输入顺序和 DIF 的输出顺序都是 ['+r.join(', ')+']。']}},
+ plots:[{title:'自然地址 → 位倒序地址',legend:[['当前下标','w','dot']],draw(d,{N,pow,n,r,q}){
+ const X=i=>i?d.w-75:75,Y=i=>17+(d.h-34)*i/(N-1)
+ for(let i=0;i<N;i++){d.line(X(0),Y(i),X(1),Y(r[i]),C.mute,1,.55)
+ d.text(i+' · '+bits(i,pow),X(0)-8,Y(i),i===n?C.warm:C.soft,'right',11)
+ d.text(bits(i,pow)+' · '+i,X(1)+8,Y(i),i===q?C.warm:C.soft,'left',11)}
+ d.arrow(X(0),Y(n),X(1),Y(q),C.warm,2.7);d.dot(X(0),Y(n),4,C.warm)
+ return n+' 反转为 '+q
  }}]}
- ]
-}
+const turn={name:'③ 旋转与合并',controls:[['sample','8 点输入',0,1,1,0,['课堂主例','前四点递增']],['k','子序列频点 k',0,3,1,2]],presets:[['−j 旋转',{sample:0,k:2}],['复数相加',{sample:1,k:1}]],
+ compute({k,sample}){
+ const x=examples[sample],even=fft(x.filter((_,i)=>i%2===0)),odd=fft(x.filter((_,i)=>i%2)),a=even[k],b=odd[k],w=W(8,k),v=mul(w,b),u=plus(a,v),z=minus(a,v)
+ return {k,a,b,w,v,u,z,metrics:[['偶下标 DFT · E',fmt(a)],['奇下标 DFT · O',fmt(b)],['旋转后 W₈'+sup(k)+' O',fmt(v)],['X['+k+']',fmt(u)],['X['+(k+4)+']',fmt(z)]],
+ guide:'先看上图的单位圆，再看下图的复平面。'+(abs(b)<1e-9?'当前奇支路为零，旋转后仍为零，两个输出相同。试试「复数相加」。':'从 E 出发，沿旋转后的向量正走、反走，得到相隔四个频点的两项。'),
+ steps:['拆成两条 4 点序列，分别得到 E = '+list(even)+' 和 O = '+list(odd)+'。','W₈'+sup(k)+' = '+fmt(w)+'，旋转角为 −'+k+'π/4。W₈'+sup(k+4)+' = −W₈'+sup(k)+'，两个输出共用一次复乘。','X['+k+'] = E + W₈'+sup(k)+' O = '+fmt(u)+'，X['+(k+4)+'] = E − W₈'+sup(k)+' O = '+fmt(z)+'。']}},
+ plots:[{title:'W₈ 的八个方向',legend:[['k','a','dot'],['k + 4','w','dot']],draw(d,{k,w}){
+ const x=d.w/2,y=d.h/2,r=Math.min(x,y)-24
+ d.path(seq(129,i=>[x+r*Math.cos(i*T/128),y+r*Math.sin(i*T/128)]),C.mute,1)
+ for(let i=0;i<8;i++){
+ const [a,b]=W(8,i),col=i===k?C.a:i===k+4?C.warm:C.mute
+ d.line(x,y,x+r*a,y-r*b,col,i%4===k?2.5:1,i%4===k?1:.5)
+ d.dot(x+r*a,y-r*b,i%4===k?5:2,col);d.text(String(i),x+(r+14)*a,y-(r+14)*b,col)}
+ return 'k = '+k+'，因子为 '+fmt(w)
+ }},{title:'共用一次旋转 · E ± t',legend:[['E','b','dot'],['加 t','a'],['减 t','w','key dash']],draw(d,{a,v,u,z,k}){
+ const cx=d.w/2,cy=d.h/2,s=(Math.min(cx,cy)-28)/10
+ const xy=([x,y])=>[cx+s*x,cy-s*y]
+ d.line(12,cy,d.w-12,cy,C.mute,1,.65);d.line(cx,10,cx,d.h-10,C.mute,1,.65)
+ d.text('Re',d.w-17,cy+14);d.text('Im',cx-15,12)
+ const [x,y]=xy(a);d.dot(x,y,5,C.b)
+ if(abs(v)<1e-8){d.text('两个输出重合',x,y-17,C.b);return '输出重合'}
+ for(const [o,c,sign] of [[u,C.a,1],[z,C.warm,-1]]){
+ const [i,j]=xy(o)
+ d.line(x,y,i,j,c,2,1,sign===1?[]:[4,4]);d.dot(i,j,4,c);d.text(sign>0?'X['+k+']':'X['+(k+4)+']',i,j+(j>y?14:-14),c)
+ }
+ return '加法得 '+fmt(u)+'，减法得 '+fmt(z)
+ }}]}
+const counts={name:'④ 运算量',controls:[['m','级数 m',1,14,1,3]],presets:[['4 点',{m:2}],['8 点',{m:3}],['197 补至 256',{m:8}],['1024 点',{m:10}]],
+ compute({m}){const n=2**m,b=n/2*m
+ return {m,n,b,metrics:[['DFT 直接复乘',n*n],['FFT 复乘',b],['复乘次数比',round(n*n/b,2)+' ∶ 1'],['直接复加',n*(n-1)],['FFT 复加',2*b]],
+ guide:m===8?'表中按全部 256 点计算。若仅前 197 项有数据，直接法跳过末尾零项需要 256 × 197 = 50432 次复乘、256 × 196 = 50176 次复加。仍计算全部 256 个频点。':'移动级数，点数每次翻倍。下图用以 2 为底的对数坐标，竖向相差 1 代表次数相差一倍。两种方法计算的是同一组频点。',
+ steps:['直接计算每个频点需要 N 次复乘和 N−1 次复加，一共 N 个频点。','基 2 FFT 每级有 '+n/2+' 个蝶形，共 '+m+' 级。每个蝶形计一次复乘、两次复加，减法也计入。','这里保留乘以 1、±j 等特殊因子的次数。次数比只对比复乘，实际耗时还受存储访问等因素影响。']}},
+ plots:[{title:'复乘次数 · 纵轴为 log₂',legend:[['FFT','a'],['直接 DFT','b','key dash']],draw(d,{m,n,b}){
+ const a=axes(d,1,14,-.4,29,[1,3,5,7,9,11,13],[0,4,8,12,16,20,24,28],'m',24)
+ d.line(a.X(m),a.top,a.X(m),a.b,C.warm,1,.8,[4,4])
+ for(const [f,c,dash] of [[i=>Math.log2(i)+i-1,C.a,[]],[i=>2*i,C.b,[5,4]]]){
+ const pts=seq(14,j=>[a.X(j+1),a.Y(f(j+1))])
+ d.path(pts,c,2,1,dash);for(const [x,y] of pts)d.dot(x,y,2.5,c)
+ d.dot(...pts[m-1],5,c,1,2)}
+ d.text('N = '+n,(a.l+a.r)/2,10,C.warm)
+ return '复乘次数 '+n*n+' 与 '+b
+ }}]}
+const exampleX=[[1,0],[0,-1],[-1,0],[0,1]]
+const inverse={name:'⑤ 逆变换',controls:[['src','输入频谱',0,1,1,0,['老师作业','复数对照']],['step','计算步骤',0,4,1,1]],presets:[['原频谱',{step:0}],['正 FFT 后',{step:2}],['还原 x',{step:4}]],
+ compute({src,step}){
+ const X=src?[[0,1],[2,0],[1,-1],[1,2]]:exampleX,Y=X.map(conj),F=fft(Y),B=F.map(conj),x=ifft(X),V=[X,Y,F,B,x],titles=['输入 X','第一次共轭','正向 FFT','第二次共轭','除以 4']
+ return {step,v:V[step],x,metrics:[['当前阶段',titles[step]],['当前向量',list(V[step])],['最终 x[n]',list(x)]],
+ guide:src?'复数对照例里，第二次共轭会改变虚部符号。拖动步骤查看变换。':'老师第 21 次课作业。正向 FFT 后会出现一个 4，最后除以 N 才得到单位冲激。复数对照例可观察第二次共轭的作用。',
+ steps:['对 IDFT 式两边取共轭，正指数变成负指数，得到 Nx*[n] = DFT{X*[k]}。','先将 X 逐项共轭，再作正向 FFT。此处用自然顺序展示 FFT 结果。','对结果再取一次共轭，最后每个数除以 N = 4。用正变换核对，FFT{x} = '+list(fft(x))+'。'],
+ grid:table(['下标','X','X*','FFT(X*)','再共轭','x'],V.map(col=>col.map(fmt)),[]),activeCol:step+1}
+ },plots:[{title:'当前向量 · 实部和虚部',legend:[['实部','a','dot'],['虚部','w','dot']],draw(d,{v,step}){
+ const a=axes(d,-.5,3.5,-6,6,[0,1,2,3],[-6,-4,-2,0,2,4,6],step<2?'k':'n')
+ v.forEach((z,i)=>z.forEach((y,j)=>{const x=a.X(i)+(j?5:-5),col=j?C.warm:C.a
+ d.line(x,a.Y(0),x,a.Y(y),col,3);d.dot(x,a.Y(y),4,col)}))
+ return list(v)
+ }}]}
+const conv={name:'⑥ 快速卷积',controls:[['pad','变换长度',0,1,1,0,['4 点','补零至 8 点']],['n','输出下标 n',0,3,1,1]],
+ presets:[['首点折回',{pad:0,n:0}],['第二点折回',{pad:0,n:1}],['保留完整尾部',{pad:1,n:5}]],
+ compute({pad,n}){
+ const N=pad?8:4,extend=x=>x.concat(real(Array(N-4).fill(0)))
+ const A=fft(extend(x1)),B=fft(extend(x2)),P=A.map((z,i)=>mul(z,B[i])),y=ifft(P)
+ const linear=seq(7,t=>x1.reduce((v,z,j)=>v+z[0]*(x2[t-j]?.[0]??0),0))
+ const back=n+N<7
+ return {N,n,y,linear,metrics:[['所选结果 y['+n+']',fmt(y[n])],['最少无混叠点数',7],['当前复乘次数',N+3*N/2*Math.log2(N)],['输出向量',list(y)]],
+ guide:back?'上图标出的两个位置相差 4，做 4 点循环卷积时会叠到同一个下标。切换 8 点观察尾部。':pad?'两个长度 4 的序列线性卷积有 7 个样点。取 8 点可用基 2 FFT，最后一格为零。':'这个位置没有尾部折回。选择 n = 0、1 或 2 比较。',
+ steps:['x₁ = '+list(x1)+'，x₂ = '+list(x2)+'。各补到 N = '+N+' 点，分别求 FFT。','两组频谱逐点相乘得到 Y，用一次逆变换得到 y。下表前三列按频点 k 读，最后一列按时域下标 n 读。','y['+n+'] = '+(linear[n]??0)+(back?' + ('+linear[n+N]+')':'')+' = '+fmt(y[n])+'。按老师的口径计入三次 FFT 和 N 次逐点复乘，忽略逆变换的缩放。'],
+ grid:table(['下标','X₁[k]','X₂[k]','Y[k]','y[n]'],[A,B,P,y].map(c=>c.map(fmt)),[n])}
+ },plots:[0,1].map(i=>({title:i?'FFT 计算结果':'线性卷积 · 七个样点',legend:[['序列','a'],['选中','w','dot']],draw(d,{linear,N,n,y}){
+ const a=axes(d,-.4,7.6,-10,7,[0,1,2,3,4,5,6,7],[-8,-4,0,4],'n',20)
+ const values=i?y.map(z=>z[0]):linear
+ values.forEach((v,j)=>{
+ const col=j===n||(!i&&j===n+N)?C.warm:C.a
+ d.line(a.X(j),a.Y(0),a.X(j),a.Y(v),col,2.6);d.dot(a.X(j),a.Y(v),4,col)
+ d.text(round(v,2),a.X(j),a.Y(v)+(v>=0?-12:12),col)
+ })
+ return '样点 '+values.map(x=>round(x,2)).join('，')
+ }}))}
+const lesson={title:'基 2 FFT 与蝶形流图',number:14,course:'数字信号处理',topic:'RADIX-2 FFT',source:'双语课件第 20、21 次课 · 图 11.24 和图 11.28　｜　复数读数保留至多三位小数。前四点递增、延时冲激和复数对照为补充算例。',scenes:[flow,address,turn,counts,inverse,conv]}
 
 
 function addNode(parent, tag, cls, label) {
@@ -316,7 +391,7 @@ function addNode(parent, tag, cls, label) {
 }
 const nav=document.querySelector('.tabs')
 let active, parameters, fields
-const saved = new Map()
+const saved=new Map()
 function paint(){
  colors()
  const data=active.compute({...parameters})
@@ -332,29 +407,33 @@ function paint(){
   addNode(row,'output','',value)
  }
  $('guide').textContent=data.guide
- $('details').hidden=!data.n
- if(data.n){
-  const {n,c}=data,wrap=$('factors')
-  wrap.replaceChildren()
-  const line=(text,cls='')=>addNode(wrap,'p',cls,text)
-  line('令 q = z⁻¹，u = (1−q) / [Ωc (1+q)]。巴特沃思低通为 H(z) = 1/Dₙ(u)。采用通带取等的 Ωc = '+round(c,7)+'。')
-  line('一阶因子为 1 + u，二阶因子为 1 + a u + u²，其中 a = 2 sin[(2k−1)π/(2N)]。只在奇数阶保留一个一阶因子。')
-  const poly=(v)=>v.map((x,k)=>(k===0?'':x<0?' − ':' + ')+round(Math.abs(x),7)+['','q','q²'][k]).join('')
-  line('下面给出每节的分子与分母。将各节相乘即可得到当前的 H(z)，数字保留至小数点后 7 位。')
-  if(n%2)line('一阶　('+poly([c,c])+') / ('+poly([1+c,c-1])+')','eq')
-  for(let k=1;k<=Math.floor(n/2);k++){
-   const a=2*Math.sin((2*k-1)*Math.PI/(2*n)),t=c*c
-   line('k='+k+'　a='+round(a,6)+'　('+poly([t,2*t,t])+') / ('+poly([1+a*c+t,2*(t-1),1-a*c+t])+')','eq')
-  }
-  line('代 q = 1，每节直流增益为 1。代 q = −1，每节分子为 0。')
+ $('steps').replaceChildren()
+ for(const item of data.steps)addNode($('steps'),'li','',item)
+ $('tablewrap').hidden=!data.grid
+ $('rows').replaceChildren()
+ $('heads').replaceChildren()
+ if(data.grid){
+  const head=addNode($('heads'),'tr')
+  data.grid.labels.forEach((title,i)=>addNode(head,'th',data.activeCol===i?'now':'',title))
+  data.grid.rows.forEach((cells,j)=>{
+   const tr=addNode($('rows'),'tr',data.grid.select.includes(j)?'selected':'')
+   cells.forEach((text,i)=>addNode(tr,'td',data.activeCol===i?'now':'',text))
+  })
  }
 }
 function apply(values){
  for(const [key,entry] of fields){
+  if(active===flow && (key==='level'||key==='pair')){
+   const size=examples[parameters.idx].length
+   entry.input.max=key==='level'?Math.log2(size):size/2
+  }
+  if(key==='n')entry.input.max=active===conv?(parameters.pad?7:3):2**parameters.pow-1
   if(key in values)entry.input.value=values[key]
+  entry.input.value=Math.min(+entry.input.max,entry.input.valueAsNumber)
   parameters[key]=entry.input.valueAsNumber
   slider(entry.input)
-  entry.output.textContent=parameters[key]+(entry.unit||'')
+  entry.output.textContent=entry.buttons?entry.unit[parameters[key]]:parameters[key]+(entry.unit||'')
+  if(entry.buttons)entry.buttons.forEach(([v,el])=>el.setAttribute('aria-pressed',parameters[key]===v))
  }
  const presets=active.presets||[]
  presets.forEach(([,state],i)=>{
@@ -367,6 +446,7 @@ function reset(){apply(Object.fromEntries(active.controls.map(([key,,,,,initial]
 function openScene(index){
  if(active)saved.set(active,{...parameters})
  active=lesson.scenes[index]
+ $('charts').className='box graphs'+(active===flow?' interactive tall':active===address?' tall':'')
  parameters={};fields=new Map()
  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
  for(const id of ['charts','fields','choices'])$(id).replaceChildren()
@@ -393,7 +473,17 @@ function openScene(index){
   addNode(row,'label','',label).htmlFor=input.id
   const output=addNode(row,'output')
   output.setAttribute('for',input.id)
-  fields.set(key,{input,output,unit})
+  let buttons
+  if(Array.isArray(unit)){
+   input.hidden=true
+   const group=addNode(box,'div','modes')
+   buttons=seq(max-min+1,i=>{
+    const v=i+min,btn=addNode(group,'button','',unit[v])
+    btn.onclick=()=>apply({[key]:v})
+    return [v,btn]
+   })
+  }
+  fields.set(key,{input,output,unit,buttons})
   input.oninput=()=>apply({})
  })
  for(const [name,state] of active.presets||[]){

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>第 19 课伴读 · 复习课：按题型串讲</title>
+<title>第 16 课伴读 · 复习课：按题型串讲</title>
 <style>
   :root{
     --bg:#fbfaf7; --panel:#ffffff; --fg:#1b1b1b; --muted:#5f5f5f; --line:#d8d4cc;
@@ -297,24 +297,52 @@ h3{font-size:17px}
 }
 
 </style>
-</head>
+<style>
+.rv-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:16px 0}
+#s-route button{background:var(--chip);color:var(--soft);border:1px solid var(--line);padding:9px 11px;line-height:1.55;font-size:14px;border-radius:9px;text-align:left;cursor:pointer;display:inline-block;white-space:normal}
+#s-route button:hover,#s-route button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--shine)}
+.rv-nav small{font:12px var(--mono-font);color:var(--accent2);margin-right:8px}
+.rv-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#rv-n{font:13px var(--mono-font);color:var(--muted);margin-left:auto}
+#s-route .rv-card{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;break-inside:avoid;background:var(--panel);padding:20px}
+#s-route .rv-card h3{color:var(--fg);margin:10px 0 14px;font-size:clamp(17px,1.8vw,22px)}
+.rv-card header{color:var(--accent);font-size:14px}
+.rv-text{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow-wrap:anywhere}
+.rv-text div{background:var(--bg);border-radius:9px;padding:14px;line-height:1.86;color:var(--soft)}
+.rv-text b{color:var(--accent);display:block;margin-bottom:5px;font-size:14px}
+.rv-text div:nth-child(2) b{color:var(--accent2)}
+#s-route .rv-card p{margin:13px 0 0;color:var(--hot);font-size:15px}
+@media(max-width:790px){.rv-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#s-route button{padding:7px 5px;font-size:13px}.rv-nav small{display:block}.rv-text{grid-template-columns:1fr}#s-route .rv-card{padding:12px}}
+@media print{.rv-nav,.rv-controls,#s-route button{display:none!important}#s-route .rv-card[hidden],#s-route .rv-text[hidden],#s-route .rv-card p[hidden]{display:block!important}}
+
+</style></head>
 <body>
 <main>
 
 <header>
-  <p class="eyebrow">数字信号处理 · 第 19 课伴读</p>
-  <h1>复习课：按题型串讲——量卷面、排时间、写第一行</h1>
-  <p class="sub">对应课件：第 19 课 · 复习课：按题型串讲</p>
-  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">六块可交互</span></p>
-  <p>这一课不按章节重讲，按卷面题型组织：先把两份真题的题块与分值摆开，再给每类题排时间、定第一行、列步骤分自查。这一页把六处做成能拖、能点、能对照的：① 卷面结构对照，② 时间分配器，③ 六类题地图，④ 起手式速查，⑤ 步骤分自查清单，⑥ 易错点闪卡。</p>
-  <p>建议的顺序：先在 ① 点「两卷并排」，看清卷二把分数挪到了计算画图；再去 ② 把总时长从 120 拨到 90，看复看那 8 分钟没被压；④ 开「遮住答案」，只看题型名，心里写第一行再对。</p>
-  <p class="cap">分值、题块、时间建议都照课件第 19 课；真题只取题型与分值，不抄整题。本页不出题，题目与答案在题库里。</p>
+  <p class="eyebrow">数字信号处理 · 第 16 课伴读</p>
+<h1>期末复习 · 全课串讲与题型训练</h1>
+<p class="sub">第 16 课伴读　/　老师第 24 次课复习课完整版</p>
+  <p class="badges"><span class="badge">无外部依赖，离线可用</span><span class="badge">单文件 HTML</span><span class="badge">亮 / 暗两套主题</span><span class="badge">八个分节</span></p>
+<p>沿着全课回顾重推关键步骤，再用两份往年卷练读题和时间安排。通读模式可以连续查看各节。</p>
+<p>打开「遮住推导」，把想法写在纸上再展开核对。练套卷时，用时间分配器给最后检查留出余量。</p>
+<p class="cap">分值来自 2021/22 和 2024/25 两份 A 卷。时间分配与步骤自查是练习建议，本次考试以老师通知为准。</p>
   <p class="print-only">打印版：折叠的题型卡、起手式与闪卡会全部展开；时间分配器与自查清单按当前状态打印。</p>
 </header>
 
+<section id="s-route">
+<h2>全课回顾 · 闭卷推一遍</h2>
+<p>选一个主题，先在纸上写出关键一步，再展开算例核对。页码对应老师第 24 次课完整版。可切换到复习课顺序，把 FFT 接在 DFT 后面练。</p>
+<div class="rv-controls"><button type="button" id="rv-regular" aria-pressed="true">按授课顺序</button><button type="button" id="rv-slides" aria-pressed="false">按复习课页码</button></div>
+<div class="rv-nav" id="rv-nav"></div>
+<div class="rv-controls"><button id="rv-cover" type="button" aria-pressed="false">遮住推导</button><button id="rv-back" type="button">上一题</button><button id="rv-next" type="button">下一题</button><span id="rv-n"></span></div>
+<div id="rv-body" aria-live="polite"></div>
+<p class="cap">第 193～194 页是全课总图。分析用 DTFT、DFT 与 z 变换，设计从指标求系数，实现从系数画出运算和延时。下列小算例用于复算，原题以页码为准。</p>
+</section>
+
 <section id="s-paper">
   <h2>① 卷面结构对照：两卷都是 100 分，分块不一样</h2>
-  <p>两份真题的行文是英文，考的都是这门课的计算与判断。2021/22 A 卷分六道大题，2024/25 A 卷并成四道；考点清单是同一批，分数往动手那一侧挪了。切到「两卷并排」看同一位置的长度差，再点任意一段（或下面任一题块按钮）读它考什么、步骤分摆在哪、该跳回哪一课。</p>
+<p>切换试卷或点开分值色块，查看对应知识点与验算方法。两份试卷都用英文命题，题型分组不同。</p>
 
   <div class="card">
     <div class="presets" role="group" aria-label="看哪一卷">
@@ -343,9 +371,9 @@ h3{font-size:17px}
     <div class="detail" id="paper-detail" aria-live="polite"></div>
   </div>
 
-  <p>按已学内容粗算，现在能直接动笔的：2021/22 约 16 分（填空 1、2、10，选择 3、4，判断 2，简答 2），2024/25 约 13 分（选择 3、5，填空 1 到 4，三.2 的第 2 小问）。剩下的大头集中在第 4 到 11 章，按 ③ 的地图走。</p>
+<p>先看计算与画图。2024/25 A 卷将它们合为 50 分的大题，做完要预留检查频率单位、下标与图上标记的时间。</p>
 
-  <div class="note"><strong>卷二的变化读三句</strong>：填空从 20 分降到 10 分；判断与简答并进了选择；画图计算从 20 分涨到 50 分。按题型练，别按大题号背。设计题要用的窗函数表印在卷尾，动笔前先翻到它，把窗长 <i>N</i> = 2<i>M</i> + 1 那一列与阻带衰减那一列对上。</div>
+<div class="note"><strong>读卷时留意题目动词。</strong> Sketch 要画出轴、刻度和关键点，determine 要给出结果和依据，design 要把参数代回规格核验。</div>
 </section>
 
 <section id="s-time">
@@ -386,107 +414,107 @@ h3{font-size:17px}
     <p class="verdict" id="time-verdict"></p>
   </div>
 
-  <div class="note"><strong>开卷两分钟先通卷</strong>：给每道大题标一个「会／半会／不会」，从「会」的题块开写。一道小问超过预算的一倍半还没成形，写到哪算哪、留三行空白、跳到下一题。复看只做两件事：把空的结论补上、把单位和范围标上。</div>
+  <div class="note"><strong>开考两分钟先通卷</strong>：给每道大题标一个「会／半会／不会」，从「会」的题块开写。一道小问超过预算的一倍半还没成形，写到哪算哪、留三行空白、跳到下一题。复看只做两件事：把空的结论补上、把单位和范围标上。</div>
 
   <div class="trap"><strong>前松后紧</strong>填空 20 空只值 20 分，第一题磨到五分钟，就从综合题里借走了五分；卷二 50 分的计算画图最容易在这里吃亏。</div>
 </section>
 
 <section id="s-map">
-  <h2>③ 六类题地图：每类问什么、分摆在哪、现在做不做得了</h2>
-  <p>六类题的分工不一样：填空与选择判断考判据记得准不准，简答考说不说得清，画图与计算考步骤全不全，综合与设计考流程走不走得完。左边那道色条是「现在能不能做」：紫色是第 01–04 课学过的部分能做、其余先跳，灰色是整块没学。点开一张读四行——卷面问什么、步骤分摆在哪、常见扣分、对应哪几个节点。</p>
+<h2>六类题的落笔顺序</h2>
+<p>选一类题，先写判据或画草图，再展开卡片。用末行的验算方法检查结果。</p>
 
   <div class="legend">
-    <span><i style="display:inline-block;width:1.4em;border-top:4px solid var(--accent2)"></i>部分可做：第 01–04 课学过的先拿</span>
-    <span><i style="display:inline-block;width:1.4em;border-top:4px solid var(--line)"></i>未学先跳：整块在第 4–11 章</span>
+<span>先写已知量与条件</span>
+<span>最后检查一个边界值</span>
   </div>
 
   <div class="mapgrid">
     <article class="mapcard" data-lv="part">
       <button type="button" class="maphead" id="mh-fill" aria-expanded="false" aria-controls="mb-fill">
-        <span class="mtitle">填空</span><span class="lv lv-part">部分可做</span>
+        <span class="mtitle">填空</span><span class="lv lv-part">单位与下标</span>
         <span class="mhint">一空一分，一分钟一格：序列运算、周期、ROC、三格、混叠、截止与谱线间隔</span>
       </button>
       <div class="mapbody" id="mb-fill" hidden>
         <p><b>卷面问什么：</b>序列运算（<i>x</i>[−<i>n</i>] 与循环移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格、混叠后的分量、抗混叠截止与谱线间隔。</p>
         <p><b>步骤分摆在哪：</b>一空一分，没有步骤分：公式、代数、结果都要在一分钟内落进格子。先抄等式再代数字，才守得住这一分钟。</p>
         <p><b>常见扣分：</b>范围不跟着搬；(−1)<sup>n</sup> 在负下标丢符号；谱线间隔与频率分辨率互换；ROC 少写 <i>z</i> ≠ 0。</p>
-        <p><b>对应节点：</b><span class="node">dsp.signals</span> <span class="node">dsp.dtft</span> <span class="node">dsp.sampling</span>；未学部分在 <span class="node">dsp.linear-phase</span> <span class="node">dsp.fft</span> <span class="node">dsp.iir</span>。</p>
-        <p><b>现在能不能做：</b>能起手的是序列运算、正弦周期、三格、混叠与截止那几空；零点补齐、蝶形运算量要等第 7、11 章。</p>
+        <p><b>对应课程　</b><span class="node">02 序列</span> <span class="node">03 DTFT</span> <span class="node">04 采样</span>；相关内容见 <span class="node">11 线性相位</span> <span class="node">14 FFT</span> <span class="node">12 IIR</span>。</p>
+<p><b>验算　</b>先看题目要求 Hz、rad/s 还是 rad/样本，再核对下标起点。</p>
       </div>
     </article>
 
     <article class="mapcard" data-lv="part">
       <button type="button" class="maphead" id="mh-judge" aria-expanded="false" aria-controls="mb-judge">
-        <span class="mtitle">选择与判断</span><span class="lv lv-part">部分可做</span>
+        <span class="mtitle">选择与判断</span><span class="lv lv-part">判据与反例</span>
         <span class="mhint">先写判据再筛选项；理由行就是分</span>
       </button>
       <div class="mapbody" id="mb-judge" hidden>
         <p><b>卷面问什么：</b>性质判据（线性、时不变、因果、稳定）、实序列谱四条对称关系里挑错、映射是一对一还是多对一、窗长对波纹的影响、FFT 与 DFT 的关系。</p>
         <p><b>步骤分摆在哪：</b>卷面只看勾；换成要说明理由的判断题，一行判据就是分：结论 + 判据 + 一句代入。选择题在题边写这一行，判错时省下回头重算的时间。</p>
         <p><b>常见扣分：</b>用 <i>h</i>[<i>n</i>] 去判非线性系统；把线性相位当零相位；把稳定与因果捆成一条；把 FFT 说成第四种变换。</p>
-        <p><b>对应节点：</b><span class="node">dsp.lti</span> <span class="node">dsp.freq-response</span> <span class="node">dsp.linear-phase</span>；FFT 与 DFT 的关系在 <span class="node">dsp.fft</span>。</p>
-        <p><b>现在能不能做：</b>混叠（第 04 课）、共轭对称、FFT 是 DFT 的快速实现、最小 DFT 点数这几题现在能判；线性相位与窗长要等第 7、10 章。</p>
+        <p><b>对应课程　</b><span class="node">05 卷积</span> <span class="node">06 频响</span> <span class="node">11 线性相位</span>；FFT 与 DFT 的关系在 <span class="node">14 FFT</span>。</p>
+<p><b>验算　</b>遇到“一定”或“所有”，代入零输入、负下标或非因果稳定系统试一遍。</p>
       </div>
     </article>
 
     <article class="mapcard" data-lv="part">
       <button type="button" class="maphead" id="mh-short" aria-expanded="false" aria-controls="mb-short">
-        <span class="mtitle">简答</span><span class="lv lv-part">部分可做</span>
-        <span class="mhint">三行落笔：定义式、一句读法、与邻居的关系；处理链那题现在就能写</span>
+        <span class="mtitle">简答</span><span class="lv lv-part">定义与条件</span>
+        <span class="mhint">三行落笔：定义式、一句读法、与邻居的关系</span>
       </button>
       <div class="mapbody" id="mb-short" hidden>
         <p><b>卷面问什么：</b>三个变换（DTFT、z 变换、DFT）的定义与相互关系；处理链上两道滤波器的类型与作用；四类线性相位各适合哪种滤波器。</p>
         <p><b>步骤分摆在哪：</b>定义式一行、读法一句、与邻居的关系一句；缺一条少一截。处理链那题：五格写全、两道都点明是模拟低通、两道作用各一句话。</p>
         <p><b>常见扣分：</b>只写名称不写定义式；把 FFT 混进三种变换；说不清 DTFT 与 z 变换在单位圆上的关系。</p>
-        <p><b>对应节点：</b><span class="node">dsp.dtft</span> <span class="node">dsp.zt</span> <span class="node">dsp.dft</span> <span class="node">dsp.fft</span>；处理链在 <span class="node">dsp.intro</span>。</p>
-        <p><b>现在能不能做：</b>处理链那 4 分现在就能写（第 01 课的五格图）；三个变换那 6 分要等 <span class="node">dsp.zt</span>。</p>
+        <p><b>对应课程　</b><span class="node">03 DTFT</span> <span class="node">09 z变换</span> <span class="node">07 DFT</span> <span class="node">14 FFT</span>；处理链在 <span class="node">01 绪论</span>。</p>
+<p><b>验算　</b>三个变换之间的关系要交代单位圆与收敛域，以及有限序列怎样取样。</p>
       </div>
     </article>
 
     <article class="mapcard" data-lv="part">
       <button type="button" class="maphead" id="mh-draw" aria-expanded="false" aria-controls="mb-draw">
-        <span class="mtitle">画图</span><span class="lv lv-part">部分可做</span>
+        <span class="mtitle">画图</span><span class="lv lv-part">坐标与方向</span>
         <span class="mhint">先定轴与单位，再标关键点，最后连线；频谱图现在能画</span>
       </button>
       <div class="mapbody" id="mb-draw" hidden>
         <p><b>卷面问什么：</b>蝶形流图（DIT 与 DIF）、采样前后各点的频谱、零极点草图、直接 II 型框图。</p>
         <p><b>步骤分摆在哪：</b>轴与单位一行、关键点一行、连线一行；图上标不出关键点就白画。</p>
         <p><b>常见扣分：</b>旋转因子下标算错；DIT 输入倒序与 DIF 输出倒序搞反；频谱图不标复本中心；零极点图不画单位圆。</p>
-        <p><b>对应节点：</b><span class="node">dsp.sampling</span> <span class="node">dsp.fft</span> <span class="node">dsp.freq-response</span> <span class="node">dsp.block</span>。</p>
-        <p><b>现在能不能做：</b>采样前后频谱这张图能画（第 04 课的复本摆法）；蝶形流图、零极点图与框图要等第 4、8、11 章。</p>
+        <p><b>对应课程　</b><span class="node">04 采样</span> <span class="node">14 FFT</span> <span class="node">06 频响</span> <span class="node">15 框图</span>。</p>
+<p><b>验算　</b>先标轴、零点、箭头和频率范围。FFT 的输入输出还要写明数据顺序。</p>
       </div>
     </article>
 
     <article class="mapcard" data-lv="part">
       <button type="button" class="maphead" id="mh-calc" aria-expanded="false" aria-controls="mb-calc">
-        <span class="mtitle">计算</span><span class="lv lv-part">部分可做</span>
+        <span class="mtitle">计算</span><span class="lv lv-part">长度与符号</span>
         <span class="mhint">每小问一行结论；线性卷积的范围与逐点现在能写</span>
       </button>
       <div class="mapbody" id="mb-calc" hidden>
         <p><b>卷面问什么：</b>由 <i>H</i>(<i>z</i>) 求零极点、ROC、差分方程、<i>h</i>[<i>n</i>]、频响；线性卷积与循环卷积；由循环卷积反求 <i>h</i>(<i>n</i>)；按流图算 DFT。</p>
         <p><b>步骤分摆在哪：</b>每小问一行结论；逆变换先写「极点决定可能的 ROC」，再按稳定性选左序列还是右序列；卷积先写范围再逐点展开。</p>
         <p><b>常见扣分：</b><i>h</i>[<i>n</i>] 不按 ROC 定左右；循环卷积漏掉折回的项；<i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 代错；输出范围没先写。</p>
-        <p><b>对应节点：</b><span class="node">dsp.inverse-zt</span> <span class="node">dsp.circular</span> <span class="node">dsp.fft</span> <span class="node">dsp.lti</span>；线性卷积在 <span class="node">dsp.signals</span>。</p>
-        <p><b>现在能不能做：</b>线性卷积那一步能起手（第 02 课的范围一行 + 逐点算式）；<i>H</i>(<i>z</i>)、循环卷积与 DFT 要等第 5、6、11 章。</p>
+        <p><b>对应课程　</b><span class="node">10 逆z变换</span> <span class="node">08 循环卷积</span> <span class="node">14 FFT</span> <span class="node">05 卷积</span>；线性卷积在 <span class="node">02 序列</span>。</p>
+<p><b>验算　</b>用线性卷积长度、直流值或冲激响应前几拍，做一次独立检查。</p>
       </div>
     </article>
 
     <article class="mapcard" data-lv="skip">
       <button type="button" class="maphead" id="mh-design" aria-expanded="false" aria-controls="mb-design">
-        <span class="mtitle">综合与设计</span><span class="lv lv-skip">未学先跳</span>
+        <span class="mtitle">综合与设计</span><span class="lv lv-skip">代回规格</span>
         <span class="mhint">双线性变换与窗函数法：指标表、中间量、查表、结果四步</span>
       </button>
       <div class="mapbody" id="mb-design" hidden>
         <p><b>卷面问什么：</b>双线性变换设计低通（预畸变、算阶数、查表、代换、画直接 II 型）；窗函数法设计 FIR，再问加长或换窗会怎样。</p>
         <p><b>步骤分摆在哪：</b>指标表、中间量、查表结果、<i>H</i>(<i>z</i>) 或 <i>h</i>[<i>n</i>] 四步各占一截；最后代 <i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 检查。</p>
         <p><b>常见扣分：</b>预畸变漏做；阶数取整方向错；窗长 <i>N</i> = 2<i>M</i> + 1 与 <i>M</i> 混用；<i>h</i><sub>d</sub>[<i>n</i>] 的移位中心算错。</p>
-        <p><b>对应节点：</b><span class="node">dsp.iir</span> <span class="node">dsp.fir</span> <span class="node">dsp.block</span>。</p>
-        <p><b>现在能不能做：</b>未学，先跳。这两道题在两卷里合计 20 到 30 分，是补课的大头。</p>
+        <p><b>对应课程　</b><span class="node">12 IIR</span> <span class="node">13 FIR</span> <span class="node">15 框图</span>。</p>
+<p><b>验算　</b>IIR 代回两条边界，FIR 检查整个通带和阻带，框图沿支路还原系统函数。</p>
       </div>
     </article>
   </div>
 
-  <div class="note"><strong>第 4 到 11 章按分值排力气</strong>：第 6 章（由 <i>H</i>(<i>z</i>) 求 <i>h</i>[<i>n</i>]、判因果稳定，两卷各 10 到 15 分）、第 5 章（线性卷积与循环卷积，各 8 到 10 分）、第 11 章（蝶形流图与运算量，5 到 15 分）、第 9 与第 10 章（两道设计题合计 20 到 22 分）、第 7 章（线性相位判型与零点补齐，7 到 10 分）。补课只守两条依赖：双线性变换排在 <span class="node">dsp.zt</span> 之后；窗函数法排在 <span class="node">dsp.freq-response</span> 与 <span class="node">dsp.linear-phase</span> 之后。</div>
+<div class="note">系统分析先定收敛域，再选逆变换方向。遇到设计题，先统一频率单位，再判断要做 IIR 预畸变还是 FIR 窗长估算。</div>
 </section>
 
 <section id="s-start">
@@ -598,7 +626,7 @@ h3{font-size:17px}
 
 <section id="s-flash">
   <h2>⑥ 易错点闪卡：五张，翻面看反例与判法</h2>
-  <p>这五条是复习阶段最费时间、又最容易自己骗自己的。点一张翻面：正面是那个说法，背面是反例与一句判法。判法那一句抄到错题本首页，比记一个正确答案有用。</p>
+<p>先判断卡片正面的说法，再翻面看反例。最后用自己的话写出成立条件。</p>
 
   <div class="flashgrid">
     <article class="flash">
@@ -627,7 +655,7 @@ h3{font-size:17px}
       </button>
       <div class="flashback" id="fb-2" hidden>
         <p><b>反例：</b>开头在填空题上磨，最后四十分钟赶两道大题；卷二 50 分的计算画图最容易在这里吃亏。</p>
-        <p><b>判法：</b>开卷两分钟通卷，给每道大题标「会／半会／不会」；一块超过预算的一倍半还没成形，写到哪算哪、留三行空白、跳到下一题。</p>
+        <p><b>判法：</b>开考两分钟通卷，给每道大题标「会／半会／不会」；一块超过预算的一倍半还没成形，写到哪算哪、留三行空白、跳到下一题。</p>
       </div>
     </article>
 
@@ -655,29 +683,29 @@ h3{font-size:17px}
 
 <section id="s-doit">
   <h2>动手试</h2>
-  <p>这一页没有题，只有动作。下面六步按顺序走一遍，二十分钟能把这一课的三个东西（题型表、时间表、六个起手式）落成自己的。</p>
+<p>用这几个动作把公式、题型和时间安排连在一起。</p>
   <ol class="steps">
-    <li>在 ① 点「2024/25 A 卷」，再点「两卷并排」：同一位置的长度差就是卷二把分数挪向计算画图的幅度。然后点「画图计算 50」那一段，读出它跳回哪几课。</li>
-    <li>在 ② 把总时长从 120 拨到 90：看各题块按比例被压、复看那 8 分钟没动。再把「综合计算」的滑块往上拖，看「复看后余量」变成负数、建议转红。</li>
-    <li>在 ③ 把六张卡逐个点开，只抄「现在能不能做」那一行——那就是这周的补课清单。紫色的先做，灰色的排到后面。</li>
-    <li>在 ④ 勾上「遮住答案」：只看题型名，在心里写第一行，再点「想好了，看第一行」对。六条走完不超过三分钟；卡住的那条记下来。</li>
-    <li>在 ⑤ 先勾「写清已知与所求」「判据写在第一行」两条，看完成度条动；真做一套卷时只勾真做到了的，别替自己勾。</li>
-    <li>在 ⑥ 把五张闪卡各翻一次，把每张「判法」那一句抄到错题本首页；补零那张能用自己的话讲清 <i>N</i> 与 <i>M</i> 各管什么，才算过。</li>
+<li>在「卷面结构」切换两卷，比较计算与画图的分值，再查看这一题对应哪些课程。</li>
+    <li>在「时间分配」 把总时长从 120 拨到 90：看各题块按比例被压、复看那 8 分钟没动。再把「综合计算」的滑块往上拖，看「复看后余量」变成负数、建议转红。</li>
+<li>打开「题型地图」，给每类题选一个能快速验算的方法。</li>
+    <li>在「起手式」 勾上「遮住答案」：只看题型名，在心里写第一行，再点「想好了，看第一行」对。六条走完不超过三分钟；卡住的那条记下来。</li>
+    <li>在「步骤自查」 先勾「写清已知与所求」「判据写在第一行」两条，看完成度条动；真做一套卷时只勾真做到了的，别替自己勾。</li>
+<li>在「易错闪卡」翻面核对，解释频率网格间距和观测时长各由什么决定。</li>
   </ol>
 
   <h3>自查清单</h3>
   <ul class="check">
     <li>总时长 90 分钟时，复看预留还剩几分钟？哪一块被压得最多？把「综合计算」拖到超预算，剩下的分钟数怎么读？</li>
     <li>不看答案，六类题各说一句第一行；哪一条卡住？卡住的那一类，回课件哪一节？</li>
-    <li>第 6、9、10、11 章各对应哪道大题？哪两章的补课顺序不能颠倒？</li>
+<li>怎么把第 6 章的极点、稳定性与第 8 章的框图联系起来？</li>
     <li>补零为什么提高不了频率分辨率？<i>N</i> 与 <i>M</i> 各管哪个量？</li>
     <li>卷二比卷一少了哪两类题、多了多少分的计算画图？这个变化对你的时间表意味着什么？</li>
   </ul>
 </section>
 
 <footer>
-  <p>对应课件：第 19 课 · 复习课：按题型串讲</p>
-  <p>本页是伴读可视化，正式课件在阅读端；这里只做「量一量、排一排、抄第一行」，题目与答案在题库里，本页不出题。无外部依赖，离线可用。</p>
+  <p>对应课件：第 16 课 · 复习课：按题型串讲</p>
+<p>题型分布来自两份往年试卷。完整推导和随堂题在第 16 课讲义中。</p>
 </footer>
 
 <script>
@@ -740,7 +768,7 @@ h3{font-size:17px}
     return { ctx: ctx, w: w, h: height, dpr: dpr };
   }
 
-  /* ---------- 卷面数据（分值照课件第 19 课） ---------- */
+  /* ---------- 卷面数据（分值照课件第 16 课） ---------- */
 
   var PAPER = {
     A: {
@@ -752,43 +780,43 @@ h3{font-size:17px}
           short: '填空', name: '一 填空', score: 20, meta: '10 小题 20 空，每空 1 分',
           ask: '序列运算（<i>x</i>[−<i>n</i>] 与循环移位）、正弦序列周期、ROC、线性相位零点补齐、长序列卷积的两种算法、双线性映射、陷波频率、DFT 运算量、DTFT 三格。',
           step: '一空一分，没有步骤分：要用的等式、代数、结果都要在一分钟内落进格子。',
-          back: '<span class="node">dsp.signals</span>（序列运算）、<span class="node">dsp.dtft</span>（DTFT 三格）、<span class="node">dsp.sampling</span>（混叠）；零点补齐与双线性在 <span class="node">dsp.linear-phase</span> <span class="node">dsp.iir</span>，未学先跳。',
-          ready: '部分能上手：序列运算、正弦周期、三格、混叠这几空可做。'
+          back: '<span class="node">02 序列</span>（序列运算）、<span class="node">03 DTFT</span>（DTFT 三格）、<span class="node">04 采样</span>（混叠）；零点补齐与双线性在 <span class="node">11 线性相位</span> <span class="node">12 IIR</span>。',
+          ready: '下标代回原序列。若求周期，写出满足整周条件的最小正整数。'
         },
         {
           short: '选择', name: '二 选择', score: 10, meta: '5 题，每题 2 分',
           ask: 'DFT 剩一格、线性判据、混叠、共轭对称乘积、双线性映射。',
           step: '卷面只看勾，不给步骤分；下笔前在题边写一行判据，换成判断说明理由的题型时，这一行就是分。',
-          back: '<span class="node">dsp.dtft</span>（共轭对称）、<span class="node">dsp.sampling</span>（混叠）、<span class="node">dsp.lti</span>（线性判据）；双线性映射在 <span class="node">dsp.iir</span>。',
-          ready: '能做第 3、4 题（混叠、共轭对称乘积）。'
+          back: '<span class="node">03 DTFT</span>（共轭对称）、<span class="node">04 采样</span>（混叠）、<span class="node">05 卷积</span>（线性判据）；双线性映射在 <span class="node">12 IIR</span>。',
+          ready: '把模拟频率折到主区间，再判断混叠。'
         },
         {
           short: '判断', name: '三 判断', score: 10, meta: '5 题，每题 2 分',
           ask: 'FIR 与线性相位结构、FFT 与 DFT 的关系、高通判型、因果稳定与零点、窗长与波纹。',
           step: '2 分里通常 1 分给结论、1 分给理由；理由一行就够：判据 + 一句代入。',
-          back: '<span class="node">dsp.linear-phase</span>、<span class="node">dsp.fft</span>、<span class="node">dsp.lti</span>、<span class="node">dsp.fir</span>。',
-          ready: '能做第 2 题（FFT 是 DFT 的快速实现）。'
+          back: '<span class="node">11 线性相位</span>、<span class="node">14 FFT</span>、<span class="node">05 卷积</span>、<span class="node">13 FIR</span>。',
+          ready: '判断题要写条件。FFT 和直接求和对同一输入得到同一组 DFT 样点。'
         },
         {
           short: '简答', name: '四 简答', score: 10, meta: '6 分 + 4 分',
           ask: '三个变换的定义与相互关系；处理链上两道滤波器的类型与作用。',
           step: '定义式一行、读法一句、与邻居的关系一句；处理链那题五格写完、两道都点明模拟低通、作用各一句。',
-          back: '<span class="node">dsp.dtft</span> <span class="node">dsp.zt</span> <span class="node">dsp.dft</span> <span class="node">dsp.fft</span>；处理链在 <span class="node">dsp.intro</span>。',
-          ready: '处理链那 4 分现在能做；三个变换那 6 分要等 <span class="node">dsp.zt</span>。'
+          back: '<span class="node">03 DTFT</span> <span class="node">09 z变换</span> <span class="node">07 DFT</span> <span class="node">14 FFT</span>；处理链在 <span class="node">01 绪论</span>。',
+          ready: '在单位圆上取值得到 DTFT 时，明确 ROC 条件。'
         },
         {
           short: '画图计算', name: '五 画图计算', score: 20, meta: '2 题，各 10 分',
           ask: '4 点 DFT 的矩阵形式、DIT 蝶形流图与运算量；由 <i>H</i>(<i>z</i>) 求 <i>h</i>[<i>n</i>] 并画直接 II 型。',
           step: '轴与单位一行、关键点一行、连线一行；每小问一行结论。',
-          back: '<span class="node">dsp.dft</span> <span class="node">dsp.fft</span> <span class="node">dsp.inverse-zt</span> <span class="node">dsp.block</span>。',
-          ready: '两题都要未学的章，先跳。'
+          back: '<span class="node">07 DFT</span> <span class="node">14 FFT</span> <span class="node">10 逆z变换</span> <span class="node">15 框图</span>。',
+          ready: 'FFT 用直流值验算，框图用前两拍冲激响应验算。'
         },
         {
           short: '综合计算', name: '六 综合计算', score: 30, meta: '8 分 + 10 分 + 12 分',
           ask: '线性卷积与循环卷积；窗函数法设计 FIR；双线性变换设计 IIR。',
           step: '范围一行、逐点算式若干行、结论一行；设计题指标表、中间量、查表、结果四步各占一截。',
-          back: '<span class="node">dsp.signals</span> <span class="node">dsp.circular</span> <span class="node">dsp.fir</span> <span class="node">dsp.iir</span>。',
-          ready: '卷积那道的第一问（线性卷积）能起手，其余未学。'
+          back: '<span class="node">02 序列</span> <span class="node">08 循环卷积</span> <span class="node">13 FIR</span> <span class="node">12 IIR</span>。',
+          ready: '先检查卷积输出长度，再核对滤波器通带和阻带。'
         }
       ]
     },
@@ -801,29 +829,29 @@ h3{font-size:17px}
           short: '选择', name: '一 选择', score: 20, meta: '10 题，每题 2 分',
           ask: '线性与判据、ROC、实序列谱的错项、双线性映射、最小 DFT 点数、差分方程判系统、因果稳定、频响对 cos(πn) 的响应、线性相位极点位置、由 <i>H</i>(<i>z</i>) 判滤波器类型。',
           step: '一题 2 分，不给步骤分；每题在题边写一行判据再勾。',
-          back: '<span class="node">dsp.lti</span> <span class="node">dsp.zt</span> <span class="node">dsp.dtft</span> <span class="node">dsp.dft</span> <span class="node">dsp.linear-phase</span> <span class="node">dsp.iir</span>。',
-          ready: '能做第 3 题（实序列谱的错项）、第 5 题（最小 DFT 点数，用卷积长度公式）。'
+          back: '<span class="node">05 卷积</span> <span class="node">09 z变换</span> <span class="node">03 DTFT</span> <span class="node">07 DFT</span> <span class="node">11 线性相位</span> <span class="node">12 IIR</span>。',
+          ready: '实信号频谱应共轭对称，零频点为实数。'
         },
         {
           short: '填空', name: '二 填空', score: 10, meta: '10 空',
           ask: '循环移位、混叠后的重建分量、抗混叠截止与谱线间隔、偶部与它的谱、预畸变与代换公式。',
           step: '一空一分；每个空先抄等式再代数，不超过一分钟。',
-          back: '<span class="node">dsp.signals</span> <span class="node">dsp.sampling</span> <span class="node">dsp.dtft</span> <span class="node">dsp.iir</span>。',
-          ready: '第 1 到 4 题（循环移位、混叠分量、截止与谱线间隔、偶部）共 6 空可做。'
+          back: '<span class="node">02 序列</span> <span class="node">04 采样</span> <span class="node">03 DTFT</span> <span class="node">12 IIR</span>。',
+          ready: '确认循环移位方向，带相位正弦折回时先保留频率符号。'
         },
         {
           short: '计算画图', name: '三 计算画图', score: 50, meta: '15 + 10 + 15 + 10 分',
           ask: '由 <i>H</i>(<i>z</i>) 求零极点、ROC、稳定性、差分方程、<i>h</i>[<i>n</i>]、频响；由循环卷积反求 <i>h</i>(<i>n</i>)；8 点 DIF 蝶形流图并用它算 DFT、数蝶形与复乘复加；III 型（四类之一）线性相位补齐零点。',
           step: '每小问一行结论；逆变换先写「极点决定可能的 ROC」，再按稳定性选左序列还是右序列；画图先定轴与旋转因子。',
-          back: '<span class="node">dsp.zt</span> <span class="node">dsp.inverse-zt</span> <span class="node">dsp.circular</span> <span class="node">dsp.fft</span> <span class="node">dsp.linear-phase</span>。',
-          ready: '只有三.2 的第 2 小问现在能起手（卷积范围与逐点），其余未学。'
+          back: '<span class="node">09 z变换</span> <span class="node">10 逆z变换</span> <span class="node">08 循环卷积</span> <span class="node">14 FFT</span> <span class="node">11 线性相位</span>。',
+          ready: '逆变换先标 ROC，蝶形图补全输入和输出次序。'
         },
         {
           short: '设计分析', name: '四 设计分析', score: 20, meta: '10 + 10 分',
           ask: '二阶模拟原型做双线性变换并画直接 II 型；窗函数法设计 FIR，再问加长或换窗会怎样。',
           step: '指标表、中间量、查表结果、<i>H</i>(<i>z</i>) 或 <i>h</i>[<i>n</i>] 四步各占一截；最后代 <i>H</i>(e<sup>j0</sup>) 与 <i>H</i>(e<sup>jπ</sup>) 检查。',
-          back: '<span class="node">dsp.iir</span> <span class="node">dsp.fir</span> <span class="node">dsp.block</span>。',
-          ready: '未学，先跳；这是两卷共有的 20 到 30 分。'
+          back: '<span class="node">12 IIR</span> <span class="node">13 FIR</span> <span class="node">15 框图</span>。',
+          ready: '逐项核对边界，最后用框图写回传递函数。'
         }
       ]
     }
@@ -848,8 +876,8 @@ h3{font-size:17px}
       (b.meta ? '（' + b.meta + '）' : '') + '</strong>' +
       '<p><b>卷面问什么：</b>' + b.ask + '</p>' +
       '<p><b>步骤分摆在哪：</b>' + b.step + '</p>' +
-      '<p><b>跳回哪一课：</b>' + b.back + '</p>' +
-      '<p><b>现在能不能做：</b>' + b.ready + '</p>');
+      '<p><b>对应课程　</b>' + b.back + '</p>' +
+      '<p><b>验算　</b>' + b.ready + '</p>');
   }
 
   function drawPaperBar(ctx, w, pk, top) {
@@ -1509,7 +1537,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-const icons={"Lightbulb": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>", "AudioLines": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>", "Sun": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>", "Moon": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>", "Grid2x2": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>", "Orbit": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>", "Activity": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>", "RotateCcw": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>", "ChevronLeft": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>", "ChevronRight": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>"},num="19",config=["期末复习 · 按题型串讲", "REVIEW", "卷面结构 时间分配 题型地图 起手式 步骤自查 易错闪卡 动手试", "比较两套试卷各题型的分值，再把可用时间分给每类题。用闪卡复查最容易失分的步骤。"];
+const icons={"Lightbulb": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>", "AudioLines": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>", "Sun": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>", "Moon": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>", "Grid2x2": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>", "Orbit": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>", "Activity": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>", "RotateCcw": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>", "ChevronLeft": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>", "ChevronRight": "<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>"},num="16",config=["期末复习 · 按题型串讲", "REVIEW", "全课回顾 卷面结构 时间分配 题型地图 起手式 步骤自查 易错闪卡 动手试", "从 15 个主题中任选一个，遮住推导先算一遍，再对照老师的复习课页码核验。"];
 ;(()=>{
 'use strict'
 const [title,topic,navText,intro]=config
@@ -1661,5 +1689,68 @@ activate(Math.max(0,sections.findIndex(s=>s.id===location.hash.slice(1))))
 
 })()
 </script>
-</body>
+<script>
+(()=>{
+const topics=[
+[1,'信号与系统','2、28–32','采样和量化，哪一步改变了幅度的取值？','先画模拟低通 → 采样 → 量化编码 → 数字运算 → D/A → 重建低通。采样只把时间离散化，量化把幅度限制在离散集合中。','对 3.4 V 取样后仍可得到 3.4 V。若以 1 V 为步长取最近电平，量化后为 3 V。','输入端限带防混叠，输出端去频谱镜像。已经叠在一起的频率无法靠重建低通分开。'],
+[2,'序列','3–12','反转再平移，怎样确定第一个非零下标？','先解旧下标的取值范围。若 x 的支撑为 [−1,2]，令 y[n]=x[3−n]，解 −1≤3−n≤2 得 1≤n≤4。','按 n 增大写成 x[2]、x[1]、x[0]、x[−1]。周期题另用 ωN=2πk，取最小正整数 N。','用端点反代。若做 N 点循环反转，下标要模 N，第 0 点保持不动。'],
+[3,'DTFT','13–25','只给有限序列，怎样不展开整个频谱就求三处读数？','在 X(e<sup>jω</sup>)=Σ x[n]e<sup>−jωn</sup> 中代入 0 和 π，权重依次为 1 和 (−1)ⁿ。利用逆变换，任一完整周期上的频谱平均值等于 x[0]。','若 x[−1]=2、x[0]=3、x[1]=−1，其余为零，则 X(0)=4，X(π)=−2+3+1=2，频谱平均为 3。','频谱积分要除以 2π 才是平均值。|X|² 的平均对应能量。'],
+[4,'采样与重建','26–32','以 10 kHz 采样，3、7、13 kHz 各落在哪里？','从每个频率减去最接近的采样频率整数倍，折到 [−5,5) kHz。再按 ω=2πf/Fₛ 转为数字角频率。','结果为 3、−3、3 kHz，即 0.6π、−0.6π、0.6π。若三项都是同幅零相位余弦，采样后叠成同频三倍幅度的余弦。','带相位的项要先处理频率反号引起的相位变化，再作相量相加。'],
+[5,'LTI 与卷积','4–5、33–43','怎样给卷积求和写出不会越界的上下限？','写 y[n]=Σ x[k]h[n−k]。分别由两项非零解 k 的范围，再取交集。只有 LTI 系统才可用这个卷积式描述。','若 x 支撑为 0…2，h 支撑为 0…1，求和范围是 max(0,n−1) 至 min(2,n)。取 x=[1,2,3]、h=[1,−1] 得 y=[1,1,1,−3]。','长度应为 4，且输出总和等于两个输入总和之积，这里是 0。'],
+[6,'频率响应','40–43、131–145','看极零图时，在哪里量距离？','在单位圆上放观察点 e<sup>jω</sup>。幅度等于增益模乘各零点距离之积，再除以各极点距离之积。先确认单位圆在 ROC 内。','对 H(z)=1−z⁻¹，零点在 1，极点在 0。直流增益为 0，π 处为 2，幅度为 2|sin(ω/2)|。','对常数序列做一阶差分也得到零。某点幅度为零时，该点的相位无定义。'],
+[7,'DFT 与分辨率','44–53、84–88','固定观测时长，补零后究竟变了什么？','用 L 记实际取用的样本数，N 记 DFT 点数。频点间隔为 Fₛ/N，矩形窗主瓣两侧首零点的间距为 2Fₛ/L。','第 86 页中 Fₛ=20 kHz，64 点网格间隔为 312.5 Hz。若保留 128 个样本，矩形窗中心至首零点为 156.25 Hz。若只截前 64 个样本，该距离也变成 312.5 Hz。','先声明如何处理多出的样本。按模折叠与直接截断的频谱不同，补零只加密取样。'],
+[8,'循环卷积','54–83','为什么分块处理每次只留下 N−M+1 点？','长度 M 的滤波器和 B 点输入块做线性卷积，需 B+M−1 点。用 N 点 DFT，取 B=N−M+1。','N=8、M=3 时每次读入 6 个新样点。重叠相加将相邻输出的 2 点相加，重叠保留在输入端借前 2 点，丢弃每块输出前 2 点。','短序列先做线性卷积，再按下标模 N 把同余项相加，可独立验算循环卷积。'],
+[14,'基 2 FFT','89–96','八点原位 DIT 先写哪一列？','采用教材常用的输入倒序、输出自然序流图。把输入下标按三位二进制反转，得到 0、4、2、6、1、5、3、7。','共 3 级，每级 4 个蝶形。DIT 先乘旋转因子再加减，DIF 先加减再给差支路乘因子。按含平凡因子的口径共 12 次复乘、24 次复加。','用 X[0]=Σx[n] 和 X[4]=Σ(−1)ⁿx[n] 核对。部分频点题要按题定的运算口径比较。'],
+[9,'z 变换','97–116','同一个有理式为什么会有两条逆变换？','X(z)=1/(1−az⁻¹)，a≠0。按 az⁻¹ 展开要求 |z|>|a|，按 z/a 展开要求 |z|<|a|。','外侧对应 aⁿu[n]，内侧对应 −aⁿu[−n−1]。取 a=2，只有内侧包含单位圆。','ROC 不能穿过极点。有限长序列还需单独检查 0 和无穷远。'],
+[10,'逆 z 与稳定','117–130','已知系统稳定，极点在 0.5 和 −2，怎样选方向？','第 128 页两项分别为 1/(1−0.5z⁻¹) 和 1/(1+2z⁻¹)。稳定要求 ROC 含单位圆，所以 0.5<|z|<2。','前项向右展开，后项向左展开。h[n]=0.5ⁿu[n]−(−2)ⁿu[−n−1]。两边尾部都衰减，系统稳定且非因果。','代 n=−1 得 h[−1]=0.5，直接证实非因果。两项的绝对和分别为 2 和 1。'],
+[12,'IIR 设计','146–159','采样率 40 kHz，通、阻带边缘 10、15 kHz，频率比能直接用 1.5 吗？','先写 ωₚ=π/2、ωₛ=3π/4。按课件归一化 Ω=tan(ω/2)，得 Ωₚ=1、Ωₛ=1+√2。','Butterworth 的 3 dB、35 dB 指标给出阶数下界约 4.57，向上取 5。令通带边缘取等，Ωc=(10<sup>0.3</sup>−1)^(−1/10)≈1.000475，再作双线性代换。','把 Ωc 直接取 1，边缘衰减约 3.0103 dB。按严格的 3 dB 上限验算时要保留精度。'],
+[11,'线性相位','139–145、160–163','对称性如何限制直流和 π 两端？','实 FIR 长度 L。对称奇长为 I 型，对称偶长为 II 型，反对称奇长为 III 型，反对称偶长为 IV 型。','把成对样本代入 Σh[n] 和 Σ(−1)ⁿh[n]。I 型两端都没有强制零点，II 型在 π 为零，III 型两端为零，IV 型在 0 为零。','若高通要求 π 处非零，可直接排除 II、III 型。群延迟为 (L−1)/2 个样本，避开频响零点。'],
+[13,'FIR 窗函数','164–176','估出 43 点以后还要检查哪两件事？','第 165 页 ωc=π/2，Hamming 窗半长估计为 20.75，向上取 21，长度 L=43，阶数 42。','令 m=n−21，理想低通系数为 sin(πm/2)/(πm)，m=0 时单列为 1/2。乘以 0.54+0.46cos(πm/21)，0≤n≤42。','先查中心值和对称性。再在整个通带、阻带分别核对最大偏差，长度估算本身不能保证两项都达标。'],
+[15,'框图实现','177–192','怎么把四拍反馈拆成两个二阶节？','设 q=z⁻¹。由差分方程写出分母 1−0.64q⁴=(1−0.8q²)(1+0.8q²)，分子 2−3q+2q²−3q³=(2−3q)(1+q²)。','将 (1+q²)/(1−0.8q²) 和 (2−3q)/(1+0.8q²) 级联。两条内部反馈增益分别为 +0.8、−0.8。','输入单位冲激，零状态前五拍为 2、−3、2、−3、1.28。精确算术等价的结构在有限字长下可能有不同误差。']
+]
+const nav=document.querySelector('#rv-nav'),body=document.querySelector('#rv-body'),cover=document.querySelector('#rv-cover')
+const byPage=topics.slice()
+let pos=0,closed=false
+function show(i){
+ pos=(i+topics.length)%topics.length
+ Array.from(nav.children).forEach((b,j)=>{
+ b.setAttribute('aria-pressed',j===pos)
+ const card=body.children[j]
+ card.hidden=j!==pos
+ card.querySelector('.rv-text').hidden=closed
+ card.querySelector('p').hidden=closed
+ card.querySelector('button').hidden=!closed
+ })
+ document.querySelector('#rv-n').textContent=(pos+1)+' / '+topics.length
+}
+topics.forEach(([n,label,p,title,a,b,c],j)=>{
+ const id=String(n).padStart(2,'0'),button=document.createElement('button')
+ button.innerHTML='<small>'+id+'</small>'+label
+ button.onclick=()=>show(j)
+ nav.append(button)
+ const card=document.createElement('article')
+ card.className='rv-card'
+ card.innerHTML='<header>第 '+id+' 课　/　完整版第 '+p+' 页</header><h3>'+title+'</h3><div class="rv-text"><div><b>第一步</b>'+a+'</div><div><b>代入复算</b>'+b+'</div></div><p>验算　'+c+'</p><button>展开本题推导</button>'
+ card.querySelector('button').onclick=e=>{e.target.hidden=true;card.querySelector('.rv-text').hidden=false;card.querySelector('p').hidden=false}
+ body.append(card)
+})
+cover.onclick=()=>{closed=!closed;cover.setAttribute('aria-pressed',closed);cover.textContent=closed?'显示推导':'遮住推导';show(pos)}
+document.querySelector('#rv-next').onclick=()=>show(pos+1)
+document.querySelector('#rv-back').onclick=()=>show(pos-1)
+function order(regular){
+ const current=topics[pos]
+ const els=new Map(topics.map((item,i)=>[item,[nav.children[i],body.children[i]]]))
+ topics.splice(0,topics.length,...byPage)
+ if(regular)topics.sort((a,b)=>a[0]-b[0])
+ topics.forEach(t=>{const [b,c]=els.get(t);nav.append(b);body.append(c);b.onclick=()=>show(topics.indexOf(t))})
+ document.querySelector('#rv-regular').setAttribute('aria-pressed',regular)
+ document.querySelector('#rv-slides').setAttribute('aria-pressed',!regular)
+ show(topics.indexOf(current))
+}
+document.querySelector('#rv-regular').onclick=()=>order(true)
+document.querySelector('#rv-slides').onclick=()=>order(false)
+order(true)
+})()
+
+</script></body>
 </html>
