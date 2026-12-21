@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交互实验室</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0f19;--paper:#111a29;--raised:#192438;--edge:#263349;--fine:#1e2c40;--text:#eff4ff;--soft:#b3c1d8;--mute:#92a4be;--a:#58dfd0;--b:#ab98ff;--warm:#ffc16a;--ink:#08201e;--shine:#122b35;--tone:#20233d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-light]{color-scheme:light;--bg:#f2f5fa;--paper:#fff;--raised:#edf2f8;--edge:#d6dfea;--fine:#e8edf5;--text:#15233a;--soft:#40556e;--mute:#5c7089;--a:#007c78;--b:#6853c0;--warm:#b35600;--ink:#fff;--shine:#e4f7f5;--tone:#efecfd}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--raised);border:1px solid transparent;border-radius:9px;padding:7px 13px;white-space:nowrap;font-size:14px;font-weight:500;transition:background .16s,color .16s}
+button:hover,select:hover{background:var(--edge)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+button[disabled]{opacity:.4;cursor:default}button.primary,button.picked{background:var(--a);color:var(--ink);font-weight:650}
+button.primary:hover{filter:brightness(1.09)}.icon{width:35px;height:35px;padding:0}.ico{width:17px;height:17px;flex:none}
+.mono,output,.math{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}.row,.split,.brand,.head,.legend,.tabs,.transport,.summary,.signal{display:flex;align-items:center;gap:10px}
+.split,.head{justify-content:space-between}.wrap{flex-wrap:wrap}
+.shell{width:min(1240px,94%);margin:auto}
+header{border-bottom:1px solid var(--edge);background:var(--paper)}header .shell{height:64px}
+.mark{height:34px;width:34px;display:grid;place-items:center;background:var(--a);color:var(--ink);border-radius:10px}.mark svg{width:24px;height:24px;stroke-width:2.1}
+.brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+.crumb{padding-left:18px;margin-left:8px;border-left:1px solid var(--edge);color:var(--mute);font-size:14px;font-weight:400}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:25px 0 22px}
+.eyebrow{display:flex;gap:10px;align-items:center;color:var(--a);font:600 12px var(--mono);letter-spacing:.14em;margin-bottom:6px}
+.eyebrow:before{content:"";width:22px;height:2px;background:currentColor}
+h1{font-size:clamp(24px,2.45vw,33px);font-weight:690;letter-spacing:.035em;line-height:1.4}h1 span{font:500 .8em var(--mono);letter-spacing:.035em;color:var(--mute);margin-left:10px}
+.tabs{padding:4px;border-radius:13px;background:var(--paper);border:1px solid var(--edge);gap:3px}
+.tabs button{padding:9px 17px;color:var(--soft);background:none}.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed=true]{background:var(--shine);color:var(--a)}.tabs .mono{font-size:12px}
+.box{background:var(--paper);border:1px solid var(--edge);border-radius:18px;min-width:0}
+.panel{padding:18px 22px;min-width:0}.head{gap:6px;flex-wrap:wrap}.head h2,h2{display:flex;gap:9px;align-items:center;font-weight:610;font-size:17px}
+h2 .ico{color:var(--a);width:20px;height:20px}.purple .ico{color:var(--b)}
+.head .mono{font-size:13px;color:var(--mute)}.legend{gap:14px;color:var(--soft);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}.key{display:inline-block;width:14px;height:2px;background:var(--c);border-radius:3px}
+.dot{display:inline-block;background:var(--c);height:7px;width:7px;border-radius:50%}
+.a{--c:var(--a)}.b{--c:var(--b)}.w{--c:var(--warm)}.dim{--c:var(--mute)}
+.tag{font:500 13px var(--mono);color:var(--a);background:var(--shine);padding:4px 9px;border-radius:6px}
+canvas{width:100%;display:block;height:100%}.plot{height:clamp(150px,18.5vh,199px);margin-top:8px;position:relative}
+input[type=range]{margin:0;cursor:pointer;display:block;min-width:0;width:100%;height:22px;appearance:none;background:transparent;--c:var(--a);--pc:50%}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--c) var(--pc),var(--edge) var(--pc));height:4px;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--c);margin-top:-4.5px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 12%,transparent)}
+input[type=range]::-moz-range-track{background:var(--edge);height:4px}input[type=range]::-moz-range-progress{background:var(--c);height:4px}input[type=range]::-moz-range-thumb{background:var(--c);border:none}
+.guide{margin:18px 0 28px;display:flex;align-items:flex-start;gap:10px;color:var(--soft);font-size:14px}.guide svg{margin-top:3px;color:var(--warm)}
+.guide b{color:var(--text);font-weight:600}footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:14px 0 20px;font-size:12px;color:var(--mute)}
+[hidden]{display:none!important}
+.stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:16px;align-items:start}
+.graphs .panel+.panel{border-top:1px solid var(--edge)}
+.plot{height:clamp(190px,22vw,268px)}
+.graphs .panel:only-child .plot{height:clamp(280px,39vw,470px)}
+.side,.fields{display:grid;gap:20px}
+.fields label{display:block;min-width:0}
+.fields .split{font-size:14px;color:var(--soft);margin-bottom:6px;flex-wrap:wrap}
+output{color:var(--a)}
+#stats{border-top:1px solid var(--edge);padding-top:13px}
+#stats .split{gap:10px;flex-wrap:wrap;padding:6px 0;color:var(--soft);font-size:14px}
+#stats output{font-size:17px;text-align:right;color:var(--text);overflow-wrap:anywhere}
+#choices,.tabs{flex-wrap:wrap}.tabs:empty,#choices:empty,.fields:empty{display:none}
+#choices button[aria-pressed=true]{background:var(--shine);color:var(--a)}
+#choices button{padding:7px 11px}
+.legend{gap:10px}.key.dash{background:none;border-top:2px dashed var(--c)}
+.title{align-items:center}.title h1{overflow-wrap:anywhere}
+footer{display:block;overflow-wrap:anywhere}
+@media(max-width:920px){.stage{grid-template-columns:1fr}.panel{padding:16px}.plot{height:210px}.title{padding:18px 0}.tabs button{padding:7px 10px}.fields{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}.side{gap:14px}.crumb{display:none}}
+@media(max-width:520px){.brand{font-size:15px}.panel{padding:13px}.mark{width:29px;height:29px}header .shell{height:55px}.head{gap:10px}.plot{height:187px}.legend{font-size:12px}.tabs button{font-size:13px}.stage{gap:12px}.guide{margin:14px 0}.ico{width:16px;height:16px}.row{gap:6px}header button{padding:6px 9px}}
+@media(pointer:coarse){input[type=range]{height:36px}button,.icon{min-height:42px;min-width:42px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+.how summary{font-size:13px;cursor:pointer;color:var(--a);margin-top:5px}.how p{border-left:2px solid var(--edge);padding-left:10px;margin-top:5px}.intro,.unit p,.learn,.start p,.tail{color:var(--soft);line-height:1.8}
+.intro{font-size:14px}.start{margin:20px 0 26px;padding:15px 20px;background:var(--shine);border-left:3px solid var(--a);border-radius:0 12px 12px 0}.start strong,.jump,.chapter>summary .mono{color:var(--a)}
+.chapter{background:var(--paper);border:1px solid var(--edge);border-radius:14px;margin-top:10px;overflow:hidden}
+.chapter>summary{display:flex;cursor:pointer;gap:20px;align-items:center;padding:15px 22px;font-size:17px}
+.chapter>summary:after{content:'＋';color:var(--soft)}.chapter[open]>summary:after{content:'−'}
+.chapter[open]>summary{background:var(--raised)}
+.chapter>summary small{margin-left:auto}.chapter small{color:var(--mute);font-size:13px;display:block}
+.chapter>summary:hover{color:var(--a)}.learn{padding:14px 22px;color:var(--soft)}
+article{display:grid;grid-template-columns:30% 1fr;gap:20px;border-top:1px solid var(--edge);padding:18px 22px}
+.where h3{font-size:16px;margin-bottom:4px}.unit{display:flex;gap:12px}.unit+.unit{margin-top:13px}
+.unit p,.learn,.tail{font-size:14px}.unit em{font:600 13px var(--mono);color:var(--b);padding:4px 7px;background:var(--tone);border-radius:6px;align-self:start}
+.tail{margin:16px 0 28px}.jump{font-size:13px;margin-top:12px}.title{padding-bottom:14px}
+#lab{border-top:1px solid var(--edge);padding:26px 0 16px;scroll-margin-top:12px}
+#lab h2{font-size:22px}#home{margin:0 0 24px}.tabs{margin-bottom:16px;width:fit-content}
+@media(max-width:700px){article{grid-template-columns:1fr;gap:12px;padding:15px}.chapter>summary{font-size:15px;gap:10px;padding:14px}.chapter>summary small{font-size:11px}.learn{padding:12px 15px}.start{font-size:14px}}
+@media print{header,.tabs,button,#lab,.stage,.guide,footer{display:none!important}body{background:white}.chapter{break-inside:auto}article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="shell split">
+<div class="brand"><div class="mark"><i data-i="AudioLines"></i></div><span id="brand">交互实验室</span><span class="crumb" id="course" hidden></span></div>
+<div class="row"><button id="reset"><i data-i="RotateCcw"></i>重置</button><button class="icon" id="theme" aria-label="切换深浅色"><i data-i="Sun"></i></button></div>
+</div></header>
+<main class="shell">
+<div class="title"><div><div class="eyebrow" id="topic"></div><h1 id="title"></h1></div><button id="go">跳到互动图 ↓</button></div><div class="intro"><p>按本学期授课计划安排顺序，页码对应 msy电磁场B 中的 2223-1 版课件。每次课拆成两个自学单元，A、B 是建议学习顺序。</p><p>保留辐射、平面波传播及界面问题。传输线、电报方程、阻抗匹配和圆图不在本大纲内。</p></div><section class="start"><strong>从这里开始</strong><p>先看绪论第 12–14 页，再看第 1 章第 5–10 页。打开第 1 次课的「电流与磁场」，按一次「反向」。画出电流改变前后的磁场箭头，再想想导线旁的指南针为什么会偏转。</p></section><div class="head"><h2>学习路线</h2><button id="all">展开全部课次</button></div><div id="route"><details class="chapter" open><summary><span class="mono">01–02</span><b>矢量与场</b><small>第 1–2 次课</small></summary><p class="learn">从导线旁的磁针和点电荷周围的箭头开始。先读懂大小和方向，再看场在小面上的法向分量如何贡献通量、沿闭合曲线的切向分量如何贡献环量。</p><article><div class="where"><h3>01　从现象到矢量</h3><small>绪论 3–4、6–20 页 · 第 1 章 5–26 页</small><button class="jump" data-act="2">看图 · 电流与磁场 ↘</button></div><div><div class="unit"><em>A</em><div><b>绪论·导线旁的指南针</b><p>画出通电前后磁针的指向，说明电流与磁场的联系。</p><details class="how"><summary>怎么学</summary><p>对照直导线通电、断电和电流反向的示意图，区分静电场、恒定场与时变场。</p></details></div></div><div class="unit"><em>B</em><div><b>矢量的分解与乘积</b><p>把矢量分解为直角坐标分量，计算点积并判定叉积方向。</p><details class="how"><summary>怎么学</summary><p>从磁针方向画出单位矢量，用投影解释点积，用右手定则确定叉积方向，再辨认柱面与球面的法向。</p></details></div></div></div></article><article><div class="where"><h3>02　怎样描述场的变化</h3><small>第 1 章 27–54 页</small><button class="jump" data-act="0">看图 · 电场与通量 ↘</button></div><div><div class="unit"><em>A</em><div><b>梯度、散度与旋度</b><p>从等值线和箭头图判断梯度方向、散度符号与旋度方向。</p><details class="how"><summary>怎么学</summary><p>从等高线的疏密补偏导数，再用小盒的净流出和小回路的环量解释散度与旋度，写出直角坐标表达式。</p></details></div></div><div class="unit"><em>B</em><div><b>矢量恒等式与积分定理</b><p>用恒等式化简场的导数，并选择定理改写通量或环量。</p><details class="how"><summary>怎么学</summary><p>把小盒与小回路拼接，解释内部贡献如何抵消，补面、线、体积分的含义，再核对梯度的旋度和旋度的散度。</p></details></div></div></div></article></details><details class="chapter" ><summary><span class="mono">03–04</span><b>场的基本定律</b><small>第 3–4 次课</small></summary><p class="learn">把每条方程和一幅图配对。闭合面用来看通量，闭合回路用来看环量。把图缩到界面附近，就能推出边界条件。</p><article><div class="where"><h3>03　场源、媒质与基本定律</h3><small>第 2 章 5–47 页</small><button class="jump" data-act="0">看图 · 电场与通量 ↘</button></div><div><div class="unit"><em>A</em><div><b>电荷、电流与场量</b><p>从源分布图选取电荷或电流密度，分辨电场量与磁场量。</p><details class="how"><summary>怎么学</summary><p>画出线、面、体电荷和穿过截面的电流，用单位辨认各密度，并在简单媒质中配对 E 与 D、B 与 H。</p></details></div></div><div class="unit"><em>B</em><div><b>电磁场基本定律与电荷守恒</b><p>由对称性选取高斯面或安培回路，并列出电荷守恒式。</p><details class="how"><summary>怎么学</summary><p>对照球面和环形路径上的场方向，分别写出电通量与磁场环量关系，再用封闭面上流出的电流核对内部电荷变化。</p></details></div></div></div></article><article><div class="where"><h3>04　麦克斯韦方程与界面</h3><small>第 2 章 48–80 页</small><button class="jump" data-act="0">看图 · 电场与通量 ↘</button></div><div><div class="unit"><em>A</em><div><b>麦克斯韦方程组</b><p>用充电电容器解释位移电流，写出方程组的积分与微分形式。</p><details class="how"><summary>怎么学</summary><p>画出同一回路张成的不同曲面，比较穿过导线和极板间隙的电流，再由电磁感应与积分定理补全方程组。</p></details></div></div><div class="unit"><em>B</em><div><b>时变场的边界条件</b><p>画出跨界小柱与小回路，推导法向、切向分量的跃变关系。</p><details class="how"><summary>怎么学</summary><p>先约定法向和绕行方向，再令小柱高度与小回路短边趋于零，分别标出自由面电荷和面电流的贡献。</p></details></div></div></div></article></details><details class="chapter" ><summary><span class="mono">05–07</span><b>静电场</b><small>第 5–7 次课</small></summary><p class="learn">先写求解区域、电位方程和边界条件。只剩一个空间变量时尝试直接积分，矩形区域考虑分离变量，接地平面附近的点电荷考虑镜像。</p><article><div class="where"><h3>05　静电场与电位方程</h3><small>第 3 章 5–61 页</small></div><div><div class="unit"><em>A</em><div><b>静电场的电位方程与边界</b><p>从静电场方程导出泊松方程，写出导体与介质界面条件。</p><details class="how"><summary>怎么学</summary><p>先画场线与等位面，沿路径累加电位降，再用负梯度表示电场，区分均匀介质中有源区与无源区的方程。</p></details></div></div><div class="unit"><em>B</em><div><b>静电边值问题与直接积分法</b><p>辨认边值类型，直接积分求平板间电位并计算电容与储能。</p><details class="how"><summary>怎么学</summary><p>在极板图上标出已知电位或法向导数，说明唯一性及参考电位的作用，再由一维方程积分求解，核对场能与电容储能。</p></details></div></div></div></article><article><div class="where"><h3>06　分离变量法</h3><small>第 3 章 62–99 页</small></div><div><div class="unit"><em>A</em><div><b>分离变量法的方程与边界</b><p>把矩形域的拉普拉斯方程分解为常微分方程，选出允许的解。</p><details class="how"><summary>怎么学</summary><p>在矩形边框上标出零电位边，代入乘积形式，补常微分方程的正弦解与指数解，再按齐次边界筛选。</p></details></div></div><div class="unit"><em>B</em><div><b>边界电位的级数展开</b><p>用正弦函数的正交性求展开系数，并代回矩形边界检验。</p><details class="how"><summary>怎么学</summary><p>从边界曲线与正弦波的叠加图补傅里叶级数，乘以对应正弦函数后积分取出系数，再核对其余边界。</p></details></div></div></div></article><article><div class="where"><h3>07　镜像法</h3><small>第 3 章 100–124 页</small><button class="jump" data-act="1">看图 · 镜像法 ↘</button></div><div><div class="unit"><em>A</em><div><b>接地导体平面的镜像法</b><p>作出点电荷的平面镜像，验证导体等位并求电荷所受力。</p><details class="how"><summary>怎么学</summary><p>标出求解区域和对称点，利用界面上等距关系确定像电荷，再用唯一性说明等效范围。</p></details></div></div><div class="unit"><em>B</em><div><b>接地导体球的镜像法</b><p>由球面等位条件确定像电荷的位置与大小，检验球面电位。</p><details class="how"><summary>怎么学</summary><p>画出源点、球心、像点和球面观察点，借助相似三角形找出距离比，再检验近点与远点的电位。</p></details></div></div></div></article></details><details class="chapter" ><summary><span class="mono">08–10</span><b>恒定场</b><small>第 8–10 次课</small></summary><p class="learn">把电位差、电流、磁通依次连起来。比较静电场中的电容与恒定电流场中的电导，再研究电流周围的磁场。</p><article><div class="where"><h3>08　恒定电流场</h3><small>第 4 章 5–21 页</small></div><div><div class="unit"><em>A</em><div><b>恒定电场与电流连续性</b><p>由稳恒电流写出电位方程，判断介质交界处电流线的偏折。</p><details class="how"><summary>怎么学</summary><p>画出穿过界面的电流管，结合电流连续性与欧姆定律，比较法向电流密度和切向电场强度。</p></details></div></div><div class="unit"><em>B</em><div><b>静电比拟法与漏电计算</b><p>说明静电比拟成立的条件，由电容求漏电电阻和损耗功率。</p><details class="how"><summary>怎么学</summary><p>并排画出相同电极结构中的电通量线和电流线，对照均匀媒质下的电位方程及边界，再由电压求损耗。</p></details></div></div></div></article><article><div class="where"><h3>09　磁位与电感</h3><small>第 4 章 22–61 页</small><button class="jump" data-act="2">看图 · 电流与磁场 ↘</button></div><div><div class="unit"><em>A</em><div><b>恒定磁场与磁位</b><p>写出恒定磁场的方程和边界条件，判别矢量磁位与标量磁位的适用域。</p><details class="how"><summary>怎么学</summary><p>画出载流导线周围的磁场线和跨界回路，从磁感应强度无散度引入矢量磁位，再讨论无自由电流的单连通域。</p></details></div></div><div class="unit"><em>B</em><div><b>磁场能量与电感</b><p>由线圈磁场计算储能，用磁链与能量两种方法核对自感。</p><details class="how"><summary>怎么学</summary><p>画出长螺线管内部的近似均匀磁场，累加线性媒质中的磁场能量密度，再由磁链与电流的关系复核。</p></details></div></div></div></article><article><div class="where"><h3>10　静态场习题课</h3><small>第 1–4 章末思考题</small><button class="jump" data-act="2">看图 · 电流与磁场 ↘</button></div><div><div class="unit"><em>A</em><div><b>习题课·静电解法选择</b><p>根据对称性与边界选择直接积分、分离变量或镜像法并验解。</p><details class="how"><summary>怎么学</summary><p>在纸上先标求解域和已知边界，再说明选法依据，列出关键方程并代回边界检查。</p></details></div></div><div class="unit"><em>B</em><div><b>习题课·恒定场与能量</b><p>从场图计算漏电损耗或磁场储能，用单位和极限检验结果。</p><details class="how"><summary>怎么学</summary><p>在纸上区分电流线和磁感应线，圈出积分区域，复算功率与储能，再检查电导率或电流趋零的情形。</p></details></div></div></div></article></details><details class="chapter" ><summary><span class="mono">11–12</span><b>时谐场与辐射</b><small>第 11–12 次课</small></summary><p class="learn">复习复数的模、相角与共轭。把随时间振荡的场写成复振幅，用坡印廷矢量判断能量向哪里流。</p><article><div class="where"><h3>11　时谐场与能流</h3><small>第 5 章 5–65 页</small></div><div><div class="unit"><em>A</em><div><b>时谐场与时变位函数</b><p>将正弦场写成相量，用矢量磁位与标量电位表示时变场。</p><details class="how"><summary>怎么学</summary><p>从旋转矢量的投影补复数和欧拉公式，约定时间因子，写出时谐场方程，再说明规范条件如何简化位函数方程。</p></details></div></div><div class="unit"><em>B</em><div><b>坡印廷定理与能流</b><p>由电磁场相量求平均能流密度，判断给定曲面上的功率流向。</p><details class="how"><summary>怎么学</summary><p>在闭合面上标出能量流向，按坡印廷定理核对储能变化与损耗，再用峰值相量计算平均功率。</p></details></div></div></div></article><article><div class="where"><h3>12　辐射与对称天线</h3><small>第 5 章 66–92 页</small><button class="jump" data-act="3">看图 · 天线辐射 ↘</button></div><div><div class="unit"><em>A</em><div><b>电基本振子与磁基本振子</b><p>画出基本振子的远区场方向，指出辐射最强和为零的方向。</p><details class="how"><summary>怎么学</summary><p>先画电流元与小电流环的轴线和观察方向，对照远区电场与磁场的取向，用能流方向核对辐射图。</p></details></div></div><div class="unit"><em>B</em><div><b>对称天线的辐射方向图</b><p>由半波对称天线的电流分布说明远场叠加，画出方向图。</p><details class="how"><summary>怎么学</summary><p>沿天线画出电流振幅分布，把各段视作电流元，比较轴向和侧向观察时的相位与场强。</p></details></div></div></div></article></details><details class="chapter" ><summary><span class="mono">13–16</span><b>平面波与复习</b><small>第 13–16 次课</small></summary><p class="learn">先画电场、磁场与传播方向，再看场的端点轨迹。遇到界面时分清入射、反射和透射三列波，最后检查功率守恒。</p><article><div class="where"><h3>13　理想介质中的平面波</h3><small>第 6 章 5–41 页</small><button class="jump" data-act="4">看图 · 平面波极化 ↘</button></div><div><div class="unit"><em>A</em><div><b>理想介质中的均匀平面波</b><p>从相位判断传播方向，求波长并由电场写出磁场。</p><details class="how"><summary>怎么学</summary><p>从天线远处的一小片波面引入平面波，画等相位面，用时谐场方程推出电场、磁场与传播方向的关系。</p></details></div></div><div class="unit"><em>B</em><div><b>平面波的极化</b><p>跟踪固定点的电场端点，区分线、圆、椭圆极化并判断旋向。</p><details class="how"><summary>怎么学</summary><p>在垂直传播方向的平面内画正交电场分量，按时间顺序合成端点轨迹，注明观察方向后再判断旋向。</p></details></div></div></div></article><article><div class="where"><h3>14　导电媒质与趋肤效应</h3><small>第 6 章 42–60 页</small></div><div><div class="unit"><em>A</em><div><b>导电媒质中的衰减与相移</b><p>从波的表达式读出衰减常数和相位常数，计算场幅与相移。</p><details class="how"><summary>怎么学</summary><p>先画振荡曲线和指数包络，分别标出幅度变化与等相位面间距，再比较导电媒质与理想介质中的能流。</p></details></div></div><div class="unit"><em>B</em><div><b>弱导电媒质与趋肤深度</b><p>比较传导电流与位移电流，选择近似并计算良导体的趋肤深度。</p><details class="how"><summary>怎么学</summary><p>从场幅随深度变化的曲线标出衰减到初值 1/e 的位置，再比较频率与电导率改变时的穿透深度。</p></details></div></div></div></article><article><div class="where"><h3>15　入射、反射与折射</h3><small>第 6 章 61–101 页</small></div><div><div class="unit"><em>A</em><div><b>平面波的垂直入射</b><p>按界面条件计算反射与透射电场，用无损界面的功率守恒验算。</p><details class="how"><summary>怎么学</summary><p>在界面两侧画入射、反射与透射波的场方向，列切向分量方程，再用理想导体极限检查总电场。</p></details></div></div><div class="unit"><em>B</em><div><b>斜入射时的反射与折射</b><p>画出入射面，由界面相位关系求反射角和折射角，判断全反射。</p><details class="how"><summary>怎么学</summary><p>标出界面法线与波矢，比较沿界面的相位变化，再区分电场垂直、平行于入射面的情形。</p></details></div></div></div></article><article><div class="where"><h3>16　综合复习</h3><small>第 1–6 章末思考题及往届卷</small><button class="jump" data-act="4">看图 · 平面波极化 ↘</button></div><div><div class="unit"><em>A</em><div><b>复习·场源、边界与求解</b><p>由场源与边界选方程和解法，画场图并检验电位或能量结果。</p><details class="how"><summary>怎么学</summary><p>在纸上从麦克斯韦方程组写出静态形式，结合往届画图与问答题，逐项核对边界、单位和极限。</p></details></div></div><div class="unit"><em>B</em><div><b>复习·辐射、传播与界面</b><p>由时谐场求能流，辨认辐射方向和极化，验算反射与折射结果。</p><details class="how"><summary>怎么学</summary><p>在纸上由瞬时场写相量，分别画天线方向图和波的界面图，结合往届计算题复核功率方向与边界条件。</p></details></div></div></div></article></details></div><p class="tail">第 1 章 55–56 页作坐标系速查。第 3 章 125–132 页的数值解法和第 5 章 93–98 页的天线阵作选读。第 10、16 次课的练习安排为自学建议。2025 春材料仅供练习，本学期考核范围与分值待通知。</p><div id="lab"><h2>五个场与波的实验</h2></div><nav class="tabs" aria-label="切换实验"></nav>
+<section class="stage">
+<div id="charts" class="box graphs"></div>
+<div class="side box panel">
+<h2><i data-i="Orbit"></i>实验参数</h2>
+<div id="fields" class="fields"></div>
+<div class="row wrap" id="choices"></div>
+<div id="stats" aria-live="polite"></div>
+</div>
+</section>
+<div class="guide"><i data-i="Lightbulb"></i><p id="guide"></p></div>
+<button id="home">↑ 返回学习路线</button><footer id="source"></footer>
+</main>
+<script>
+
+/*
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const icons={"AudioLines":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>","RotateCcw":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>","Sun":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>","Moon":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>","Activity":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>","ChartNoAxesColumn":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 21v-6\"/><path d=\"M12 21V3\"/><path d=\"M19 21V9\"/></svg>","Orbit":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>","ChevronLeft":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>","ChevronRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>","Play":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/></svg>","Pause":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></svg>","Lightbulb":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>","Grid2x2":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>","MoveUpRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 5H19V11\"/><path d=\"M19 5L5 19\"/></svg>","StepBack":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z\"/><path d=\"M21 20V4\"/></svg>","StepForward":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"/><path d=\"M3 4v16\"/></svg>","ChartSpline":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/></svg>"};
+'use strict'
+const $=id=>document.getElementById(id),T=2*Math.PI,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),round=(x,d=1)=>String(Number(x.toFixed(d))),abs=z=>Math.hypot(...z)
+const icon=name=>icons[name],setBtn=(el,name,txt)=>el.innerHTML=icon(name)+txt
+document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
+let C={},mobile=false
+function colors(){let s=getComputedStyle(document.documentElement);for(let key of ['paper','edge','fine','text','soft','mute','a','b','warm','shine','raised'])C[key]=s.getPropertyValue('--'+key).trim();mobile=innerWidth<=500}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(3,devicePixelRatio||1)
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const g=el.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round'
+ function path(p,c,l=1,alpha=1,dash=[]){
+  if(!p.length)return
+  g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))
+  g.strokeStyle=c;g.lineWidth=l;g.globalAlpha=alpha;g.setLineDash(dash);g.stroke();g.globalAlpha=1;g.setLineDash([])
+ }
+ function line(x,y,u,v,...rest){path([[x,y],[u,v]],...rest)}
+ function dot(x,y,r,c,alpha=1,inner=0){g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=c;g.globalAlpha=alpha;g.fill();g.globalAlpha=1;if(inner)dot(x,y,inner,C.paper)}
+ function text(t,x,y,c=C.mute,align='center',size=12){g.font=size+'px "Liberation Mono", Consolas, monospace';g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y)}
+ function fill(p,base,c,opacity=.25){let gradient=g.createLinearGradient(0,0,0,base);gradient.addColorStop(0,c);gradient.addColorStop(1,c+'04');g.fillStyle=gradient;g.globalAlpha=opacity;g.beginPath();g.moveTo(p[0][0],base);for(let [x,y] of p)g.lineTo(x,y);g.lineTo(p.at(-1)[0],base);g.closePath();g.fill();g.globalAlpha=1}
+ function arrow(x,y,u,v,c,width=2){
+  if(Math.hypot(v-y,u-x)<1)return
+  let th=Math.atan2(v-y,u-x),l=Math.min(9,Math.hypot(v-y,u-x)*.5)
+  line(x,y,u-Math.cos(th)*l*.5,v-Math.sin(th)*l*.5,c,width)
+  g.beginPath();g.moveTo(u,v);for(let a of [th+.43,th-.43])g.lineTo(u-l*Math.cos(a),v-l*Math.sin(a));g.fillStyle=c;g.closePath();g.fill()
+ }
+ return {g,w,h,line,dot,text,path,fill,arrow}
+}
+function axes(d,x0,x1,y0,y1,xt,yt,unit,top=13){
+ let {w,h,text,line}=d,l=Math.max(36,...yt.map(y=>String(y).length*7+12)),r=w-14,b=h-27
+ let X=x=>l+(r-l)*(x-x0)/(x1-x0),Y=y=>b-(b-top)*(y-y0)/(y1-y0)
+ for(let y of yt){line(l,Y(y),r,Y(y),y===0?C.mute:C.edge,1,y===0?.65:.8);text(y,l-8,Y(y),C.mute,'right',11.5)}
+ let last=-Infinity; for(let x of xt){if(X(x)-last<42||r-X(x)<String(unit).length*8+22)continue;last=X(x);line(X(x),top,X(x),b,C.edge,.8,.9);text(x,X(x),b+16,C.mute,x===x1?'right':'center',11.5)}
+ text(unit,r,b+16,C.mute,'right',12)
+ return {X,Y,l,r,b,top}
+}
+function slider(el){el.style.setProperty('--pc',100*(+el.value-el.min)/(el.max-el.min)+'%')}
+
+const tau=Math.PI*2
+function frame(d){
+ const x=d.w/2,y=d.h/2,r=Math.min(x-25,y-24)
+ return {x,y,r}
+}
+const ring=(d,x,y,r,c,dash=[])=>d.path(seq(181,i=>[x+r*Math.cos(i*tau/180),y+r*Math.sin(i*tau/180)]),c,1.6,1,dash)
+const lesson={
+ title:'电磁场理论 B',course:'南京邮电大学　B0204023S',topic:'2026 — 2027　/　第一学期',
+ source:'授课安排取自 msy电磁场B 的 2627-1 授课计划。页码按各章 PDF 从 1 起算。互动图均为自选演示，参数仅用于理解物理关系。',
+ scenes:[{
+ name:'电场与通量',controls:[['r','球面半径 r',1,3,.1,1,' m'],['q','球心电荷 q',-2,2,.5,1,' nC']],
+ presets:[['半径翻倍',{r:2,q:1}],['负电荷',{q:-1}],['无电荷',{q:0}]],
+ compute({r,q}){let E=8.988*q/r**2
+ return {r,q,E,metrics:[['球面场强 |E|',round(Math.abs(E),3)+' V/m'],['球面积 4πr²',round(4*Math.PI*r*r,2)+' m²'],['电通量 ∮ D·dS',q+' nC']],
+ guide:q===0?'本例仅有一个点电荷。把它移去后，整个空间的电场都为零。':'真空点电荷的场强与距离平方成反比。固定电荷，把半径从 1 m 改为 2 m，场强变为四分之一，面积变为四倍。两者抵消，电通量仍等于包围的电荷。'+(q<0?'箭头向内，通量为负。':'箭头向外，通量为正。')}},
+ plots:[{title:'球面变大，通量会变吗？',legend:[['电场方向','a'],['球面截线','b','key dash'],['点电荷','w','dot']],draw(d,{r,q,E}){
+ const {x,y,r:R}=frame(d),u=R/3.5
+ for(let j=1;j<=3;j++){ring(d,x,y,j*u,C.edge);d.text(j+' m',x+j*u,y+1,C.soft)}
+ ring(d,x,y,r*u,C.b,[5,4])
+ if(q)for(let i=0;i<16;i++){
+ const t=(i+.5)*tau/16,a=Math.cos(t),b=Math.sin(t)
+ d.line(x+a*14,y+b*14,x+a*R,y+b*R,C.a,1,.34)
+ const v=r*u,w=v+Math.sign(q)*Math.min(u*.76,8+Math.abs(E)*1.9)
+ d.arrow(x+a*v,y+b*v,x+a*w,y+b*w,C.a,2.1)}
+ d.dot(x,y,13,q?C.warm:C.edge);d.text(q>0?'+':q<0?'−':'0',x,y,C.paper,'center',19)
+ return '球半径 '+r+' 米，电通量 '+q+' 纳库仑。箭头仅示方向。'
+ }}]
+},{
+ name:'镜像法',controls:[['h','电荷高度 h',1,3,.1,2,' m'],['s','沿板位置 x',-3,3,.1,1,' m']],
+ presets:[['投影点',{s:0}],['靠近导体',{h:1}],['远离导体',{h:3}]],
+ compute({h,s}){const v=8.988/Math.hypot(h,s)
+ return {h,s,metrics:[['真电荷贡献',round(v,3)+' V'],['镜像电荷贡献','−'+round(v,3)+' V'],['板上总电位', '0 V']],
+ guide:'真空中，+1 nC 点电荷位于无限大接地导体平面上方。移动板上的 P 点，它到两个电荷的距离始终相等，电位恰好相消。镜像电荷只用来计算上半空间的场。'}},
+ plots:[{title:'整块接地板为何都能保持零电位？',legend:[['真电荷','a','dot'],['镜像电荷','b','dot'],['观察点 P','w','dot']],draw(d,{h,s}){
+ const {x,y,r}=frame(d),u=r/3.6,z=h*u,p=x+s*u
+ d.g.fillStyle=C.raised;d.g.fillRect(0,y,d.w,y)
+ d.line(0,y,d.w,y,C.soft,2);d.text('φ = 0',6,y+15,C.soft,'left')
+ d.text('等效区域',6,d.h-14,C.mute,'left')
+ for(let i of [-1,1]){
+ const c=i<0?C.a:C.b,b=y+i*z
+ d.line(x,b,p,y,c,2,1,i<0?[]:[5,5]);d.dot(x,b,11,c);d.text(i<0?'+':'−',x,b,C.paper,'center',18)
+ d.text(i<0?'真电荷':'镜像',x+17,b,c,'left',13)}
+ d.dot(p,y,5,C.warm);d.text('P',p,y-15,C.warm)
+ return '真电荷与镜像到 P 点的距离同为 '+round(Math.hypot(h,s),2)+' 米'
+ }}]
+},
+{
+ name:'电流与磁场',controls:[['i','沿纸面法向的电流 I',-4,4,.5,2,' A'],['r','环路半径 r',1,3,.1,1,' cm']],
+ presets:[['反向',{i:-2}],['半径翻倍',{i:2,r:2}],['断电',{i:0}]],
+ compute({i,r}){return {i,r,metrics:[['磁场强度 |H|',round(Math.abs(i)*100/tau/r,2)+' A/m'],['逆时针环量 ∮ H·dl',i+' A'],['磁场方向',i===0?'无磁场':i>0?'逆时针':'顺时针']],
+ guide:'真空中的无限长直导线垂直纸面，规定向外为正。用右手握住导线，大拇指沿电流方向，四指就是磁场的环绕方向。半径加倍时，场强减半，环量不变。'}},
+ plots:[{title:'电流反向时，磁场怎么变？',legend:[['磁场方向','a'],['选定环路','b','key dash'],['导线','w','dot']],draw(d,{i,r}){
+ const {x,y,r:R}=frame(d),u=R/3.25
+ for(let j of [1,2,3]){
+ ring(d,x,y,j*u,C.edge)
+ if(i)for(let k=0;k<6;k++){
+ let a=k*tau/6,s=Math.sin(a),c=Math.cos(a),l=Math.sign(i)*Math.min(u*.65,10+4*Math.abs(i)/j)
+ d.arrow(x+j*u*c-s*l/2,y+j*u*s+c*l/2,x+j*u*c+s*l/2,y+j*u*s-c*l/2,C.a,2)
+ }}
+ ring(d,x,y,r*u,C.b,[6,5]);ring(d,x,y,12,C.warm)
+ if(i>0)d.dot(x,y,4,C.warm)
+ if(i<0){d.line(x-7,y-7,x+7,y+7,C.warm,2);d.line(x-7,y+7,x+7,y-7,C.warm,2)}
+ d.text(i>0?'电流出纸面':i<0?'电流入纸面':'电流为零',x,d.h-12,C.warm)
+ return '沿逆时针方向的环量是 '+i+' A'
+ }}]
+},
+{
+ name:'天线辐射',controls:[['theta','与振子轴的夹角 θ',0,180,1,60,'°']],
+ presets:[['轴向',{theta:0}],['斜向',{theta:45}],['侧向',{theta:90}]],
+ compute({theta}){let f=Math.sin(theta*tau/360)
+ return {theta,f,metrics:[['相对场幅 |sin θ|',round(f,3)],['相对功率密度 sin² θ',round(f*f*100,2)+'%']],
+ guide:'竖直电基本振子的远区，在相同距离比较不同方向。沿轴线看不到辐射场，垂直于轴线时最强。方向图的半径表示相对场幅，功率密度与场幅的平方成正比。'}},
+ plots:[{title:'哪个方向的辐射最强？',legend:[['远区场幅','a'],['观察方向','w']],draw(d,{theta,f}){
+ const {x,y,r}=frame(d),a=theta*tau/360,X=x+r*Math.sin(a),Y=y-r*Math.cos(a)
+ for(let j=1;j<=4;j++)ring(d,x,y,r*j/4,C.edge)
+ d.line(x,y-r,x,y+r,C.mute,1,1,[3,3]);d.text('0°',x,y-r-10);d.text('180°',x,y+r+12);d.text('90°',x+r+11,y)
+ for(let j of [-1,1])ring(d,x+j*r/2,y,r/2,C.a)
+ d.line(x,y-18,x,y+18,C.b,4);d.line(x,y,X,Y,C.warm,1,.9,[4,4])
+ d.arrow(x,y,x+(X-x)*f,y+(Y-y)*f,C.warm,2);d.dot(x+(X-x)*f,y+(Y-y)*f,5,C.warm)
+ return '夹角 '+theta+' 度，相对功率密度 '+round(f*f*100,2)+'%'
+ }}]
+},
+{
+ name:'平面波极化',controls:[['phase','相位差 δ',-180,180,5,90,'°'],['b','y 分量峰值',0,1,.1,1,' V/m'],['t','时间相位 ωt',0,360,5,45,'°']],
+ presets:[['直线',{phase:0,b:1}],['圆',{phase:90,b:1}],['椭圆',{phase:90,b:.5}],['反转',{phase:-90,b:1}]],
+ compute({phase,b,t}){let mode=b===0||phase%180===0?'线极化':Math.abs(phase)===90&&b===1?'圆极化':'椭圆极化'
+ const pair=a=>[Math.cos(a*tau/360),b*Math.cos((a+phase)*tau/360)]
+ const [ex,ey]=pair(t)
+ return {phase,b,t,mode,pair,ex,ey,metrics:[['Eₓ = cos(ωt)',round(ex,3)+' V/m'],['Eᵧ = b cos(ωt + δ)',round(ey,3)+' V/m'],['极化类型',mode]],
+ guide:'固定空间位置，只拖动时间相位，观察电场箭头的端点。两分量同相时端点走直线，等幅且相差 90° 时走圆。把相位差从 +90° 改为 −90°，再增加时间相位，观察转向。'}},
+ plots:[{title:'电场矢量的端点走出什么形状？',legend:[['一周轨迹','b','key dash'],['已走过','a'],['当前电场','w']],draw(d,{pair,t,ex,ey,mode}){
+ const {x,y,r}=frame(d),pt=a=>{let [u,v]=pair(a);return [x+r*u,y-r*v]}
+ d.line(x-r-10,y,x+r+10,y,C.mute);d.line(x,y-r-10,x,y+r+10,C.mute)
+ d.text('Eₓ',x+r+9,y+15);d.text('Eᵧ',x+16,y-r-5)
+ d.path(seq(361,pt),C.b,2.3,1,[5,4]);d.path(seq(t+1,pt),C.a,2.8)
+ d.arrow(x,y,...pt(t),C.warm,2.5);d.dot(...pt(t),5,C.warm)
+ return mode+'，场分量 '+round(ex,3)+' 和 '+round(ey,3)+' V/m'
+ }}]
+}]}
+
+
+function addNode(parent, tag, cls, label) {
+ const el=document.createElement(tag)
+ if(cls)el.className=cls
+ if(label!=null)el.textContent=label
+ parent.append(el)
+ return el
+}
+const nav=document.querySelector('.tabs')
+let active, parameters, fields
+function paint(){
+ colors()
+ const data=active.compute({...parameters})
+ active.plots.forEach((plot,i)=>{
+  const id='view-'+i
+  const summary=plot.draw(canvas(id),data)
+  $(id).setAttribute('aria-label',summary||plot.title)
+ })
+ $('stats').replaceChildren()
+ for(const [title,value] of data.metrics){
+  const row=addNode($('stats'),'div','split')
+  addNode(row,'span','',title)
+  addNode(row,'output','',value)
+ }
+ $('guide').textContent=data.guide
+}
+function apply(values){
+ for(const [key,entry] of fields){
+  if(key in values)entry.input.value=values[key]
+  parameters[key]=entry.input.valueAsNumber
+  slider(entry.input)
+  entry.output.textContent=parameters[key]+(entry.unit||'')
+ }
+ const presets=active.presets||[]
+ presets.forEach(([,state],i)=>{
+  const match=Object.entries(state).every(([key,v])=>parameters[key]===v)
+  $('choices').children[i].setAttribute('aria-pressed',match)
+ })
+ paint()
+}
+function reset(){apply(Object.fromEntries(active.controls.map(([key,,,,,initial])=>[key,initial])))}
+const saved=new Map()
+function openScene(index){
+ if(active)saved.set(active,{...parameters})
+ active=lesson.scenes[index]
+ parameters={};fields=new Map()
+ Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ for(const id of ['charts','fields','choices'])$(id).replaceChildren()
+ active.plots.forEach(({title,legend=[]},i)=>{
+  const panel=addNode($('charts'),'section','panel')
+  const header=addNode(panel,'div','head')
+  const heading=addNode(header,'h2',i%2?'purple':'')
+  heading.innerHTML=icon(i%2?'ChartSpline':'Activity')
+  heading.append(title)
+  const keys=addNode(header,'div','legend')
+  for(const [name,color,shape='key'] of legend){
+   const item=addNode(keys,'span')
+   addNode(item,'i',shape+' '+color)
+   item.append(name)
+  }
+  const chart=addNode(addNode(panel,'div','plot'),'canvas')
+  chart.id='view-'+i;chart.setAttribute('role','img')
+ })
+ active.controls.forEach(([key,label,min,max,step,initial,unit])=>{
+  const box=addNode($('fields'),'div')
+  const row=addNode(box,'div','split')
+  const input=addNode(box,'input')
+  Object.assign(input,{type:'range',min,max,step,id:'control-'+key})
+  addNode(row,'label','',label).htmlFor=input.id
+  const output=addNode(row,'output')
+  output.setAttribute('for',input.id)
+  fields.set(key,{input,output,unit})
+  input.oninput=()=>apply({})
+ })
+ for(const [name,state] of active.presets||[]){
+  addNode($('choices'),'button','',name).onclick=()=>apply(state)
+ }
+ if(saved.has(active))apply(saved.get(active));else reset()
+}
+document.title=[lesson.title,lesson.course].filter(Boolean).join(' · ')
+$('title').textContent=lesson.title
+{
+ const number=String(lesson.number??'').trim()
+ const context=[lesson.course,number && '第 '+number+' 课'].filter(Boolean).join('　/　')
+ if(context){
+  $('brand').textContent='课程实验室'
+  $('course').textContent=context
+  $('course').hidden=false
+ }
+ $('topic').textContent=[number && 'LAB '+number,lesson.topic].filter(Boolean).join('　/　') || 'INTERACTIVE LAB'
+ $('source').textContent=lesson.source || ''
+ $('source').hidden=!lesson.source
+}
+if(lesson.scenes.length>1)lesson.scenes.forEach(({name},i)=>{
+ addNode(nav,'button','',name).onclick=()=>openScene(i)
+})
+$('theme').onclick=()=>{
+ const light=document.documentElement.toggleAttribute('data-light')
+ $('theme').innerHTML=icon(light?'Moon':'Sun')
+ paint()
+}
+$('reset').onclick=reset
+openScene(0)
+let raf
+window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)})
+
+const sections=[...document.querySelectorAll('.chapter')]
+const allOpen=()=>sections.every(d=>d.open)
+for(const section of sections)section.ontoggle=()=>$('all').textContent=allOpen()?'收起全部课次':'展开全部课次'
+$('all').onclick=()=>{const show=!allOpen();for(const d of sections)d.open=show}
+let back=$('route')
+$('go').onclick=()=>{back=$('route');$('lab').scrollIntoView()}
+for(const b of document.querySelectorAll('.jump'))b.onclick=()=>{back=b.closest('article');openScene(+b.dataset.act);$('lab').scrollIntoView()}
+$('home').onclick=()=>back.scrollIntoView({block:'center'})
+window.onbeforeprint=()=>{for(const d of document.querySelectorAll('details'))d.open=true}
+</script>
+</body>
+</html>

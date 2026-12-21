@@ -1,0 +1,65 @@
+"""生成配套示意图。需要本机 rsvg-convert 及思源黑体。"""
+from pathlib import Path
+import subprocess
+from math import atan2, degrees
+
+ink = '#19354B'
+teal = '#087969'
+blue = '#315DAE'
+red = '#C93D29'
+faint = '#B4C9D1'
+out = Path(__file__).resolve().parents[1] / "pool" / (Path(__file__).stem + ".png")
+parts = []
+add = parts.append
+
+def begin(height):
+    add(f'<svg viewBox="0 0 1000 {height}" xmlns="http://www.w3.org/2000/svg" font-family="Source Han Sans CN, sans-serif" text-anchor="middle">')
+    add('<rect width="100%" height="100%" rx="16" fill="#F5F9FB"/>')
+
+def label(x,y,text,colour=ink,size=26,weight=500):
+    add(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{colour}">{text}</text>')
+
+def line(x,y,u,v,colour=faint,weight=2,dash='none'):
+    add(f'<path d="M{x},{y} L{u},{v}" stroke="{colour}" stroke-width="{weight}" stroke-dasharray="{dash}" fill="none"/>')
+
+def disc(x,y,r,colour,border='none',weight=2):
+    add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{colour}" stroke="{border}" stroke-width="{weight}"/>')
+
+def arrow(x,y,u,v,colour):
+    angle = degrees(atan2(v-y,u-x))
+    length = ((u-x)**2+(v-y)**2)**0.5
+    add(f'<g transform="translate({x},{y}) rotate({angle})" fill="{colour}">')
+    add(f'<path d="M0,-3 H{length-17} V-10 L{length},0 L{length-17},10 V3 H0Z"/></g>')
+
+def save():
+    add('</svg>')
+    out.parent.mkdir(parents=True,exist_ok=True)
+    subprocess.run(['rsvg-convert','--width','1500','-o',str(out)],input=''.join(parts).encode(),check=True)
+
+
+from math import sin,cos,pi,hypot
+begin(505)
+line(500,22,500,478)
+for cx,shift in [(250,0),(750,-42)]:
+    y,r=254,133
+    x=cx+shift
+    label(cx,45,'电荷在球心' if not shift else '电荷偏离球心',ink,28,700)
+    disc(cx,y,r,'#FFFFFF',blue,3)
+    for i in range(8):
+        a=i*pi/4
+        u,v=cx+r*cos(a),y+r*sin(a)
+        L=hypot(u-x,v-y)
+        length=51*(r/L)**2
+        line(x,y,u,v,faint,2,'6 5')
+        arrow(u,v,u+length*(u-x)/L,v+length*(v-y)/L,teal)
+        disc(u,v,4,ink)
+    disc(x,y,21,red)
+    line(x-11,y,x+11,y,'white',4)
+    line(x,y-11,x,y+11,'white',4)
+    if shift:
+        disc(cx,y,5,blue)
+        label(cx+54,y+26,'球心',blue,22)
+    else:
+        label(cx+75,y-10,'r',ink,25)
+    label(cx,481,'各处法向分量相等' if not shift else '左端强，右端弱',teal,26,600)
+save()

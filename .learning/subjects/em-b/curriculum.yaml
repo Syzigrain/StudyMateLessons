@@ -1,0 +1,753 @@
+nodes:
+  - id: em.01a
+    title: 绪论·导线旁的指南针
+    kind: 概念
+    objective: 画出通电前后磁针的指向，说明电流与磁场的联系
+    prerequisites: []
+    problem: 导线没有碰到磁针，接通电源后磁针为何偏转？从磁针的指向认识空间各处的场。
+    practice: 以讲为主，对照直导线通电、断电和电流反向的示意图，区分静电场、恒定场与时变场。
+    resources:
+      - title: 课件 · 绪论 第 6–20 页
+        type: article
+        local: reference/slides.md
+        serves: em.01a
+      - title: 2627-1 授课计划 · 第 1 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.01a
+    status: 未开始
+  - id: em.01b
+    title: 矢量的分解与乘积
+    kind: 概念
+    objective: 把矢量分解为直角坐标分量，计算点积并判定叉积方向
+    prerequisites:
+      - em.01a
+    practice: 以讲为主，从磁针方向画出单位矢量，用投影解释点积，用右手定则确定叉积方向，再辨认柱面与球面的法向。
+    pitfalls:
+      - 叉积交换顺序后方向反转。
+    resources:
+      - title: 课件 · 第 1 章 导入、1.1，第 5–26 页
+        type: article
+        local: reference/slides.md
+        serves: em.01b
+      - title: 2627-1 授课计划 · 第 1 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.01b
+    status: 未开始
+  - id: em.02a
+    title: 梯度、散度与旋度
+    kind: 概念
+    objective: 从等值线和箭头图判断梯度方向、散度符号与旋度方向
+    prerequisites:
+      - em.01b
+    practice: 以讲为主，从等高线的疏密补偏导数，再用小盒的净流出和小回路的环量解释散度与旋度，写出直角坐标表达式。
+    pitfalls:
+      - 判断散度须比较流入与流出，单看箭头长度不足以确定符号。
+    resources:
+      - title: 课件 · 1.2，第 27–45 页
+        type: article
+        local: reference/slides.md
+        serves: em.02a
+      - title: 2627-1 授课计划 · 第 2 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.02a
+    status: 未开始
+  - id: em.02b
+    title: 矢量恒等式与积分定理
+    kind: 概念
+    objective: 用恒等式化简场的导数，并选择定理改写通量或环量
+    prerequisites:
+      - em.02a
+    practice: 以讲为主，把小盒与小回路拼接，解释内部贡献如何抵消，补面、线、体积分的含义，再核对梯度的旋度和旋度的散度。
+    pitfalls:
+      - 斯托克斯定理中曲面法向与边界绕行方向须满足右手定则。
+    resources:
+      - title: 课件 · 1.3，第 46–54 页
+        type: article
+        local: reference/slides.md
+        serves: em.02b
+      - title: 2627-1 授课计划 · 第 2 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.02b
+    status: 未开始
+  - id: em.03a
+    title: 电荷、电流与场量
+    kind: 概念
+    objective: 从源分布图选取电荷或电流密度，分辨电场量与磁场量
+    prerequisites:
+      - em.01b
+    practice: 以讲为主，画出线、面、体电荷和穿过截面的电流，用单位辨认各密度，并在简单媒质中配对 E 与 D、B 与 H。
+    resources:
+      - title: 课件 · 2.1，第 5–25 页
+        type: article
+        local: reference/slides.md
+        serves: em.03a
+      - title: 2627-1 授课计划 · 第 3 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.03a
+    status: 未开始
+  - id: em.03b
+    title: 电磁场基本定律与电荷守恒
+    kind: 概念
+    objective: 由对称性选取高斯面或安培回路，并列出电荷守恒式
+    prerequisites:
+      - em.02b
+      - em.03a
+    practice: 以讲为主，对照球面和环形路径上的场方向，分别写出电通量与磁场环量关系，再用封闭面上流出的电流核对内部电荷变化。
+    resources:
+      - title: 课件 · 2.2，第 26–47 页
+        type: article
+        local: reference/slides.md
+        serves: em.03b
+      - title: 2627-1 授课计划 · 第 3 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.03b
+    status: 未开始
+  - id: em.04a
+    title: 麦克斯韦方程组
+    kind: 概念
+    objective: 用充电电容器解释位移电流，写出方程组的积分与微分形式
+    prerequisites:
+      - em.03b
+      - em.02b
+    practice: 以讲为主，画出同一回路张成的不同曲面，比较穿过导线和极板间隙的电流，再由电磁感应与积分定理补全方程组。
+    resources:
+      - title: 课件 · 2.3，第 48–62 页
+        type: article
+        local: reference/slides.md
+        serves: em.04a
+      - title: 2627-1 授课计划 · 第 4 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.04a
+    status: 未开始
+  - id: em.04b
+    title: 时变场的边界条件
+    kind: 概念
+    objective: 画出跨界小柱与小回路，推导法向、切向分量的跃变关系
+    prerequisites:
+      - em.04a
+    practice: 以讲为主，先约定法向和绕行方向，再令小柱高度与小回路短边趋于零，分别标出自由面电荷和面电流的贡献。
+    pitfalls:
+      - 交换媒质编号时应同时核对法向与跃变符号。
+    resources:
+      - title: 课件 · 2.4，第 63–80 页
+        type: article
+        local: reference/slides.md
+        serves: em.04b
+      - title: 2627-1 授课计划 · 第 4 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.04b
+    status: 未开始
+  - id: em.05a
+    title: 静电场的电位方程与边界
+    kind: 概念
+    objective: 从静电场方程导出泊松方程，写出导体与介质界面条件
+    prerequisites:
+      - em.04b
+      - em.02a
+    practice: 以讲为主，先画场线与等位面，沿路径累加电位降，再用负梯度表示电场，区分均匀介质中有源区与无源区的方程。
+    resources:
+      - title: 课件 · 3.1–3.2，第 5–34 页
+        type: article
+        local: reference/slides.md
+        serves: em.05a
+      - title: 2627-1 授课计划 · 第 5 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.05a
+    status: 未开始
+  - id: em.05b
+    title: 静电边值问题与直接积分法
+    kind: 概念
+    objective: 辨认边值类型，直接积分求平板间电位并计算电容与储能
+    prerequisites:
+      - em.05a
+    practice: 以讲为主，在极板图上标出已知电位或法向导数，说明唯一性及参考电位的作用，再由一维方程积分求解，核对场能与电容储能。
+    resources:
+      - title: 课件 · 3.3–3.5，第 35–61 页
+        type: article
+        local: reference/slides.md
+        serves: em.05b
+      - title: 2627-1 授课计划 · 第 5 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.05b
+    status: 未开始
+  - id: em.06a
+    title: 分离变量法的方程与边界
+    kind: 概念
+    objective: 把矩形域的拉普拉斯方程分解为常微分方程，选出允许的解
+    prerequisites:
+      - em.05b
+    practice: 以讲为主，在矩形边框上标出零电位边，代入乘积形式，补常微分方程的正弦解与指数解，再按齐次边界筛选。
+    resources:
+      - title: 课件 · 3.6，第 62–97 页
+        type: article
+        local: reference/slides.md
+        serves: em.06a
+      - title: 2627-1 授课计划 · 第 6 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.06a
+    status: 未开始
+  - id: em.06b
+    title: 边界电位的级数展开
+    kind: 概念
+    objective: 用正弦函数的正交性求展开系数，并代回矩形边界检验
+    prerequisites:
+      - em.06a
+    practice: 以讲为主，从边界曲线与正弦波的叠加图补傅里叶级数，乘以对应正弦函数后积分取出系数，再核对其余边界。
+    resources:
+      - title: 课件 · 3.6，第 64–99 页
+        type: article
+        local: reference/slides.md
+        serves: em.06b
+      - title: 2627-1 授课计划 · 第 6 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.06b
+    status: 未开始
+  - id: em.07a
+    title: 接地导体平面的镜像法
+    kind: 概念
+    objective: 作出点电荷的平面镜像，验证导体等位并求电荷所受力
+    prerequisites:
+      - em.05b
+    practice: 以讲为主，标出求解区域和对称点，利用界面上等距关系确定像电荷，再用唯一性说明等效范围。
+    pitfalls:
+      - 像电荷位于求解域外，计算受力时应排除源电荷自身的场。
+    resources:
+      - title: 课件 · 3.7，第 100–114 页
+        type: article
+        local: reference/slides.md
+        serves: em.07a
+      - title: 2627-1 授课计划 · 第 7 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.07a
+    status: 未开始
+  - id: em.07b
+    title: 接地导体球的镜像法
+    kind: 概念
+    objective: 由球面等位条件确定像电荷的位置与大小，检验球面电位
+    prerequisites:
+      - em.07a
+    practice: 以讲为主，画出源点、球心、像点和球面观察点，借助相似三角形找出距离比，再检验近点与远点的电位。
+    resources:
+      - title: 课件 · 3.7，第 115–124 页
+        type: article
+        local: reference/slides.md
+        serves: em.07b
+      - title: 2627-1 授课计划 · 第 7 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.07b
+    status: 未开始
+  - id: em.08a
+    title: 恒定电场与电流连续性
+    kind: 概念
+    objective: 由稳恒电流写出电位方程，判断介质交界处电流线的偏折
+    prerequisites:
+      - em.03b
+      - em.05a
+    practice: 以讲为主，画出穿过界面的电流管，结合电流连续性与欧姆定律，比较法向电流密度和切向电场强度。
+    resources:
+      - title: 课件 · 4.1–4.2，第 5–14 页
+        type: article
+        local: reference/slides.md
+        serves: em.08a
+      - title: 2627-1 授课计划 · 第 8 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.08a
+    status: 未开始
+  - id: em.08b
+    title: 静电比拟法与漏电计算
+    kind: 概念
+    objective: 说明静电比拟成立的条件，由电容求漏电电阻和损耗功率
+    prerequisites:
+      - em.08a
+      - em.05b
+    practice: 以讲为主，并排画出相同电极结构中的电通量线和电流线，对照均匀媒质下的电位方程及边界，再由电压求损耗。
+    resources:
+      - title: 课件 · 4.2，第 8–21 页
+        type: article
+        local: reference/slides.md
+        serves: em.08b
+      - title: 2627-1 授课计划 · 第 8 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.08b
+    status: 未开始
+  - id: em.09a
+    title: 恒定磁场与磁位
+    kind: 概念
+    objective: 写出恒定磁场的方程和边界条件，判别矢量磁位与标量磁位的适用域
+    prerequisites:
+      - em.04b
+      - em.02b
+    practice: 以讲为主，画出载流导线周围的磁场线和跨界回路，从磁感应强度无散度引入矢量磁位，再讨论无自由电流的单连通域。
+    pitfalls:
+      - 局部无电流仍需检查回路能否在域内连续收缩。
+    resources:
+      - title: 课件 · 4.3–4.4，第 22–51 页
+        type: article
+        local: reference/slides.md
+        serves: em.09a
+      - title: 2627-1 授课计划 · 第 9 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.09a
+    status: 未开始
+  - id: em.09b
+    title: 磁场能量与电感
+    kind: 概念
+    objective: 由线圈磁场计算储能，用磁链与能量两种方法核对自感
+    prerequisites:
+      - em.09a
+    practice: 以讲为主，画出长螺线管内部的近似均匀磁场，累加线性媒质中的磁场能量密度，再由磁链与电流的关系复核。
+    resources:
+      - title: 课件 · 4.5，第 52–61 页
+        type: article
+        local: reference/slides.md
+        serves: em.09b
+      - title: 2627-1 授课计划 · 第 9 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.09b
+    status: 未开始
+  - id: em.10a
+    title: 习题课·静电解法选择
+    kind: 概念
+    objective: 根据对称性与边界选择直接积分、分离变量或镜像法并验解
+    prerequisites:
+      - em.06b
+      - em.07b
+      - em.05b
+    practice: 以讲为主，在纸上先标求解域和已知边界，再说明选法依据，列出关键方程并代回边界检查。
+    resources:
+      - title: 课件 · 第 1–3 章思考题，第 57–58、81–82、133–135 页
+        type: article
+        local: reference/slides.md
+        serves: em.10a
+      - title: 2627-1 授课计划 · 第 10 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.10a
+      - title: 2025 春复习要求与试卷 · 选题参考
+        type: article
+        local: reference/exam.md
+        serves: em.10a
+    status: 未开始
+  - id: em.10b
+    title: 习题课·恒定场与能量
+    kind: 概念
+    objective: 从场图计算漏电损耗或磁场储能，用单位和极限检验结果
+    prerequisites:
+      - em.08b
+      - em.09b
+    practice: 以讲为主，在纸上区分电流线和磁感应线，圈出积分区域，复算功率与储能，再检查电导率或电流趋零的情形。
+    resources:
+      - title: 课件 · 第 4 章思考题，第 62–63 页
+        type: article
+        local: reference/slides.md
+        serves: em.10b
+      - title: 2627-1 授课计划 · 第 10 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.10b
+      - title: 2025 春复习要求与试卷 · 选题参考
+        type: article
+        local: reference/exam.md
+        serves: em.10b
+    status: 未开始
+  - id: em.11a
+    title: 时谐场与时变位函数
+    kind: 概念
+    objective: 将正弦场写成相量，用矢量磁位与标量电位表示时变场
+    prerequisites:
+      - em.09a
+      - em.04a
+      - em.05a
+    practice: 以讲为主，从旋转矢量的投影补复数和欧拉公式，约定时间因子，写出时谐场方程，再说明规范条件如何简化位函数方程。
+    resources:
+      - title: 课件 · 5.1–5.2，第 5–51 页
+        type: article
+        local: reference/slides.md
+        serves: em.11a
+      - title: 2627-1 授课计划 · 第 11 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.11a
+    status: 未开始
+  - id: em.11b
+    title: 坡印廷定理与能流
+    kind: 概念
+    objective: 由电磁场相量求平均能流密度，判断给定曲面上的功率流向
+    prerequisites:
+      - em.11a
+    practice: 以讲为主，在闭合面上标出能量流向，按坡印廷定理核对储能变化与损耗，再用峰值相量计算平均功率。
+    pitfalls:
+      - 使用峰值相量时，平均能流取电场与磁场共轭叉积的实部再除以二。
+    resources:
+      - title: 课件 · 5.3，第 52–65 页
+        type: article
+        local: reference/slides.md
+        serves: em.11b
+      - title: 2627-1 授课计划 · 第 11 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.11b
+    status: 未开始
+  - id: em.12a
+    title: 电基本振子与磁基本振子
+    kind: 概念
+    objective: 画出基本振子的远区场方向，指出辐射最强和为零的方向
+    prerequisites:
+      - em.11b
+    practice: 以讲为主，先画电流元与小电流环的轴线和观察方向，对照远区电场与磁场的取向，用能流方向核对辐射图。
+    resources:
+      - title: 课件 · 5.4，第 66–72 页
+        type: article
+        local: reference/slides.md
+        serves: em.12a
+      - title: 2627-1 授课计划 · 第 12 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.12a
+    status: 未开始
+  - id: em.12b
+    title: 对称天线的辐射方向图
+    kind: 概念
+    objective: 由半波对称天线的电流分布说明远场叠加，画出方向图
+    prerequisites:
+      - em.12a
+    practice: 以讲为主，沿天线画出电流振幅分布，把各段视作电流元，比较轴向和侧向观察时的相位与场强。
+    resources:
+      - title: 课件 · 5.5，第 73–92 页
+        type: article
+        local: reference/slides.md
+        serves: em.12b
+      - title: 2627-1 授课计划 · 第 12 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.12b
+    status: 未开始
+  - id: em.13a
+    title: 理想介质中的均匀平面波
+    kind: 概念
+    objective: 从相位判断传播方向，求波长并由电场写出磁场
+    prerequisites:
+      - em.12b
+      - em.11a
+    practice: 以讲为主，从天线远处的一小片波面引入平面波，画等相位面，用时谐场方程推出电场、磁场与传播方向的关系。
+    resources:
+      - title: 课件 · 6.1，第 5–20、30–41 页
+        type: article
+        local: reference/slides.md
+        serves: em.13a
+      - title: 2627-1 授课计划 · 第 13 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.13a
+    status: 未开始
+  - id: em.13b
+    title: 平面波的极化
+    kind: 概念
+    objective: 跟踪固定点的电场端点，区分线、圆、椭圆极化并判断旋向
+    prerequisites:
+      - em.13a
+    practice: 以讲为主，在垂直传播方向的平面内画正交电场分量，按时间顺序合成端点轨迹，注明观察方向后再判断旋向。
+    pitfalls:
+      - 观察方向反转会改变看到的转向。
+    resources:
+      - title: 课件 · 6.1，第 21–29 页
+        type: article
+        local: reference/slides.md
+        serves: em.13b
+      - title: 2627-1 授课计划 · 第 13 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.13b
+    status: 未开始
+  - id: em.14a
+    title: 导电媒质中的衰减与相移
+    kind: 概念
+    objective: 从波的表达式读出衰减常数和相位常数，计算场幅与相移
+    prerequisites:
+      - em.13a
+      - em.11b
+    practice: 以讲为主，先画振荡曲线和指数包络，分别标出幅度变化与等相位面间距，再比较导电媒质与理想介质中的能流。
+    resources:
+      - title: 课件 · 6.2，第 42–54 页
+        type: article
+        local: reference/slides.md
+        serves: em.14a
+      - title: 2627-1 授课计划 · 第 14 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.14a
+    status: 未开始
+  - id: em.14b
+    title: 弱导电媒质与趋肤深度
+    kind: 概念
+    objective: 比较传导电流与位移电流，选择近似并计算良导体的趋肤深度
+    prerequisites:
+      - em.14a
+    practice: 以讲为主，从场幅随深度变化的曲线标出衰减到初值 1/e 的位置，再比较频率与电导率改变时的穿透深度。
+    resources:
+      - title: 课件 · 6.2，第 55–60 页
+        type: article
+        local: reference/slides.md
+        serves: em.14b
+      - title: 2627-1 授课计划 · 第 14 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.14b
+    status: 未开始
+  - id: em.15a
+    title: 平面波的垂直入射
+    kind: 概念
+    objective: 按界面条件计算反射与透射电场，用无损界面的功率守恒验算
+    prerequisites:
+      - em.04b
+      - em.14b
+      - em.13a
+    practice: 以讲为主，在界面两侧画入射、反射与透射波的场方向，列切向分量方程，再用理想导体极限检查总电场。
+    pitfalls:
+      - 反射波的传播方向改变，磁场方向须重新判断。
+    resources:
+      - title: 课件 · 6.3，第 61–88 页
+        type: article
+        local: reference/slides.md
+        serves: em.15a
+      - title: 2627-1 授课计划 · 第 15 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.15a
+    status: 未开始
+  - id: em.15b
+    title: 斜入射时的反射与折射
+    kind: 概念
+    objective: 画出入射面，由界面相位关系求反射角和折射角，判断全反射
+    prerequisites:
+      - em.15a
+      - em.13b
+    practice: 以讲为主，标出界面法线与波矢，比较沿界面的相位变化，再区分电场垂直、平行于入射面的情形。
+    resources:
+      - title: 课件 · 6.4，第 89–101 页
+        type: article
+        local: reference/slides.md
+        serves: em.15b
+      - title: 2627-1 授课计划 · 第 15 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.15b
+    status: 未开始
+  - id: em.16a
+    title: 复习·场源、边界与求解
+    kind: 概念
+    objective: 由场源与边界选方程和解法，画场图并检验电位或能量结果
+    prerequisites:
+      - em.10a
+      - em.10b
+    practice: 以讲为主，在纸上从麦克斯韦方程组写出静态形式，结合往届画图与问答题，逐项核对边界、单位和极限。
+    resources:
+      - title: 课件 · 第 1–4 章思考题
+        type: article
+        local: reference/slides.md
+        serves: em.16a
+      - title: 2627-1 授课计划 · 第 16 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.16a
+      - title: 2025 春复习要求与试卷 · 选题参考
+        type: article
+        local: reference/exam.md
+        serves: em.16a
+    status: 未开始
+  - id: em.16b
+    title: 复习·辐射、传播与界面
+    kind: 概念
+    objective: 由时谐场求能流，辨认辐射方向和极化，验算反射与折射结果
+    prerequisites:
+      - em.16a
+      - em.15b
+      - em.12b
+      - em.11b
+    practice: 以讲为主，在纸上由瞬时场写相量，分别画天线方向图和波的界面图，结合往届计算题复核功率方向与边界条件。
+    resources:
+      - title: 课件 · 第 5–6 章思考题，第 99–100、102–103 页
+        type: article
+        local: reference/slides.md
+        serves: em.16b
+      - title: 2627-1 授课计划 · 第 16 次课
+        type: official-doc
+        local: reference/plan.md
+        serves: em.16b
+      - title: 2025 春复习要求与试卷 · 选题参考
+        type: article
+        local: reference/exam.md
+        serves: em.16b
+    status: 未开始
+edges:
+  - from: em.01a
+    to: em.01b
+    reason: 用箭头表示磁针所指的局部场方向
+  - from: em.01b
+    to: em.02a
+    reason: 用分量、投影与法向描述场的局部变化
+  - from: em.02a
+    to: em.02b
+    reason: 由局部散度、旋度累加得到整体通量、环量
+  - from: em.01b
+    to: em.03a
+    reason: 区分标量密度与具有方向的电流密度
+  - from: em.02b
+    to: em.03b
+    reason: 将封闭面上的通量化为体内散度的积分
+  - from: em.03a
+    to: em.03b
+    reason: 识别电荷与电流在定律中的位置
+  - from: em.03b
+    to: em.04a
+    reason: 用电荷守恒检验时变情况下的安培环路定律
+  - from: em.02b
+    to: em.04a
+    reason: 用散度定理和斯托克斯定理转换方程形式
+  - from: em.04a
+    to: em.04b
+    reason: 对跨越界面的曲面与回路应用麦克斯韦方程组
+  - from: em.04b
+    to: em.05a
+    reason: 将一般界面条件用于静电场
+  - from: em.02a
+    to: em.05a
+    reason: 用梯度从电位求场强
+  - from: em.05a
+    to: em.05b
+    reason: 从电位方程和界面条件确定积分常数
+  - from: em.05b
+    to: em.06a
+    reason: 根据边界数据判断何时需要多变量解法
+  - from: em.06a
+    to: em.06b
+    reason: 将满足齐次边界的分离解叠加
+  - from: em.05b
+    to: em.07a
+    reason: 用唯一性判断替代电荷产生的电位是否有效
+  - from: em.07a
+    to: em.07b
+    reason: 沿用域外设像、边界检验的步骤
+  - from: em.03b
+    to: em.08a
+    reason: 由电荷守恒得到恒定电流的散度
+  - from: em.05a
+    to: em.08a
+    reason: 沿用无旋电场的电位表示
+  - from: em.08a
+    to: em.08b
+    reason: 比较恒定电场和静电场的电位方程
+  - from: em.05b
+    to: em.08b
+    reason: 从电容的定义联系电通量与电压
+  - from: em.04b
+    to: em.09a
+    reason: 从一般边界关系中选出磁场分量
+  - from: em.02b
+    to: em.09a
+    reason: 用恒等式检验磁位表示
+  - from: em.09a
+    to: em.09b
+    reason: 由恒定磁场确定磁通量和能量密度
+  - from: em.06b
+    to: em.10a
+    reason: 判断矩形边界能否逐项展开
+  - from: em.07b
+    to: em.10a
+    reason: 判断导体表面能否用域外电荷满足
+  - from: em.05b
+    to: em.10a
+    reason: 判断对称性是否允许直接积分
+  - from: em.08b
+    to: em.10b
+    reason: 根据电流和电压计算功率
+  - from: em.09b
+    to: em.10b
+    reason: 用电感与电流核对磁场能量
+  - from: em.09a
+    to: em.11a
+    reason: 扩展矢量磁位到时变情形
+  - from: em.04a
+    to: em.11a
+    reason: 将时间导数换成相量运算
+  - from: em.05a
+    to: em.11a
+    reason: 比较时变电场与静电场的电位表示
+  - from: em.11a
+    to: em.11b
+    reason: 利用相量的幅值与相位差求周期平均值
+  - from: em.11b
+    to: em.12a
+    reason: 由远区场的叉积确定辐射能流
+  - from: em.12a
+    to: em.12b
+    reason: 将各电流元的远区场按相位叠加
+  - from: em.12b
+    to: em.13a
+    reason: 由远处波面的局部形状引入平面波近似
+  - from: em.11a
+    to: em.13a
+    reason: 用相量方程联系电场与磁场
+  - from: em.13a
+    to: em.13b
+    reason: 由传播方向确定极化所在平面
+  - from: em.13a
+    to: em.14a
+    reason: 以无损传播的相位和波长为基准
+  - from: em.11b
+    to: em.14a
+    reason: 用功率损耗解释能流衰减
+  - from: em.14a
+    to: em.14b
+    reason: 用衰减常数确定场幅随距离的变化
+  - from: em.04b
+    to: em.15a
+    reason: 由切向边界条件列出界面方程
+  - from: em.14b
+    to: em.15a
+    reason: 对照良导体与理想导体的穿透和反射
+  - from: em.13a
+    to: em.15a
+    reason: 分别由各波的传播方向确定磁场方向
+  - from: em.15a
+    to: em.15b
+    reason: 将垂直入射的界面方程推广到斜入射
+  - from: em.13b
+    to: em.15b
+    reason: 按入射面分解电场的极化分量
+  - from: em.10a
+    to: em.16a
+    reason: 复核静电边值问题的解法与边界
+  - from: em.10b
+    to: em.16a
+    reason: 对照恒定场中的能量与损耗
+  - from: em.16a
+    to: em.16b
+    reason: 用边界与守恒关系检验时变场计算
+  - from: em.15b
+    to: em.16b
+    reason: 综合判断传播方向、极化及界面现象
+  - from: em.12b
+    to: em.16b
+    reason: 对照辐射方向图与能流
+  - from: em.11b
+    to: em.16b
+    reason: 由时谐场计算平均功率

@@ -1,11 +1,16 @@
 {
-  "active_subject": "dsp",
+  "active_subject": "em-b",
   "phase": "learn",
-  "node_id": "dsp.final-practice",
-  "intent": "将两份期末练习题按原页序写成第 17 课并配图详解。",
-  "answers": {},
+  "node_id": "em.04b",
+  "intent": "第 2 章第 08 课，学习时变场的边界条件。",
+  "answers": {
+    "em-b-visual": {
+      "topic": "em-b.visual",
+      "value": "可视化部分用 study-visualizer"
+    }
+  },
   "pending": null,
-  "next_action": "从第 17 课的两套原题开始，可先在伴读页按页码查找和复算。第 09 课 z 变换练习保留在「收敛域与它的形状」。",
+  "next_action": "第 08 课先在跨界小柱和小回路上辨认法向与切向分量，尝试第一组随堂题。",
   "schema_version": 1,
-  "revision": 14
+  "revision": 30
 }

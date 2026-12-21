@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交互实验室</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0f19;--paper:#111a29;--raised:#192438;--edge:#263349;--fine:#1e2c40;--text:#eff4ff;--soft:#b3c1d8;--mute:#92a4be;--a:#58dfd0;--b:#ab98ff;--warm:#ffc16a;--ink:#08201e;--shine:#122b35;--tone:#20233d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-light]{color-scheme:light;--bg:#f2f5fa;--paper:#fff;--raised:#edf2f8;--edge:#d6dfea;--fine:#e8edf5;--text:#15233a;--soft:#40556e;--mute:#5c7089;--a:#007c78;--b:#6853c0;--warm:#b35600;--ink:#fff;--shine:#e4f7f5;--tone:#efecfd}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--raised);border:1px solid transparent;border-radius:9px;padding:7px 13px;white-space:nowrap;font-size:14px;font-weight:500;transition:background .16s,color .16s}
+button:hover,select:hover{background:var(--edge)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+button[disabled]{opacity:.4;cursor:default}button.primary,button.picked{background:var(--a);color:var(--ink);font-weight:650}
+button.primary:hover{filter:brightness(1.09)}.icon{width:35px;height:35px;padding:0}.ico{width:17px;height:17px;flex:none}
+.mono,output,.math{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}.row,.split,.brand,.head,.legend,.tabs,.transport,.summary,.signal{display:flex;align-items:center;gap:10px}
+.split,.head{justify-content:space-between}.wrap{flex-wrap:wrap}
+.shell{width:min(1240px,94%);margin:auto}
+header{border-bottom:1px solid var(--edge);background:var(--paper)}header .shell{height:64px}
+.mark{height:34px;width:34px;display:grid;place-items:center;background:var(--a);color:var(--ink);border-radius:10px}.mark svg{width:24px;height:24px;stroke-width:2.1}
+.brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+.crumb{padding-left:18px;margin-left:8px;border-left:1px solid var(--edge);color:var(--mute);font-size:14px;font-weight:400}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:25px 0 22px}
+.eyebrow{display:flex;gap:10px;align-items:center;color:var(--a);font:600 12px var(--mono);letter-spacing:.14em;margin-bottom:6px}
+.eyebrow:before{content:"";width:22px;height:2px;background:currentColor}
+h1{font-size:clamp(24px,2.45vw,33px);font-weight:690;letter-spacing:.035em;line-height:1.4}h1 span{font:500 .8em var(--mono);letter-spacing:.035em;color:var(--mute);margin-left:10px}
+.tabs{padding:4px;border-radius:13px;background:var(--paper);border:1px solid var(--edge);gap:3px}
+.tabs button{padding:9px 17px;color:var(--soft);background:none}.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed=true]{background:var(--shine);color:var(--a)}.tabs .mono{font-size:12px}
+.box{background:var(--paper);border:1px solid var(--edge);border-radius:18px;min-width:0}
+.panel{padding:18px 22px;min-width:0}.head{gap:6px;flex-wrap:wrap}.head h2,h2{display:flex;gap:9px;align-items:center;font-weight:610;font-size:17px}
+h2 .ico{color:var(--a);width:20px;height:20px}.purple .ico{color:var(--b)}
+.head .mono{font-size:13px;color:var(--mute)}.legend{gap:14px;color:var(--soft);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}.key{display:inline-block;width:14px;height:2px;background:var(--c);border-radius:3px}
+.dot{display:inline-block;background:var(--c);height:7px;width:7px;border-radius:50%}
+.a{--c:var(--a)}.b{--c:var(--b)}.w{--c:var(--warm)}.dim{--c:var(--mute)}
+.tag{font:500 13px var(--mono);color:var(--a);background:var(--shine);padding:4px 9px;border-radius:6px}
+canvas{width:100%;display:block;height:100%}.plot{height:clamp(150px,18.5vh,199px);margin-top:8px;position:relative}
+input[type=range]{margin:0;cursor:pointer;display:block;min-width:0;width:100%;height:22px;appearance:none;background:transparent;--c:var(--a);--pc:50%}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--c) var(--pc),var(--edge) var(--pc));height:4px;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--c);margin-top:-4.5px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 12%,transparent)}
+input[type=range]::-moz-range-track{background:var(--edge);height:4px}input[type=range]::-moz-range-progress{background:var(--c);height:4px}input[type=range]::-moz-range-thumb{background:var(--c);border:none}
+.guide{margin:18px 0 28px;display:flex;align-items:flex-start;gap:10px;color:var(--soft);font-size:14px}.guide svg{margin-top:3px;color:var(--warm)}
+.guide b{color:var(--text);font-weight:600}footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:14px 0 20px;font-size:12px;color:var(--mute)}
+[hidden]{display:none!important}
+.stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:16px;align-items:start}
+.graphs .panel+.panel{border-top:1px solid var(--edge)}
+.plot{height:clamp(190px,22vw,268px)}
+.graphs .panel:only-child .plot{height:clamp(280px,39vw,470px)}
+.side,.fields{display:grid;gap:20px}
+.fields label{display:block;min-width:0}
+.fields .split{font-size:14px;color:var(--soft);margin-bottom:6px;flex-wrap:wrap}
+output{color:var(--a)}
+#stats{border-top:1px solid var(--edge);padding-top:13px}
+#stats .split{gap:10px;flex-wrap:wrap;padding:6px 0;color:var(--soft);font-size:14px}
+#stats output{font-size:17px;text-align:right;color:var(--text);overflow-wrap:anywhere}
+#choices,.tabs{flex-wrap:wrap}.tabs:empty,#choices:empty,.fields:empty{display:none}
+#choices button[aria-pressed=true]{background:var(--shine);color:var(--a)}
+#choices button{padding:7px 11px}
+.legend{gap:10px}.key.dash{background:none;border-top:2px dashed var(--c)}
+.title{align-items:center}.title h1{overflow-wrap:anywhere}
+footer{display:block;overflow-wrap:anywhere}
+@media(max-width:920px){.stage{grid-template-columns:1fr}.panel{padding:16px}.plot{height:210px}.title{padding:18px 0}.tabs button{padding:7px 10px}.fields{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}.side{gap:14px}.crumb{display:none}}
+@media(max-width:520px){.brand{font-size:15px}.panel{padding:13px}.mark{width:29px;height:29px}header .shell{height:55px}.head{gap:10px}.plot{height:187px}.legend{font-size:12px}.tabs button{font-size:13px}.stage{gap:12px}.guide{margin:14px 0}.ico{width:16px;height:16px}.row{gap:6px}header button{padding:6px 9px}}
+@media(pointer:coarse){input[type=range]{height:36px}button,.icon{min-height:42px;min-width:42px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+#lead{color:var(--soft);padding-bottom:18px;line-height:1.8}#notes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:0 0 24px}#notes article{border-top:1px solid var(--edge);padding:15px 0}#notes h3{font-size:16px;margin-bottom:8px}#notes h3 span{color:var(--a);font:14px var(--mono);margin-right:12px}#notes p{color:var(--soft);font-size:14px;line-height:1.9}.guide{border-left:3px solid var(--warm);background:var(--paper);padding:14px;line-height:1.85;border-radius:0 10px 10px 0}#choices{gap:6px}#charts.drag canvas{cursor:grab;touch-action:none}#charts.drag canvas:active{cursor:grabbing}.side{gap:14px}.fields{gap:12px}.graphs .panel:only-child .plot{height:clamp(322px,38vw,470px)}
+#stats output{font-size:15px}
+@media(max-width:680px){#notes{grid-template-columns:1fr;gap:0}.title{gap:10px}.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.tabs button{padding:7px 4px;font-size:13px}.tabs button:last-child:nth-child(odd){grid-column:span 2}.fields{grid-template-columns:1fr}.guide{margin:14px 0}.legend{gap:8px}}
+
+#stats .split{gap:5px} #stats output{max-width:100%}#choices button{font-size:13px} .tabs button{padding-inline:12px} @media(max-width:680px){.tabs button{padding-inline:3px}}
+</style>
+</head>
+<body>
+<header><div class="shell split">
+<div class="brand"><div class="mark"><i data-i="AudioLines"></i></div><span id="brand">交互实验室</span><span class="crumb" id="course" hidden></span></div>
+<div class="row"><button id="reset"><i data-i="RotateCcw"></i>重置</button><button class="icon" id="theme" aria-label="切换深浅色"><i data-i="Sun"></i></button></div>
+</div></header>
+<main class="shell">
+<div class="title"><div><div class="eyebrow" id="topic"></div><h1 id="title"></h1></div><nav class="tabs" aria-label="切换实验"></nav></div>
+<p id="lead"></p><section class="stage">
+<div id="charts" class="box graphs"></div>
+<div class="side box panel">
+<h2><i data-i="Orbit"></i>实验参数</h2>
+<div id="fields" class="fields"></div>
+<div class="row wrap" id="choices"></div>
+<div id="stats" aria-live="polite"></div>
+</div>
+</section>
+<div class="guide"><i data-i="Lightbulb"></i><p id="guide"></p></div>
+<section id="notes"></section><footer id="source"></footer>
+</main>
+<script>
+
+/*
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const icons={"AudioLines":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>","RotateCcw":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>","Sun":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg>","Moon":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>","Activity":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/></svg>","ChartNoAxesColumn":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 21v-6\"/><path d=\"M12 21V3\"/><path d=\"M19 21V9\"/></svg>","Orbit":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/></svg>","ChevronLeft":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>","ChevronRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>","Play":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/></svg>","Pause":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></svg>","Lightbulb":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>","Grid2x2":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/></svg>","MoveUpRight":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 5H19V11\"/><path d=\"M19 5L5 19\"/></svg>","StepBack":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z\"/><path d=\"M21 20V4\"/></svg>","StepForward":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"/><path d=\"M3 4v16\"/></svg>","ChartSpline":"<svg class=\"ico\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/></svg>"};
+'use strict'
+const $=id=>document.getElementById(id),T=2*Math.PI,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),round=(x,d=1)=>String(Number(x.toFixed(d))),abs=z=>Math.hypot(...z)
+const icon=name=>icons[name],setBtn=(el,name,txt)=>el.innerHTML=icon(name)+txt
+document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
+let C={},mobile=false
+function colors(){let s=getComputedStyle(document.documentElement);for(let key of ['paper','edge','fine','text','soft','mute','a','b','warm','shine','raised'])C[key]=s.getPropertyValue('--'+key).trim();mobile=innerWidth<=500}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(3,devicePixelRatio||1)
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const g=el.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round'
+ function path(p,c,l=1,alpha=1,dash=[]){
+  if(!p.length)return
+  g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))
+  g.strokeStyle=c;g.lineWidth=l;g.globalAlpha=alpha;g.setLineDash(dash);g.stroke();g.globalAlpha=1;g.setLineDash([])
+ }
+ function line(x,y,u,v,...rest){path([[x,y],[u,v]],...rest)}
+ function dot(x,y,r,c,alpha=1,inner=0){g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=c;g.globalAlpha=alpha;g.fill();g.globalAlpha=1;if(inner)dot(x,y,inner,C.paper)}
+ function text(t,x,y,c=C.mute,align='center',size=12){g.font=size+'px "Liberation Mono", Consolas, monospace';g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y)}
+ function fill(p,base,c,opacity=.25){let gradient=g.createLinearGradient(0,0,0,base);gradient.addColorStop(0,c);gradient.addColorStop(1,c+'04');g.fillStyle=gradient;g.globalAlpha=opacity;g.beginPath();g.moveTo(p[0][0],base);for(let [x,y] of p)g.lineTo(x,y);g.lineTo(p.at(-1)[0],base);g.closePath();g.fill();g.globalAlpha=1}
+ function arrow(x,y,u,v,c,width=2){
+  if(Math.hypot(v-y,u-x)<1)return
+  let th=Math.atan2(v-y,u-x),l=Math.min(9,Math.hypot(v-y,u-x)*.5)
+  line(x,y,u-Math.cos(th)*l*.5,v-Math.sin(th)*l*.5,c,width)
+  g.beginPath();g.moveTo(u,v);for(let a of [th+.43,th-.43])g.lineTo(u-l*Math.cos(a),v-l*Math.sin(a));g.fillStyle=c;g.closePath();g.fill()
+ }
+ return {g,w,h,line,dot,text,path,fill,arrow}
+}
+function axes(d,x0,x1,y0,y1,xt,yt,unit,top=13){
+ let {w,h,text,line}=d,l=Math.max(36,...yt.map(y=>String(y).length*7+12)),r=w-14,b=h-27
+ let X=x=>l+(r-l)*(x-x0)/(x1-x0),Y=y=>b-(b-top)*(y-y0)/(y1-y0)
+ for(let y of yt){line(l,Y(y),r,Y(y),y===0?C.mute:C.edge,1,y===0?.65:.8);text(y,l-8,Y(y),C.mute,'right',11.5)}
+ let last=-Infinity; for(let x of xt){if(X(x)-last<42||r-X(x)<String(unit).length*8+22)continue;last=X(x);line(X(x),top,X(x),b,C.edge,.8,.9);text(x,X(x),b+16,C.mute,x===x1?'right':'center',11.5)}
+ text(unit,r,b+16,C.mute,'right',12)
+ return {X,Y,l,r,b,top}
+}
+function slider(el){el.style.setProperty('--pc',100*(+el.value-el.min)/(el.max-el.min)+'%')}
+
+const fmt=(x,n=3)=>round(Math.abs(x)<1e-9?0:x,n)
+const clip=(x,l,h)=>Math.min(h,Math.max(l,x))
+function fillShape(d,ps,c,alpha=.14){
+ const g=d.g;g.save();g.fillStyle=c;g.globalAlpha=alpha;g.beginPath()
+ ps.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.restore()
+}
+function rect(d,x,y,w,h,c,alpha=.14){
+ fillShape(d,[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],c,alpha)
+}
+function handle(d,x,y,c){d.dot(x,y,12,c,.17);d.dot(x,y,5,c,1,2)}
+function arc(d,x,y,r,a,b,c,width=1,alpha=1,dash=[]){
+ d.path(seq(101,i=>{const t=a+(b-a)*i/100;return [x+r*Math.cos(t),y-r*Math.sin(t)]}),c,width,alpha,dash)
+}
+function axisDot(d,x,y,k,r=8){
+ d.dot(x,y,r+1,C.paper);arc(d,x,y,r,0,T,C.warm,1.6)
+ if(k>0)for(let s of [1,-1])d.line(x-r*.5,y-s*r*.5,x+r*.5,y+s*r*.5,C.warm,1.6)
+ else if(k<0)d.dot(x,y,r*.36,C.warm)
+ else d.line(x-r*.5,y,x+r*.5,y,C.soft)
+}
+function base(d,top='媒质 1',bot='媒质 2',rev=false){
+ const {w,h}=d,m=h/2
+ rect(d,0,0,w,m,C.a,.065);rect(d,0,m,w,m,C.b,.068)
+ d.line(0,m,w,m,C.soft,1.2)
+ d.text(top,12,19,C.a,'left',14);d.text(bot,12,h-19,C.b,'left',14)
+ const u=rev?-1:1,x=w-42,y=rev?h-53:53
+ d.arrow(x,y,x,y-u*34,C.soft);d.arrow(x,y,x+30,y,C.soft)
+ d.text('n',x-11,y-26*u,C.text);d.text('t',x+21,y+12*u,C.text)
+}
+function escale(w,h){return Math.min(w*.019,h*.02)}
+const bending={
+ name:'01 分解电场',lead:'两种理想介质之间没有自由面电荷。拖动上方亮点改变切向分量，再调上方的介电常数。留意两支电场箭头的水平投影。',
+ controls:[['t','切向电场 Eₜ',0,16,1,12,' V/m'],['e','上方相对介电常数 εᵣ₁',1,6,1,2,'']],
+ presets:[['相同介质',{e:1,t:12}],['介电常数加倍',{e:2,t:12}],['沿法线',{t:0,e:2}],['更强的极化',{e:6,t:12}]],
+ drag({w,h},[x]){return {t:clip(Math.round((x-w*.5)/escale(w,h)),0,16)}},
+ compute({t,e}){return {t,e,metrics:[['两侧 Eₜ',fmt(t)+' V/m'],['上方 E₁ₙ',fmt(14/e)+' V/m'],['下方 E₂ₙ','14 V/m'],['两侧 Dₙ',fmt(14*8.8541878,2)+' pC/m²']],
+ guide:e===1?'上下两支箭头方向和大小都相同。将 εᵣ₁ 调到 2，留意竖直投影。':'ε₁E₁ₙ = ε₂E₂ₙ。上方的介电常数是下方的 '+e+' 倍，法向电场就只剩下方的 1/'+e+'。'+(t?'它与法线的夹角变大。':'电场仍然沿法线。')}},
+ notes:[['分方向','界面沿水平方向。沿界面看 Eₜ，沿法向 n 看 Eₙ。虚线把矢量分解成两个投影。'],['先用边界条件','两边的 Eₜ 一样。界面无自由面电荷，两边的 Dₙ 也一样。'],['再用材料关系','取下方为真空，上方为线性各向同性介质。D = εE，因此 E₁ₙ = 14/εᵣ₁ V/m。']],
+ plots:[{title:'电场穿过界面',legend:[['电场','a'],['投影','w','key dash']],draw(d,{t,e}){
+ const {w,h}=d,x=w/2,y=h/2,s=escale(w,h),dx=t*s
+ base(d,'介质　εᵣ₁ = '+e,'真空　εᵣ₂ = 1')
+ d.line(x,36,x,h-36,C.mute,1,.8,[4,5])
+ for(const k of [1,-1]){
+ const p=x+k*dx,q=y-k*14*s/(k===1?e:1),clr=k===1?C.a:C.b
+ d.path([[x,q],[p,q],[p,y]],C.warm,1.5,.92,[4,4])
+ if(k===1){d.arrow(x,y,p,q,clr,3);handle(d,p,q,C.warm)}
+ else d.arrow(p,q,x,y,clr,3)
+ d.text(k===1?'E₁':'E₂',p,q-18*k,clr,'center',16)
+ }
+ d.dot(x,y,3,C.text)
+ d.text('Eₜ = '+fmt(t),x-12,y-26,C.warm,'right',12)
+ d.text('D₁ₙ = D₂ₙ',x+28,y+36,C.text,'left',12)
+ return '切向投影相等，法向电场从下方的 14 到上方的 '+fmt(14/e)+' V/m'
+ }}]}
+function limitScene(loop){
+ const unit=loop?' A/m':' nC/m²',field=loop?'H':'D',jump=loop?'H₁ₜ − H₂ₜ':'D₁ₙ − D₂ₙ',symbol=loop?'Jₛ 入纸分量':'ρₛ',title=loop?'跨界回路 · 上边向右':'跨界小柱 · 上下盖朝外'
+ return {name:loop?'03 压扁回路':'02 压扁小柱',
+ lead:loop?'把上边向右、下边向左的回路压扁。回路正法向指入纸面，× 表示入纸，• 表示出纸。图中 H 读数取向右为正，单位 A/m。':'把跨过界面的柱子压扁。比较柱内的体电荷和界面上的自由面电荷。上下箭头是外法向。D 读数取向上为正，单位 nC/m²。',
+ controls:[['h',loop?'短边 h':'柱高 h',0,10,1,8,' mm'],['s',symbol,-2,3,1,3,unit]],
+ presets:[['压到极限',{h:0}],['恢复高度',{h:8}],['去掉面源',{s:0}],['反向面源',{s:-2}],['正向面源',{s:3}]],
+ drag({w,h},[,y]){return {h:clip(Math.round(Math.abs(y-h/2)/(h*.023)),0,10)}},
+ compute({h,s}){const bulk=h*.2,up=2+s+bulk/2,low=2-bulk/2
+ return {h,s,up,low,bulk,metrics:[[loop?'环量 / 长边长度':'两盖净通量 / 面积',fmt(up-low)+unit],['体源贡献',fmt(bulk)+unit],['面源贡献',s+unit],['极限 '+jump,s+unit],...(loop?[['穿过 2 cm 的面电流',fmt(s*.02)+' A']]:[])],
+ guide:(h?'此时上下两处还隔着 '+h+' mm，差值为 '+fmt(up-low)+unit+'。把 h 调到 0，体源项就会消失。':'取 h → 0，'+jump+' = '+s+unit+'。')+(s===0?'面源为零，界面两侧该分量连续。':loop?(s>0?'面电流入纸，上侧 Hₜ 较大。':'面电流出纸，下侧 Hₜ 较大。'):(s>0?'上侧 Dₙ 较大。':'上侧 Dₙ 较小。'))}},
+ notes:loop?[['定绕向','n 向上，t 向右。右手四指沿上边向右绕，大拇指指向纸内，即 n × t 的方向。'],['除以长边','局部示例中 H 只有水平分量。长边取 2 cm，均匀的入纸体全电流密度为 200 A/m²。环量除以边长，得到 Jₛ 入纸分量 + 200h，h 用米。'],['压到极限','回路面积趋于零，有限体电流和位移电流的贡献都消失。法拉第定律中有限的磁通变化率也趋零，得到 E₁ₜ = E₂ₜ。']]:
+ [['算上下盖','取 D 只有竖直分量。上盖外法向向上，下盖向下，净通量为上盖读数减下盖读数，再乘底面积。'],['除以底面积','两边自由体电荷密度取 200 nC/m³。柱内电荷除以底面积为 ρₛ + 200h，h 用米。'],['压到极限','体电荷项随高度趋零，面电荷项保留。再用同一小柱算 B 的净通量，右端为零，所以 B₁ₙ = B₂ₙ。']],
+ plots:[{title,legend:[[loop?'回路':'小柱','a'],['面源','w','dot']],draw(d,q){
+ const {w,h}=d,x=w/2,y=h/2,r=w*.30,z=q.h*h*.023,l=x-r,b=x+r,dh=Math.max(z,9)
+ base(d)
+ const ty=y-dh,by=y+dh
+ if(!loop){
+ const ring=(v,back)=>{const pts=seq(81,i=>[x+r*Math.cos(T*i/80),v+Math.min(dh*.55,12)*Math.sin(T*i/80)]);fillShape(d,pts,back?C.a:C.b,.16);d.path(pts,back?C.a:C.b,1.7)}
+ rect(d,l,ty,2*r,2*dh,C.a,.07)
+ for(let p of [l,b])d.line(p,ty,p,by,C.soft,1.4,.9,[4,4])
+ ring(by,false);ring(ty,true)
+ d.arrow(x,ty,x,ty-29,C.a,2.5);d.arrow(x,by,x,by+29,C.b,2.5)
+ }else{
+ rect(d,l,ty,2*r,2*dh,C.a,.07)
+ d.line(l,ty,l,by,C.soft,1.5);d.line(b,ty,b,by,C.soft,1.5)
+ d.arrow(l,ty,b,ty,C.a,2.6);d.arrow(b,by,l,by,C.b,2.6)
+ if(z>12){d.arrow(l,by,l,ty,C.soft,1.4);d.arrow(b,ty,b,by,C.soft,1.4)}
+ }
+ if(q.s)for(let a=-2;a<3;a++){
+ const p=x+r*a*.36
+ if(loop)axisDot(d,p,y,q.s,Math.min(7,dh*.63))
+ else{d.dot(p,y,Math.min(9,dh*.85),C.paper);d.text(q.s>0?'+':'−',p,y,C.warm,'center',Math.min(18,dh*2.6))}
+ }
+ d.text(field+' 上 = '+fmt(q.up),x,ty-(loop?21:44),C.a,'center',14)
+ d.text(field+' 下 = '+fmt(q.low),x,by+(loop?21:44),C.b,'center',14)
+ handle(d,b,ty,C.warm)
+ d.text(q.h?q.h+' mm':'h → 0',w-3,y-(z<25?40:11),C.warm,'right',12)
+ d.text(q.h?'拖动亮点改变高度':'极限示意 · 间距放大',w-10,h-19,C.soft,'right',11)
+ return title+'，两侧读数差 '+fmt(q.up-q.low)+unit+'，极限为 '+q.s+unit
+ }}]}
+}
+const swap={
+ name:'04 交换编号',lead:'交换媒质编号时，界面法向仍从 2 指向 1。上下两处的场保持原样，比较运算中的两个负号。',
+ controls:[['rev','编号　0 原来 / 1 交换',0,1,1,0,''],['j','面电流入纸分量',-3,3,1,2,' A/m'],['s','自由面电荷 ρₛ',-2,3,1,3,' nC/m²']],
+ presets:[['原编号',{rev:0}],['交换编号',{rev:1}],['没有面源',{j:0,s:0}],['面源反向',{j:-2,s:-2}]],
+ compute({rev,j,s}){
+ const k=rev?-1:1
+ return {rev,j,s,k,metrics:[['n 的方向',rev?'↓ 向下':'↑ 向上'],['ΔD 向上分量',k*s+' nC/m²'],['n · ΔD',s+' nC/m²'],['ΔH 向右分量',k*j+' A/m'],['n × ΔH 入纸分量',j+' A/m']],
+ guide:(rev?'ΔD 和 ΔH 同时反号，n 也反号。':'n 向上，Δ 表示 1 侧减 2 侧。')+'自由面电荷密度为 '+s+' nC/m²，'+(j?'面电流指'+(j>0?'入纸面。':'出纸面。'):'面电流为零。')}},
+ notes:[['读物理方向','图上 D 只画竖直分量，单位 nC/m²。H 只画水平分量，单位 A/m。坐标方向始终固定。'],['做点积','ρₛ = n · (D₁ − D₂)。交换编号后，法向与括号中的差都反向，点积结果不变。'],['做叉积','Jₛ = n × (H₁ − H₂)。交换编号后，表示入纸的 × 或表示出纸的 • 保持不变。']],
+ plots:[{title:'上下两侧的场保持不变',legend:[['D ↑','a'],['H →','b']],draw(d,{rev,k,s,j}){
+ const {w,h}=d,x=w*.39,y=h*.5,m=Math.min(h*.022,w*.05)
+ base(d,rev?'媒质 2':'媒质 1',rev?'媒质 1':'媒质 2',rev)
+ for(let a of [1,-1]){
+ const u=y-a*h*.21+h*.068,v=a>0?2+s:2,z=a>0?4+j:4
+ if(v)d.arrow(x,u,x,u-m*v,C.a,3);d.arrow(x,u,x+z*m,u,C.b,3)
+ d.dot(x,u,3,C.text);d.text('D = '+v,x-12,u-m*v/2,C.a,'right',14);d.text('H = '+z,x+24,u+(a>0?-18:18),C.b,'left',14)
+ }
+ d.arrow(w*.12,y+k*25,w*.12,y-k*25,C.warm,2.6)
+ d.text('n',w*.12-13,y-k*25,C.warm,'center',15)
+ axisDot(d,x,y,j,10)
+ d.text('Jₛ '+(j===0?'为零':j>0?'入纸':'出纸'),x+20,y-17,C.warm,'left',13)
+ d.text('ρₛ = '+s,x+20,y+17,C.warm,'left',13)
+ return '法向'+(rev?'向下':'向上')+'，面电荷为 '+s+' nC/m²，面电流入纸分量为 '+j+' A/m'
+ }}]}
+const kinds=['两种理想介质','两种导电媒质','理想导体表面']
+const media={
+ name:'05 三类界面',lead:'先看界面是否带自由面电荷和面电流，再代入通用式。选中理想导体，观察外侧电场和磁场各自还剩哪个方向。',
+ controls:[['m','情形编号',1,3,1,1,''],['amp','场的相对幅度',0,2,.5,1,' 倍']],
+ presets:kinds.map((s,i)=>[s,{m:i+1}]),
+ compute({m,amp}){
+ const i=m-1,v=amp,pec=m===3,s=i?3*v:0,j=pec?2*v:0
+ const arr=[[pec?0:2*v,pec?0:2*v],[2*v,pec?0:2*v],[pec?0:v,pec?0:v],[pec?s:4*v+s,pec?0:4*v]]
+ return {m,v,pec,arr,metrics:[['当前界面',kinds[i]],['ρₛ',s+' nC/m²'],['Jₛ 入纸分量',j+' A/m']],guide:['无外加自由面源，四行对应分量均连续。仍需用材料关系求其余分量。','示例取有限电导率且无独立面电流层。界面可以积累自由面电荷，此时 Dₙ 有跃变。','取下方为理想导体，内部初始无场。外侧 Eₜ 和 Bₙ 为零，Dₙ 由面电荷给出，Hₜ 由面电流给出。'][i]}},
+ notes:[['横向读每行','每一行只比较同一分量在两侧的值，各行量纲不同。数值是一组满足边界关系的局部示例。'],['理想介质和导电媒质','区分体电流与面电流。有限的体电流密度不会自动给出非零的面电流密度。'],['理想导体','在本课假设下，紧贴理想导体表面外侧，电场若存在只能沿法向，磁感应强度若存在只能沿切向。这里外部媒质各向同性。']],
+ plots:[{title:'两侧读数',legend:[['1 侧','a'],['2 侧','b']],draw(d,{m,arr}){
+ const {w,h}=d
+ d.text(kinds[m-1],w/2,18,C.text,'center',15)
+ arr.forEach(([a,b],i)=>{
+ const y=h*(.2+i*.216),x=w<400?78:112,z=w-x-38,step=z/[4,4,2,14][i]
+ d.text(['Eₜ','Hₜ','Bₙ','Dₙ'][i],10,y-10,C.text,'left',16);d.text(['V/m','A/m','μT','nC/m²'][i],10,y+11,C.soft,'left',12)
+ for(let t of [0,1]){
+ const v=t?b:a,p=y+22*t-11,c=t?C.b:C.a
+ rect(d,x,p-5,z,10,C.edge,.47);rect(d,x,p-5,v*step,10,c,.9)
+ d.text(v,x+v*step+7,p,c,'left',13)
+ }
+ d.line(5,y+h*.105,w-5,y+h*.105,C.edge)
+ })
+ return kinds[m-1]+'，Eₜ、Hₜ、Bₙ、Dₙ 两侧读数 '+arr.map(r=>r.join(' 和 ')).join('，')
+ }}]}
+const lesson={course:'电磁场理论 B',number:'08',title:'时变场的边界条件',topic:'2.4　小柱、回路与面源',source:'msy电磁场B　·　第 2 章 2.4 节，第 63–80 页。数值为教学示例。取静止光滑界面，场与有限体源分段光滑，不含磁荷或磁流。',scenes:[bending,limitScene(false),limitScene(true),swap,media]}
+
+
+function addNode(parent, tag, cls, label) {
+ const el=document.createElement(tag)
+ if(cls)el.className=cls
+ if(label!=null)el.textContent=label
+ parent.append(el)
+ return el
+}
+const nav=document.querySelector('.tabs')
+let active, parameters, fields
+function paint(){
+ colors()
+ const data=active.compute({...parameters})
+ active.plots.forEach((plot,i)=>{
+  const id='view-'+i
+  const summary=plot.draw(canvas(id),data)
+  $(id).setAttribute('aria-label',summary||plot.title)
+ })
+ $('stats').replaceChildren()
+ for(const [title,value] of data.metrics){
+  const row=addNode($('stats'),'div','split')
+  addNode(row,'span','',title)
+  addNode(row,'output','',value)
+ }
+ $('guide').textContent=data.guide
+}
+function apply(values){
+ for(const [key,entry] of fields){
+  if(key in values)entry.input.value=values[key]
+  parameters[key]=entry.input.valueAsNumber
+  slider(entry.input)
+  entry.output.textContent=parameters[key]+(entry.unit||'')
+ }
+ const presets=active.presets||[]
+ presets.forEach(([,state],i)=>{
+  const match=Object.entries(state).every(([key,v])=>parameters[key]===v)
+  $('choices').children[i].setAttribute('aria-pressed',match)
+ })
+ paint()
+}
+function reset(){apply(Object.fromEntries(active.controls.map(([key,,,,,initial])=>[key,initial])))}
+const saved=new Map()
+function openScene(index){
+ if(active)saved.set(active,{...parameters})
+ $('lead').textContent=lesson.scenes[index].lead
+ $('notes').replaceChildren()
+ lesson.scenes[index].notes.forEach(([title,body],i)=>{
+ const card=addNode($('notes'),'article'),h=addNode(card,'h3')
+ addNode(h,'span','',('0'+(i+1)));h.append(title)
+ addNode(card,'p','',body)})
+ $('charts').classList.toggle('drag',!!lesson.scenes[index].drag)
+ active=lesson.scenes[index]
+ parameters={};fields=new Map()
+ Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ for(const id of ['charts','fields','choices'])$(id).replaceChildren()
+ active.plots.forEach(({title,legend=[]},i)=>{
+  const panel=addNode($('charts'),'section','panel')
+  const header=addNode(panel,'div','head')
+  const heading=addNode(header,'h2',i%2?'purple':'')
+  heading.innerHTML=icon(i%2?'ChartSpline':'Activity')
+  heading.append(title)
+  const keys=addNode(header,'div','legend')
+  for(const [name,color,shape='key'] of legend){
+   const item=addNode(keys,'span')
+   addNode(item,'i',shape+' '+color)
+   item.append(name)
+  }
+  const chart=addNode(addNode(panel,'div','plot'),'canvas')
+  chart.id='view-'+i;chart.setAttribute('role','img')
+ })
+ active.controls.forEach(([key,label,min,max,step,initial,unit])=>{
+  const box=addNode($('fields'),'div')
+  const row=addNode(box,'div','split')
+  const input=addNode(box,'input')
+  Object.assign(input,{type:'range',min,max,step,id:'control-'+key})
+  addNode(row,'label','',label).htmlFor=input.id
+  const output=addNode(row,'output')
+  output.setAttribute('for',input.id)
+  fields.set(key,{input,output,unit})
+  input.oninput=()=>apply({})
+ })
+ for(const [name,state] of active.presets||[]){
+  addNode($('choices'),'button','',name).onclick=()=>apply(state)
+ }
+ if(saved.has(active))apply(saved.get(active));else reset()
+ if(active.drag){
+ const chart=$('view-0')
+ function move(e){
+ const b=chart.getBoundingClientRect()
+ apply(active.drag({w:b.width,h:b.height},[e.clientX-b.left,e.clientY-b.top],parameters))
+ }
+ chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);move(e)}
+ chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))move(e)}
+ }
+}
+document.title=[lesson.title,lesson.course].filter(Boolean).join(' · ')
+$('title').textContent=lesson.title
+{
+ const number=String(lesson.number??'').trim()
+ const context=[lesson.course,number && '第 '+number+' 课'].filter(Boolean).join('　/　')
+ if(context){
+  $('brand').textContent='课程实验室'
+  $('course').textContent=context
+  $('course').hidden=false
+ }
+ $('topic').textContent=[number && 'LAB '+number,lesson.topic].filter(Boolean).join('　/　') || 'INTERACTIVE LAB'
+ $('source').textContent=lesson.source || ''
+ $('source').hidden=!lesson.source
+}
+if(lesson.scenes.length>1)lesson.scenes.forEach(({name},i)=>{
+ addNode(nav,'button','',name).onclick=()=>openScene(i)
+})
+$('theme').onclick=()=>{
+ const light=document.documentElement.toggleAttribute('data-light')
+ $('theme').innerHTML=icon(light?'Moon':'Sun')
+ paint()
+}
+$('reset').onclick=reset
+openScene(0)
+new ResizeObserver(()=>requestAnimationFrame(paint)).observe($("charts"))
+let raf
+window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)})
+</script>
+</body>
+</html>

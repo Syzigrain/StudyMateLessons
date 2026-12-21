@@ -702,7 +702,7 @@ nodes:
     status: 未开始
 
   - id: dsp.final-practice
-    title: "期末练习题 1 与 2 详解"
+    title: "期末练习题 1～3 详解"
     kind: 概念
     objective: "能由题设推导答案，结合图形验算并辨明选项的适用条件"
     problem: "五个样本的 DTFT 在一个周期内等间隔取四点，逆变换会得到哪四个数？从频域取样推导时域折叠，练习用下标和图形核对结果。"
@@ -711,10 +711,14 @@ nodes:
     concepts:
       - 序列周期与 DTFT 对称性
       - 采样与频率折叠
-      - 循环移位、卷积与频域取样
+      - 循环移位、线性卷积与循环卷积
+      - 频域取样、DFT 与 FFT
       - 收敛域、因果性与稳定性
       - 零极点与频率响应
       - 正准结构与并联实现
+      - 线性相位 FIR 滤波器与系统阶数
+      - 幅频响应草图
+      - 用双线性变换法设计 Butterworth 低通滤波器
     resources:
       - title: "期末练习题 1"
         type: article
@@ -724,11 +728,49 @@ nodes:
         type: article
         local: "reference/nas/期末练习题2.pdf"
         serves: dsp.final-practice
-    practice: "以讲为主。按两份练习的原页序逐题分析。先从题设确定下标、单位和成立条件，再由定义推算，用图形或特例核对各选项。"
+      - title: "期末练习题 3"
+        type: article
+        local: "reference/nas/期末练习题3.pdf"
+        serves: dsp.final-practice
+    practice: "以讲为主。按三份练习的原页序逐题分析。先从题设确定下标、单位和成立条件，再由定义推算，用图形或特例核对答案。设计题将所得频率响应代回通带和阻带指标验算。"
     pitfalls:
       - 忽略序列原点或把循环运算的模数当成序列长度
       - 把频域取样引起的时域折叠当成截断
       - 把线性卷积需要的最小点数与基 2 FFT 的点数混淆
+    status: 未开始
+
+  - id: dsp.past-exams
+    title: "历年真题翻译与详解"
+    kind: 概念
+    objective: "能译出英文题干的限定条件，按原题要求推导并验算答案"
+    problem: "长为 7 和 5 的序列作线性卷积，为什么最短 DFT 可取 11 点，若限定用基 2 FFT 却要取 16 点？从题干中的 minimum length 和 radix-2 读出点数限制，区分卷积长度与算法要求。"
+    prerequisites:
+      - dsp.final-practice
+    concepts:
+      - 英文题干中的求解指令与限定条件
+      - 采样频率、数字频率与混叠
+      - 系统性质、零极点与收敛域（region of convergence）
+      - 线性卷积、循环卷积与基 2 FFT 蝶形流图
+      - 线性相位 FIR、窗函数法与双线性变换
+      - 滤波器的直接 II 型结构（Direct Form II）
+    resources:
+      - title: "数字信号处理复习试卷合订版（48 页二次校注版）"
+        type: article
+        local: "reference/nas/数字信号处理复习试卷合订版_48页二次校注版.pdf"
+        serves: dsp.past-exams
+      - title: "数字信号处理复习试卷合订版（首卷为 2021/22 学年 A 卷）"
+        type: article
+        local: "reference/nas/数字信号处理复习试卷合订版(1).pdf"
+        serves: dsp.past-exams
+      - title: "数字信号处理 A（双语）2024/25 学年期末 A 卷"
+        type: article
+        local: "reference/nas/数字信号处理期末试卷 (1).pdf"
+        serves: dsp.past-exams
+    practice: "以讲为主。按卷别和原题号逐题翻译，保留英文指令、关键术语和原卷符号。先标明已知条件与所求量，再结合图示写出推导步骤。选择题说明取舍依据，计算与设计题将结果代回原式或指标验算。"
+    pitfalls:
+      - 漏读 wrong 等否定词，把选出错误陈述理解为选出正确陈述
+      - 混淆最短 DFT 长度与满足基 2 算法的最短 FFT 长度
+      - 把滤波器的阶数（order）与冲激响应的长度（length）混用
     status: 未开始
 
 edges:
@@ -818,4 +860,7 @@ edges:
     reason: 复习结构题时，需要在框图、差分方程与系统函数之间相互转换。
   - from: dsp.review
     to: dsp.final-practice
-    reason: 运用复习课归纳的变换性质、系统判据和验算方法，逐题分析两份期末练习。
+    reason: 运用复习课归纳的变换性质、系统判据和验算方法，逐题分析三份期末练习。
+  - from: dsp.final-practice
+    to: dsp.past-exams
+    reason: 将期末练习中按条件选取公式、推导和验算的方法用于双语真题，依据英文限定词确定解题步骤。

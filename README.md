@@ -5,6 +5,7 @@
 ```
 .learning/
 ├── MEMORY.yaml                 # 跨科目的学习者记忆（我是谁 / 教学偏好 / 学习习惯 / 积累）
+├── subjects/em-b/              # 科目：电磁场理论 B
 └── subjects/dsp/               # 科目：数字信号处理
     ├── subject.yaml            # 科目定义
     ├── MISSION.md curriculum.yaml progress.yaml
@@ -18,11 +19,17 @@
 
 
 
+## 电磁场理论 B
+
+[零基础学习大纲](.learning/subjects/em-b/reference/零基础学习大纲.md)按 26/27 学年第一学期的 16 次课安排 32 个自学单元，覆盖矢量分析、静态场、时谐场、辐射与平面波，不含传输线理论。用浏览器打开[互动导读](.learning/subjects/em-b/reference/电磁场B可视化导读.html)可离线操作五个示意图。[课件索引](.learning/subjects/em-b/reference/slides.md)给出共享目录中各章的 PDF 页码。
+
 ## 数字信号处理
 
-[课程对照表](.learning/subjects/dsp/课程对照.md)列出 17 课的讲义、伴读页和老师的讲次。前 16 课按授课先后排列，保留[全课复习](.learning/subjects/dsp/lessons/0016-dsp.review.md)作为第 16 课。老师第 14、23 次习题课与实验课暂不编号。
+[课程对照表](.learning/subjects/dsp/课程对照.md)列出 18 课的讲义、伴读页和老师的讲次。前 16 课按授课先后排列，保留[全课复习](.learning/subjects/dsp/lessons/0016-dsp.review.md)作为第 16 课。老师第 14、23 次习题课与实验课暂不编号。
 
-[第 17 课](.learning/subjects/dsp/lessons/0017-dsp.final-practice.md)按页讲解[期末练习题 1](.learning/subjects/dsp/reference/nas/期末练习题1.pdf)和[期末练习题 2](.learning/subjects/dsp/reference/nas/期末练习题2.pdf)。下载仓库后，用浏览器打开[可视化导读](DSP可视化导读.html)或[第 17 课伴读页](.learning/subjects/dsp/reference/第17课-可视化.html)，展开「按原题找图」即可按页查找。
+[第 17 课](.learning/subjects/dsp/lessons/0017-dsp.final-practice.md)按页讲解[期末练习题 1](.learning/subjects/dsp/reference/nas/期末练习题1.pdf)、[期末练习题 2](.learning/subjects/dsp/reference/nas/期末练习题2.pdf)和[期末练习题 3](.learning/subjects/dsp/reference/nas/期末练习题3.pdf)。下载仓库后，用浏览器打开[可视化导读](DSP可视化导读.html)或[第 17 课伴读页](.learning/subjects/dsp/reference/第17课-可视化.html)，展开「按原题找图」即可按页查找。
+
+[第 18 课 · 历年真题翻译与详解](.learning/subjects/dsp/lessons/0018-dsp.past-exams.md)先讲 2021/2022、2024/2025 两套 A 卷，再按 PDF 页码讲解合订版其余题目。可对照[48 页二次校注版](.learning/subjects/dsp/reference/nas/数字信号处理复习试卷合订版_48页二次校注版.pdf)。打开[第 18 课伴读页](.learning/subjects/dsp/reference/第18课-可视化.html)，在「查题与译解」中搜索英文关键词或中文考点，或切换到窗长、FFT 和系统结构等交互图。
 
 ## 换一台电脑怎么用
 
