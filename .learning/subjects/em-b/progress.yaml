@@ -1,4 +1,4 @@
-updated_at: "2026-12-21T17:13:22+08:00"
+updated_at: "2026-12-23T21:43:12+08:00"
 nodes:
   em.01a:
     status: 学习中
@@ -24,5 +24,14 @@ nodes:
   em.04b:
     status: 学习中
     notes: 第 08 课从跨界小柱和小回路开始，尚无作答记录。
+  em.05a:
+    status: 学习中
+    notes: 第 3 章从等位面和电场方向开始，尚无作答记录。
+  em.05b:
+    status: 学习中
+    notes: 接第 09 课，学习边值类型、直接积分法、电容和静电储能。
+  em.08a:
+    status: 未开始
+    notes: 已有预习材料，按授课计划在第 14 课之后学习。
 project:
   current: ""

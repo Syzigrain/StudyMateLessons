@@ -23,6 +23,15 @@
 
 [零基础学习大纲](.learning/subjects/em-b/reference/零基础学习大纲.md)按 26/27 学年第一学期的 16 次课安排 32 个自学单元，覆盖矢量分析、静态场、时谐场、辐射与平面波，不含传输线理论。用浏览器打开[互动导读](.learning/subjects/em-b/reference/电磁场B可视化导读.html)可离线操作五个示意图。[课件索引](.learning/subjects/em-b/reference/slides.md)给出共享目录中各章的 PDF 页码。
 
+老师第 5 次课分成两个自学单元。先看[第 3 章静电场导读](.learning/subjects/em-b/reference/第03章-静电场学习导读.pdf)，再按顺序学习下表两课。下载仓库后，可用浏览器离线打开交互页。
+
+| 自学单元 | 交互实验 | 打印版 |
+| --- | --- | --- |
+| [第 09 课 · 静电场的电位方程与边界](.learning/subjects/em-b/lessons/0009-em.05a.md) | [比较电位曲线与斜率](.learning/subjects/em-b/reference/第09课-可视化.html) | [讲义 PDF](.learning/subjects/em-b/reference/第09课-静电场的电位方程与边界.pdf) |
+| [第 10 课 · 静电边值问题与直接积分法](.learning/subjects/em-b/lessons/0010-em.05b.md) | [平移电位图线，核对场强与储能](.learning/subjects/em-b/reference/第10课-可视化.html) | [讲义 PDF](.learning/subjects/em-b/reference/第10课-静电边值问题与直接积分法.pdf) |
+
+第 10 课后接第 11 课分离变量法。[第 15 课 · 恒定电场与电流连续性](.learning/subjects/em-b/lessons/0015-em.08a.md)是预习资料，按授课计划排在第 14 课之后，附[交互实验](.learning/subjects/em-b/reference/第15课-可视化.html)、[讲义 PDF](.learning/subjects/em-b/reference/第15课-恒定电场与电流连续性.pdf)和第 4 章的[交互导读](.learning/subjects/em-b/reference/第04章-恒定场交互导读.html)与[导读 PDF](.learning/subjects/em-b/reference/第04章-恒定电场与恒定磁场学习导读.pdf)。
+
 ## 数字信号处理
 
 [课程对照表](.learning/subjects/dsp/课程对照.md)列出 18 课的讲义、伴读页和老师的讲次。前 16 课按授课先后排列，保留[全课复习](.learning/subjects/dsp/lessons/0016-dsp.review.md)作为第 16 课。老师第 14、23 次习题课与实验课暂不编号。
